@@ -140,14 +140,14 @@
           "Você é meu sol ☀️", "Meu porto seguro ⚓", "Te amo infinito 🚀", "Meu doce lar 🍬"
         ],
         fallbackEmojis: ["🐱", "🕷️", "🐱‍👤", "🕸️", "🎀"],
-        particlesCount: 30000, // Aumentado para ficar bem denso
+        particlesCount: 35000, 
         galaxyRadius: 20,
         arms: 3, 
         spiralTightness: 0.6
       };
 
       let scene, camera, renderer;
-      let heartGroup, galaxyGroup;
+      let heartGroup, galaxyGroup, backgroundStars, planetGroup;
       let clock = new THREE.Clock();
       let isStarted = false;
       
@@ -254,11 +254,11 @@
         const ambientLight = new THREE.AmbientLight(0xff66a3, 0.5);
         scene.add(ambientLight);
         
-        // Luz central intensa para o brilho dourado do coração
         const coreLight = new THREE.PointLight(0xffaa55, 8, 60);
         coreLight.position.set(0, 0, 0);
         scene.add(coreLight);
 
+        createBackgroundSpace(); // Estrelas de fundo e planetas
         createHeartCore();
         createGalaxySpiral();
         loadPhotosIn3D();
@@ -266,11 +266,83 @@
         window.addEventListener('resize', onWindowResize);
       }
 
+      // NOVO: Estrelas de Fundo e Planetas
+      function createBackgroundSpace() {
+        // Estrelas de fundo distantes
+        backgroundStars = new THREE.Group();
+        scene.add(backgroundStars);
+
+        const bgCount = 2000;
+        const bgGeometry = new THREE.BufferGeometry();
+        const bgPositions = new Float32Array(bgCount * 3);
+        const bgColors = new Float32Array(bgCount * 3);
+
+        for (let i = 0; i < bgCount; i++) {
+          // Espalha em uma esfera gigante ao redor da cena
+          const r = 50 + Math.random() * 30;
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos((Math.random() * 2) - 1);
+
+          bgPositions[i*3] = r * Math.sin(phi) * Math.cos(theta);
+          bgPositions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+          bgPositions[i*3+2] = r * Math.cos(phi);
+
+          // Cores frias (branco, azul, roxo)
+          bgColors[i*3] = 0.6 + Math.random()*0.4;
+          bgColors[i*3+1] = 0.6 + Math.random()*0.4;
+          bgColors[i*3+2] = 1.0;
+        }
+
+        bgGeometry.setAttribute('position', new THREE.BufferAttribute(bgPositions, 3));
+        bgGeometry.setAttribute('color', new THREE.BufferAttribute(bgColors, 3));
+
+        const bgMaterial = new THREE.PointsMaterial({
+          size: 0.3, vertexColors: true, transparent: true, opacity: 0.6,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        });
+
+        const bgPoints = new THREE.Points(bgGeometry, bgMaterial);
+        backgroundStars.add(bgPoints);
+
+        // Planetas pequenos flutuando
+        planetGroup = new THREE.Group();
+        scene.add(planetGroup);
+
+        const planetColors = [0x4488ff, 0xff44aa, 0xffaa00, 0xaa44ff];
+        for (let i = 0; i < 8; i++) {
+          const planetGeo = new THREE.SphereGeometry(0.8 + Math.random() * 1.5, 16, 16);
+          const planetMat = new THREE.MeshBasicMaterial({ 
+            color: planetColors[i % planetColors.length],
+            transparent: true,
+            opacity: 0.8
+          });
+          const planet = new THREE.Mesh(planetGeo, planetMat);
+          
+          // Posição aleatória no fundo
+          planet.position.x = (Math.random() - 0.5) * 60;
+          planet.position.y = (Math.random() - 0.5) * 60;
+          planet.position.z = -20 - Math.random() * 30;
+          
+          // Adiciona um anel de brilho
+          const glowGeo = new THREE.SphereGeometry(planetGeo.parameters.radius * 1.3, 16, 16);
+          const glowMat = new THREE.MeshBasicMaterial({
+            color: planetColors[i % planetColors.length],
+            transparent: true,
+            opacity: 0.2,
+            blending: THREE.AdditiveBlending
+          });
+          const glow = new THREE.Mesh(glowGeo, glowMat);
+          planet.add(glow);
+
+          planetGroup.add(planet);
+        }
+      }
+
       function createHeartCore() {
         heartGroup = new THREE.Group();
         scene.add(heartGroup);
 
-        const count = 5000; // Muitas estrelas para formar o coração preenchido
+        const count = 5000; 
         const geometry = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         const colors = new Float32Array(count * 3);
@@ -286,19 +358,15 @@
             if (heartEq <= 0) validPoint = true;
           }
 
-          // Deixa o coração MENOR (escala 1.2) e preenchido
           const scale = 1.2; 
           positions[i*3] = x * scale + (Math.random() - 0.5) * 0.2;
           positions[i*3+1] = (y + 0.2) * scale + (Math.random() - 0.5) * 0.2;
           positions[i*3+2] = (Math.random() - 0.5) * 1.0;
 
-          // CORES MARCANTES DO CORAÇÃO: Laranja/Dourado no centro, Rosa/Vermelho nas bordas
           const dist = Math.sqrt(x*x + y*y);
           if (dist < 0.4) {
-            // Centro: Dourado/Laranja
             colors[i*3] = 1.0; colors[i*3+1] = 0.7 + Math.random()*0.3; colors[i*3+2] = 0.1; 
           } else {
-            // Bordas: Rosa/Vermelho intenso
             colors[i*3] = 1.0; colors[i*3+1] = 0.1 + Math.random()*0.3; colors[i*3+2] = 0.4 + Math.random()*0.3;
           }
         }
@@ -307,12 +375,8 @@
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: 0.12, // Estrelas menores para parecer poeira de estrela
-          vertexColors: true, 
-          transparent: true, 
-          opacity: 1.0,
-          blending: THREE.AdditiveBlending, 
-          depthWrite: false
+          size: 0.12, vertexColors: true, transparent: true, opacity: 1.0,
+          blending: THREE.AdditiveBlending, depthWrite: false
         });
 
         const heartParticles = new THREE.Points(geometry, material);
@@ -333,8 +397,10 @@
           const arm = i % CONFIG.arms;
           const angleOffset = (arm * Math.PI * 2) / CONFIG.arms;
           
-          // Buraco central (raio mínimo 4.5) para o coração caber
-          const radius = Math.pow(Math.random(), 1.2) * (CONFIG.galaxyRadius - 4) + 4.5; 
+          // EFEITO BURACO NEGRO: Perto do centro as estrelas ficam mais densas
+          // Usamos expoente 2.0 para concentrar mais estrelas no meio
+          let radius = Math.pow(Math.random(), 2.0) * (CONFIG.galaxyRadius - 3) + 3.5; 
+          
           const baseAngle = radius * CONFIG.spiralTightness + angleOffset + (Math.random() - 0.5) * 1.0;
           
           const x = Math.cos(baseAngle) * radius;
@@ -345,18 +411,28 @@
           positions[i*3+1] = y;
           positions[i*3+2] = z;
 
-          // CORES MARCANTES DA GALÁXIA (Magenta, Roxo, Azul)
+          // MISTURA DE CORES SUAVE (Gradiente)
           const mix = radius / CONFIG.galaxyRadius;
+          // Cria uma transição suave entre Magenta (centro), Roxo (meio) e Azul (borda)
+          let r = 0, g = 0, b = 0;
+          
           if (mix < 0.4) {
-            // Perto do centro: Magenta/Rosa vibrante
-            colors[i*3] = 1.0; colors[i*3+1] = 0.0 + mix; colors[i*3+2] = 0.6;
-          } else if (mix < 0.7) {
-            // Meio: Roxo intenso
-            colors[i*3] = 0.6; colors[i*3+1] = 0.1; colors[i*3+2] = 0.9;
+            // Centro: Rosa Magenta vibrante
+            const t = mix / 0.4;
+            r = 1.0; 
+            g = 0.0 + (t * 0.4); 
+            b = 0.6 + (t * 0.2);
           } else {
-            // Bordas: Azul elétrico
-            colors[i*3] = 0.1; colors[i*3+1] = 0.3 + (1-mix)*0.3; colors[i*3+2] = 1.0;
+            // Bordas: Roxo para Azul
+            const t = (mix - 0.4) / 0.6;
+            r = 1.0 - (t * 0.8); 
+            g = 0.4 + (t * 0.1); 
+            b = 0.8 + (t * 0.2);
           }
+          
+          colors[i*3] = r;
+          colors[i*3+1] = g;
+          colors[i*3+2] = b;
 
           const orbitalSpeed = 1.0 / Math.sqrt(radius + 1);
 
@@ -372,12 +448,8 @@
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: 0.08, // Partículas pequenas para simular poeira estelar
-          vertexColors: true, 
-          transparent: true, 
-          opacity: 0.8,
-          blending: THREE.AdditiveBlending, 
-          depthWrite: false
+          size: 0.08, vertexColors: true, transparent: true, opacity: 0.9,
+          blending: THREE.AdditiveBlending, depthWrite: false
         });
 
         const galaxyPoints = new THREE.Points(geometry, material);
@@ -527,6 +599,21 @@
         currentRotation.x += (targetRotation.x - currentRotation.x) * 0.1;
         currentRotation.y += (targetRotation.y - currentRotation.y) * 0.1;
 
+        // Rotação das estrelas de fundo e planetas (mais lentos para dar profundidade)
+        if (backgroundStars) {
+          backgroundStars.rotation.y += 0.0002;
+          backgroundStars.rotation.x += 0.0001;
+        }
+        if (planetGroup) {
+          planetGroup.rotation.y += 0.0005;
+          planetGroup.children.forEach((planet, i) => {
+            planet.rotation.x += 0.01;
+            planet.rotation.y += 0.01;
+            // Flutuação suave dos planetas
+            planet.position.y += Math.sin(elapsedTime + i) * 0.005;
+          });
+        }
+
         if (galaxyGroup) {
           galaxyGroup.rotation.x = currentRotation.x;
           galaxyGroup.rotation.y = currentRotation.y;
@@ -540,69 +627,12 @@
             const baseX = Math.cos(newAngle) * p.radius;
             const baseY = Math.sin(newAngle) * p.radius;
             
-            const flowX = velocity.y * 2 * Math.sin(elapsedTime + p.radius);
-            const flowY = velocity.x * 2 * Math.cos(elapsedTime + p.radius);
+            // Interação com o dedo (onda de choque)
+            const flowX = velocity.y * 2.5 * Math.sin(elapsedTime + p.radius);
+            const flowY = velocity.x * 2.5 * Math.cos(elapsedTime + p.radius);
 
             positions[i*3] = baseX + flowX;
             positions[i*3+1] = baseY + flowY;
             positions[i*3+2] = p.z + Math.sin(elapsedTime * 1.5 + p.radius) * 0.5; 
           }
-          galaxyGroup.userData.geometry.attributes.position.needsUpdate = true;
-        }
-
-        photoMeshes.forEach(child => {
-          const p = child.userData;
-          const newAngle = p.baseAngle + (elapsedTime * p.speed * 0.3);
-          
-          const flowX = velocity.y * 2 * Math.sin(elapsedTime + p.radius);
-          const flowY = velocity.x * 2 * Math.cos(elapsedTime + p.radius);
-
-          child.position.x = Math.cos(newAngle) * p.radius + flowX;
-          child.position.y = Math.sin(newAngle) * p.radius + flowY;
-          child.position.z = p.initialZ + Math.sin(elapsedTime * 1.5 + p.radius) * 0.5;
-          
-          const breathe = 1 + Math.sin(elapsedTime * 2 + p.radius) * 0.03;
-          child.scale.set(p.baseScale * breathe, p.baseScale * breathe, 1);
-          
-          child.lookAt(camera.position);
-        });
-
-        renderer.render(scene, camera);
-      }
-
-      function onWindowResize() {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      }
-
-      // Carta e Música
-      const letterModal = document.getElementById('letter-modal');
-      document.getElementById('envelope-btn').addEventListener('click', () => { letterModal.classList.add('open'); });
-      document.getElementById('close-letter').addEventListener('click', () => { letterModal.classList.remove('open'); });
-      letterModal.addEventListener('click', (e) => { if(e.target === letterModal) letterModal.classList.remove('open'); });
-
-      let audioCtx, isPlaying = false, oscillators = [];
-      const musicBtn = document.getElementById('music-toggle');
-      musicBtn.addEventListener('click', () => {
-        if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if(isPlaying) {
-          oscillators.forEach(o => o.stop()); oscillators = []; musicBtn.textContent = '🔇'; isPlaying = false;
-        } else {
-          audioCtx.resume(); 
-          const notes = [261.63, 329.63, 392.00, 523.25];
-          notes.forEach((freq) => {
-            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
-            osc.type = 'sine'; osc.frequency.value = freq;
-            gain.gain.setValueAtTime(0, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0.03, audioCtx.currentTime + 3);
-            osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
-            oscillators.push(osc);
-          });
-          musicBtn.textContent = '🔊'; isPlaying = true;
-        }
-      });
-    });
-  </script>
-</body>
-</html>
+          galaxyGroup.userData.ge
