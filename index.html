@@ -140,8 +140,8 @@
           "Você é meu sol ☀️", "Meu porto seguro ⚓", "Te amo infinito 🚀", "Meu doce lar 🍬"
         ],
         fallbackEmojis: ["🐱", "🕷️", "🐱‍👤", "🕸️", "🎀"],
-        particlesCount: 25000, 
-        galaxyRadius: 18,
+        particlesCount: 30000, // Aumentado para ficar bem denso
+        galaxyRadius: 20,
         arms: 3, 
         spiralTightness: 0.6
       };
@@ -195,7 +195,7 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         
         scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x050005, 0.01);
+        scene.fog = new THREE.FogExp2(0x020002, 0.008);
 
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
         camera.position.set(0, 0, 38); 
@@ -254,7 +254,8 @@
         const ambientLight = new THREE.AmbientLight(0xff66a3, 0.5);
         scene.add(ambientLight);
         
-        const coreLight = new THREE.PointLight(0xff2a7a, 5, 60);
+        // Luz central intensa para o brilho dourado do coração
+        const coreLight = new THREE.PointLight(0xffaa55, 8, 60);
         coreLight.position.set(0, 0, 0);
         scene.add(coreLight);
 
@@ -269,43 +270,36 @@
         heartGroup = new THREE.Group();
         scene.add(heartGroup);
 
-        const count = 4000;
+        const count = 5000; // Muitas estrelas para formar o coração preenchido
         const geometry = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         const colors = new Float32Array(count * 3);
 
         for (let i = 0; i < count; i++) {
-          // Cria um coração PREENCHIDO (sem oco)
-          // Usa uma distribuição aleatória dentro da área do coração
           let x, y;
           let validPoint = false;
           
           while (!validPoint) {
-            // Gera pontos em uma caixa delimitadora
             x = (Math.random() - 0.5) * 2;
             y = (Math.random() - 0.5) * 2;
-            
-            // Equação do coração para verificar se o ponto está dentro
-            // x^2 + (y - (x^2)^(1/3))^2 <= 0.25 (aproximação)
             const heartEq = Math.pow(x*x + y*y - 0.6, 3) - x*x * y*y*y;
-            if (heartEq <= 0) {
-              validPoint = true;
-            }
+            if (heartEq <= 0) validPoint = true;
           }
 
-          // Escala o coração para um tamanho bom no centro
-          const scale = 2.5;
-          // Adiciona leve espalhamento para dar volume de estrelas
-          positions[i*3] = x * scale + (Math.random() - 0.5) * 0.3;
-          positions[i*3+1] = (y + 0.2) * scale + (Math.random() - 0.5) * 0.3;
-          positions[i*3+2] = (Math.random() - 0.5) * 1.5;
+          // Deixa o coração MENOR (escala 1.2) e preenchido
+          const scale = 1.2; 
+          positions[i*3] = x * scale + (Math.random() - 0.5) * 0.2;
+          positions[i*3+1] = (y + 0.2) * scale + (Math.random() - 0.5) * 0.2;
+          positions[i*3+2] = (Math.random() - 0.5) * 1.0;
 
-          // Cores: vermelho, rosa e branco (estrelas)
-          const r = Math.random();
-          if (r > 0.6) {
-            colors[i*3] = 1.0; colors[i*3+1] = 0.8; colors[i*3+2] = 0.9; // Branco/Rosa claro
+          // CORES MARCANTES DO CORAÇÃO: Laranja/Dourado no centro, Rosa/Vermelho nas bordas
+          const dist = Math.sqrt(x*x + y*y);
+          if (dist < 0.4) {
+            // Centro: Dourado/Laranja
+            colors[i*3] = 1.0; colors[i*3+1] = 0.7 + Math.random()*0.3; colors[i*3+2] = 0.1; 
           } else {
-            colors[i*3] = 1.0; colors[i*3+1] = 0.1 + Math.random() * 0.4; colors[i*3+2] = 0.5 + Math.random() * 0.3; // Rosa/Vermelho
+            // Bordas: Rosa/Vermelho intenso
+            colors[i*3] = 1.0; colors[i*3+1] = 0.1 + Math.random()*0.3; colors[i*3+2] = 0.4 + Math.random()*0.3;
           }
         }
 
@@ -313,10 +307,10 @@
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: 0.15, 
+          size: 0.12, // Estrelas menores para parecer poeira de estrela
           vertexColors: true, 
           transparent: true, 
-          opacity: 0.95,
+          opacity: 1.0,
           blending: THREE.AdditiveBlending, 
           depthWrite: false
         });
@@ -339,24 +333,30 @@
           const arm = i % CONFIG.arms;
           const angleOffset = (arm * Math.PI * 2) / CONFIG.arms;
           
-          // O "buraco" central: as estrelas começam a partir de um raio mínimo (ex: 4.5)
-          // para não invadir o coração no centro.
-          const radius = Math.pow(Math.random(), 1.3) * (CONFIG.galaxyRadius - 4) + 4.5; 
-          
-          const baseAngle = radius * CONFIG.spiralTightness + angleOffset + (Math.random() - 0.5) * 1.2;
+          // Buraco central (raio mínimo 4.5) para o coração caber
+          const radius = Math.pow(Math.random(), 1.2) * (CONFIG.galaxyRadius - 4) + 4.5; 
+          const baseAngle = radius * CONFIG.spiralTightness + angleOffset + (Math.random() - 0.5) * 1.0;
           
           const x = Math.cos(baseAngle) * radius;
           const y = Math.sin(baseAngle) * radius; 
-          const z = (Math.random() - 0.5) * 1.0; 
+          const z = (Math.random() - 0.5) * 1.5; 
 
           positions[i*3] = x;
           positions[i*3+1] = y;
           positions[i*3+2] = z;
 
+          // CORES MARCANTES DA GALÁXIA (Magenta, Roxo, Azul)
           const mix = radius / CONFIG.galaxyRadius;
-          colors[i*3] = 1.0; 
-          colors[i*3+1] = 0.4 + (1 - mix) * 0.6;
-          colors[i*3+2] = 0.8 + mix * 0.2;
+          if (mix < 0.4) {
+            // Perto do centro: Magenta/Rosa vibrante
+            colors[i*3] = 1.0; colors[i*3+1] = 0.0 + mix; colors[i*3+2] = 0.6;
+          } else if (mix < 0.7) {
+            // Meio: Roxo intenso
+            colors[i*3] = 0.6; colors[i*3+1] = 0.1; colors[i*3+2] = 0.9;
+          } else {
+            // Bordas: Azul elétrico
+            colors[i*3] = 0.1; colors[i*3+1] = 0.3 + (1-mix)*0.3; colors[i*3+2] = 1.0;
+          }
 
           const orbitalSpeed = 1.0 / Math.sqrt(radius + 1);
 
@@ -372,10 +372,10 @@
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: 0.1, 
+          size: 0.08, // Partículas pequenas para simular poeira estelar
           vertexColors: true, 
           transparent: true, 
-          opacity: 0.9,
+          opacity: 0.8,
           blending: THREE.AdditiveBlending, 
           depthWrite: false
         });
@@ -419,8 +419,7 @@
           
           const totalPhotos = CONFIG.photos.length;
           const sectorAngle = (index / totalPhotos) * Math.PI * 2; 
-          // Fotos a partir de um raio maior para não ficarem no buraco central
-          const radius = 6 + (index % 5) * 2.5; 
+          const radius = 6 + (index % 5) * 2.8; 
           const angle = radius * CONFIG.spiralTightness + sectorAngle;
           
           const x = Math.cos(angle) * radius;
