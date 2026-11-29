@@ -27,7 +27,7 @@
     #main-experience { position: absolute; inset: 0; opacity: 0; transition: opacity 2s ease; pointer-events: none; }
     #main-experience.active { opacity: 1; pointer-events: auto; }
     
-    /* CANVAS 3D ÚNICO (Corrigido para permitir arrastar com o dedo) */
+    /* CANVAS 3D */
     #webgl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: auto; touch-action: none; }
     
     /* TÍTULO FIXO */
@@ -117,13 +117,9 @@
     </div>
 
     <div id="main-experience">
-      <!-- Canvas 3D -->
       <canvas id="webgl-canvas"></canvas>
-      
       <div class="top-title">Para Você ❤️</div>
-      
       <div id="photo-tooltip" class="photo-tooltip"></div>
-      
       <div class="music-control" id="music-toggle">🔇</div>
       <div class="envelope-btn" id="envelope-btn">💌</div>
     </div>
@@ -173,7 +169,11 @@
       let mouse = new THREE.Vector2();
       let tooltip = document.getElementById('photo-tooltip');
       let tooltipTimeout;
-      let isDragging = false; // Para diferenciar o arrastar do clique
+
+      // Controle de toque para evitar clique acidental ao arrastar
+      let touchStartTime = 0;
+      let touchStartX = 0;
+      let touchStartY = 0;
 
       const openingScreen = document.getElementById('opening-screen');
       const mainExperience = document.getElementById('main-experience');
@@ -204,23 +204,30 @@
         scene.fog = new THREE.FogExp2(0x050005, 0.015);
 
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.set(0, 8, 28); 
+        camera.position.set(0, 12, 28); 
         camera.lookAt(0, 0, 0);
 
-        // CONTROLES DE ARRASTAR (OrbitControls)
+        // CONTROLES: Apenas rotação horizontal e Zoom com pinça
         controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true; 
         controls.dampingFactor = 0.05;
-        controls.enableZoom = false;
-        controls.maxPolarAngle = Math.PI / 2 + 0.2;
-        controls.minPolarAngle = Math.PI / 4;
+        controls.enableZoom = true; // Ativa o zoom de pinça com 2 dedos
+        controls.minDistance = 10;  // Limite de aproximação
+        controls.maxDistance = 50;  // Limite de afastamento
         
-        // Detecta quando começa e termina de arrastar
-        controls.addEventListener('start', () => { isDragging = true; });
-        controls.addEventListener('end', () => { 
-          setTimeout(() => { isDragging = false; }, 100); // Delay para não clicar sem querer ao soltar
-        });
+        // TRAVA O EIXO VERTICAL (Não sobe e desce)
+        controls.minPolarAngle = Math.PI / 3; 
+        controls.maxPolarAngle = Math.PI / 3; 
 
+        // Controle para saber quando soltou o dedo e detectar o clique
+        renderer.domElement.addEventListener('touchstart', (e) => {
+          touchStartTime = Date.now();
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        });
+        renderer.domElement.addEventListener('touchend', onTouchEnd);
+
+        // Luzes
         const ambientLight = new THREE.AmbientLight(0xff66a3, 0.5);
         scene.add(ambientLight);
         const coreLight = new THREE.PointLight(0xff2a7a, 2, 50);
@@ -232,9 +239,6 @@
         loadPhotosIn3D();
 
         window.addEventListener('resize', onWindowResize);
-        
-        // Evento de toque para detectar fotos
-        renderer.domElement.addEventListener('pointerup', onPointerUp);
       }
 
       function createHeartCore() {
@@ -352,24 +356,32 @@
 
           const mesh = new THREE.Mesh(photoGeometry, material);
           
-          const arm = index % CONFIG.arms;
-          const angleOffset = (arm * Math.PI * 2) / CONFIG.arms;
-          const radius = Math.pow(Math.random(), 1.2) * 14 + 4; 
-          const angle = radius * CONFIG.spiralTightness + angleOffset;
+          // ========================================================
+          // MATEMÁTICA PARA NÃO COLIDIREM (DISTRIBUIÇÃO POR SETORES)
+          // ========================================================
+          const totalPhotos = CONFIG.photos.length; // 20 fotos
+          
+          // Divide a galáxia em 20 setores para que cada foto tenha seu próprio espaço
+          const sectorAngle = (index / totalPhotos) * Math.PI * 2; 
+          
+          // Varia o raio (distância do centro) para ficarem em ondas diferentes
+          const radius = 6 + (index % 5) * 3; 
+          
+          // Calcula o ângulo exato com a curva da espiral
+          const angle = radius * CONFIG.spiralTightness + sectorAngle;
           
           const x = Math.cos(angle) * radius;
           const y = Math.sin(angle) * radius * 0.3;
-          const z = (Math.random() - 0.5) * 2;
+          const z = (Math.random() - 0.5) * 1.5;
 
           mesh.position.set(x, y, z);
           
-          const scale = 0.8 + (radius / CONFIG.galaxyRadius) * 0.8;
+          const scale = 0.8 + (radius / CONFIG.galaxyRadius) * 0.6;
           mesh.scale.set(scale, scale, scale);
 
           mesh.userData = {
             radius: radius,
             baseAngle: angle,
-            initialY: y,
             initialZ: z,
             baseScale: scale,
             phrase: CONFIG.phrases[index % CONFIG.phrases.length]
@@ -377,6 +389,7 @@
 
           photoMeshes.push(mesh);
 
+          // Brilho
           const glowCanvas = document.createElement('canvas');
           glowCanvas.width = 128; glowCanvas.height = 128;
           const gCtx = glowCanvas.getContext('2d');
@@ -397,27 +410,37 @@
         });
       }
 
-      function onPointerUp(event) {
-        // Se o usuário estava arrastando, não conta como clique na foto
-        if (isDragging) return;
+      // Verifica se foi um clique rápido ou um arrasto
+      function onTouchEnd(event) {
+        const touchEndTime = Date.now();
+        const duration = touchEndTime - touchStartTime;
 
-        mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-        mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        // Se durou menos de 300ms e o dedo não se moveu muito, é um clique
+        if (duration < 300) {
+          const touchEndX = event.changedTouches[0].clientX;
+          const touchEndY = event.changedTouches[0].clientY;
+          const distance = Math.sqrt(Math.pow(touchEndX - touchStartX, 2) + Math.pow(touchEndY - touchStartY, 2));
 
-        raycaster.setFromCamera(mouse, camera);
-        const intersects = raycaster.intersectObjects(photoMeshes);
+          if (distance < 10) { // 10 pixels de tolerância
+            mouse.x = (touchEndX / window.innerWidth) * 2 - 1;
+            mouse.y = -(touchEndY / window.innerHeight) * 2 + 1;
 
-        if (intersects.length > 0) {
-          const clickedMesh = intersects[0].object;
-          
-          const vector = new THREE.Vector3();
-          clickedMesh.getWorldPosition(vector);
-          vector.project(camera);
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(photoMeshes);
 
-          const x = (vector.x * 0.5 + 0.5) * window.innerWidth;
-          const y = (-(vector.y * 0.5) + 0.5) * window.innerHeight;
+            if (intersects.length > 0) {
+              const clickedMesh = intersects[0].object;
+              
+              const vector = new THREE.Vector3();
+              clickedMesh.getWorldPosition(vector);
+              vector.project(camera);
 
-          showTooltip(clickedMesh.userData.phrase, x, y - 30);
+              const x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+              const y = (-(vector.y * 0.5) + 0.5) * window.innerHeight;
+
+              showTooltip(clickedMesh.userData.phrase, x, y - 30);
+            }
+          }
         }
       }
 
@@ -458,6 +481,7 @@
           galaxyGroup.userData.geometry.attributes.position.needsUpdate = true;
         }
 
+        // Animação das fotos na "onda" da galáxia
         photoMeshes.forEach(child => {
           const p = child.userData;
           const orbitalSpeed = 1.0 / Math.sqrt(p.radius + 1);
@@ -465,9 +489,9 @@
           
           child.position.x = Math.cos(angle) * p.radius;
           child.position.y = Math.sin(angle) * p.radius * 0.3;
-          child.position.z = p.initialZ + Math.sin(elapsedTime * 2 + p.radius) * 0.3;
+          child.position.z = p.initialZ + Math.sin(elapsedTime * 2 + p.radius) * 0.2;
           
-          const breathe = 1 + Math.sin(elapsedTime * 2 + p.radius) * 0.05;
+          const breathe = 1 + Math.sin(elapsedTime * 2 + p.radius) * 0.03;
           child.scale.set(p.baseScale * breathe, p.baseScale * breathe, 1);
           
           child.lookAt(camera.position);
