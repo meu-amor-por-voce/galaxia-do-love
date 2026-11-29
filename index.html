@@ -162,7 +162,7 @@
       let touchStartX = 0;
       let touchStartY = 0;
 
-      // Variáveis para o arrasto horizontal (Drag)
+      // Variáveis para o arrasto horizontal
       let targetRotationY = 0;
       let currentRotationY = 0;
       let isDragging = false;
@@ -193,12 +193,10 @@
         scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x050005, 0.015);
 
-        // Câmera fixa (visão de cima)
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.set(0, 15, 28); 
+        camera.position.set(0, 18, 28); // Visão um pouco mais de cima
         camera.lookAt(0, 0, 0);
 
-        // CONTROLES: Apenas zoom com 2 dedos
         controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true; 
         controls.dampingFactor = 0.05;
@@ -208,7 +206,6 @@
         controls.minDistance = 15;  
         controls.maxDistance = 45;  
 
-        // EVENTOS DE TOQUE (Arrastar a galáxia)
         renderer.domElement.addEventListener('touchstart', (e) => {
           touchStartTime = Date.now();
           touchStartX = e.touches[0].clientX;
@@ -219,9 +216,9 @@
         renderer.domElement.addEventListener('touchmove', (e) => {
           if (isDragging && e.touches.length === 1) {
             const deltaX = e.touches[0].clientX - touchStartX;
-            // Atualiza a rotação alvo baseada no dedo
-            targetRotationY += deltaX * 0.015; 
-            touchStartX = e.touches[0].clientX; // Atualiza para o próximo frame
+            // SENSIBILIDADE MAIS PESADA (0.015 -> 0.005)
+            targetRotationY += deltaX * 0.005; 
+            touchStartX = e.touches[0].clientX; 
           }
         });
 
@@ -230,7 +227,6 @@
           onTouchEnd(e);
         });
 
-        // Luzes
         const ambientLight = new THREE.AmbientLight(0xff66a3, 0.5);
         scene.add(ambientLight);
         const coreLight = new THREE.PointLight(0xff2a7a, 2, 50);
@@ -282,15 +278,14 @@
       }
 
       function createGalaxySpiral() {
-        // Criamos um grupo para inclinar e um grupo dentro para girar
         galaxyTiltGroup = new THREE.Group();
         galaxyGroup = new THREE.Group();
         
         galaxyTiltGroup.add(galaxyGroup);
         scene.add(galaxyTiltGroup);
 
-        // Inclina a galáxia como um prato visto de cima
-        galaxyTiltGroup.rotation.x = 0.5; 
+        // TRAVA A INCLINAÇÃO AQUI (Visão horizontal)
+        galaxyTiltGroup.rotation.x = 0.8; 
 
         const count = CONFIG.particlesCount;
         const geometry = new THREE.BufferGeometry();
@@ -305,7 +300,9 @@
           
           const x = Math.cos(angle) * radius;
           const y = Math.sin(angle) * radius * 0.3; 
-          const z = (Math.random() - 0.5) * 6.0; 
+          
+          // DEIXANDO A GALÁXIA MAIS FINA (Z reduzido de 6.0 para 1.5)
+          const z = (Math.random() - 0.5) * 1.5; 
 
           positions[i*3] = x;
           positions[i*3+1] = y;
@@ -322,7 +319,6 @@
         geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-        // ESTRELAS MAIORES (size 0.12)
         const material = new THREE.PointsMaterial({
           size: 0.12, 
           vertexColors: true, 
@@ -414,7 +410,6 @@
       }
 
       function onTouchEnd(event) {
-        // Verifica se foi um clique rápido (não um arrasto)
         const touchEndTime = Date.now();
         const duration = touchEndTime - touchStartTime;
 
@@ -468,12 +463,11 @@
           heartGroup.rotation.y += 0.005;
         }
 
-        // Suavização do arrasto (Inércia)
+        // Inércia do arrasto suave
         currentRotationY += (targetRotationY - currentRotationY) * 0.1;
 
         if (galaxyGroup) {
-          // ROTAÇÃO: Apenas o grupo interno gira (horizontal). O tilt fica travado.
-          // Adicionamos uma velocidade bem lenta (0.0005) para não atrapalhar o dedo
+          // ROTAÇÃO APENAS NO EIXO Y (HORIZONTAL)
           galaxyGroup.rotation.y = currentRotationY + (elapsedTime * 0.0005);
 
           const positions = galaxyGroup.userData.geometry.attributes.position.array;
