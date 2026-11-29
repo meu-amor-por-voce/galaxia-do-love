@@ -148,7 +148,7 @@
       };
 
       let scene, camera, renderer, controls;
-      let heartGroup, galaxyGroup, galaxyTiltGroup;
+      let heartGroup, galaxyTiltGroup;
       let clock = new THREE.Clock();
       let isStarted = false;
       let galaxyParticlesData = []; 
@@ -162,7 +162,6 @@
       let touchStartX = 0;
       let touchStartY = 0;
 
-      // Variáveis para o arrasto horizontal
       let targetRotationY = 0;
       let currentRotationY = 0;
       let isDragging = false;
@@ -193,14 +192,15 @@
         scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x050005, 0.015);
 
+        // Câmera olhando a galáxia de frente, igual a um relógio na parede
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.set(0, 18, 28); // Visão um pouco mais de cima
+        camera.position.set(0, 0, 35); 
         camera.lookAt(0, 0, 0);
 
         controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true; 
         controls.dampingFactor = 0.05;
-        controls.enableRotate = false; // Desativa rotação da câmera
+        controls.enableRotate = false; 
         controls.enablePan = false;
         controls.enableZoom = true; 
         controls.minDistance = 15;  
@@ -216,7 +216,7 @@
         renderer.domElement.addEventListener('touchmove', (e) => {
           if (isDragging && e.touches.length === 1) {
             const deltaX = e.touches[0].clientX - touchStartX;
-            // SENSIBILIDADE MAIS PESADA (0.015 -> 0.005)
+            // Sensibilidade mais pesada (0.005)
             targetRotationY += deltaX * 0.005; 
             touchStartX = e.touches[0].clientX; 
           }
@@ -278,14 +278,12 @@
       }
 
       function createGalaxySpiral() {
+        // Grupo "Pai" que fica parado e inclinado
         galaxyTiltGroup = new THREE.Group();
-        galaxyGroup = new THREE.Group();
-        
-        galaxyTiltGroup.add(galaxyGroup);
         scene.add(galaxyTiltGroup);
-
-        // TRAVA A INCLINAÇÃO AQUI (Visão horizontal)
-        galaxyTiltGroup.rotation.x = 0.8; 
+        
+        // Inclinação de 30 graus APENAS AQUI (nunca mais muda)
+        galaxyTiltGroup.rotation.x = 0.5;
 
         const count = CONFIG.particlesCount;
         const geometry = new THREE.BufferGeometry();
@@ -300,8 +298,7 @@
           
           const x = Math.cos(angle) * radius;
           const y = Math.sin(angle) * radius * 0.3; 
-          
-          // DEIXANDO A GALÁXIA MAIS FINA (Z reduzido de 6.0 para 1.5)
+          // Galáxia fina (z pequeno)
           const z = (Math.random() - 0.5) * 1.5; 
 
           positions[i*3] = x;
@@ -329,8 +326,8 @@
         });
 
         const galaxyPoints = new THREE.Points(geometry, material);
-        galaxyGroup.add(galaxyPoints);
-        galaxyGroup.userData.geometry = geometry;
+        galaxyTiltGroup.add(galaxyPoints);
+        galaxyTiltGroup.userData.geometry = geometry;
       }
 
       function loadPhotosIn3D() {
@@ -405,7 +402,7 @@
           glowSprite.scale.set(scale * 1.5, scale * 1.5, 1);
           mesh.add(glowSprite);
 
-          galaxyGroup.add(mesh);
+          galaxyTiltGroup.add(mesh);
         });
       }
 
@@ -466,11 +463,12 @@
         // Inércia do arrasto suave
         currentRotationY += (targetRotationY - currentRotationY) * 0.1;
 
-        if (galaxyGroup) {
-          // ROTAÇÃO APENAS NO EIXO Y (HORIZONTAL)
-          galaxyGroup.rotation.y = currentRotationY + (elapsedTime * 0.0005);
+        if (galaxyTiltGroup) {
+          // ROTAÇÃO APENAS NO EIXO Y DO GRUPO PAI (Isso garante que a inclinação fique travada)
+          galaxyTiltGroup.rotation.y = currentRotationY + (elapsedTime * 0.0005);
 
-          const positions = galaxyGroup.userData.geometry.attributes.position.array;
+          // Atualiza a posição das estrelas para o efeito de redemoinho (rotação diferencial)
+          const positions = galaxyTiltGroup.userData.geometry.attributes.position.array;
           for (let i = 0; i < galaxyParticlesData.length; i++) {
             const p = galaxyParticlesData[i];
             const orbitalSpeed = 1.0 / Math.sqrt(p.radius + 1); 
@@ -480,7 +478,7 @@
             positions[i*3+1] = Math.sin(angle) * p.radius * 0.3;
             positions[i*3+2] = p.z; 
           }
-          galaxyGroup.userData.geometry.attributes.position.needsUpdate = true;
+          galaxyTiltGroup.userData.geometry.attributes.position.needsUpdate = true;
         }
 
         photoMeshes.forEach(child => {
