@@ -140,7 +140,7 @@
           "Você é meu sol ☀️", "Meu porto seguro ⚓", "Te amo infinito 🚀", "Meu doce lar 🍬"
         ],
         fallbackEmojis: ["🐱", "🕷️", "🐱‍👤", "🕸️", "🎀"],
-        particlesCount: 12000, // Reduzido para o celular rodar liso com a animação individual
+        particlesCount: 15000, 
         galaxyRadius: 18,
         arms: 4,
         spiralTightness: 0.5
@@ -151,7 +151,6 @@
       let clock = new THREE.Clock();
       let isStarted = false;
       
-      // Armazena os dados de cada estrela para calcular a órbita
       let galaxyParticlesData = []; 
       let photoMeshes = []; 
       let raycaster = new THREE.Raycaster();
@@ -161,8 +160,9 @@
 
       let isDragging = false;
       let previousMousePosition = { x: 0, y: 0 };
-      let targetRotation = { x: 0.6, y: 0 }; 
-      let currentRotation = { x: 0.6, y: 0 };
+      let targetRotation = { x: 0, y: 0 }; 
+      let currentRotation = { x: 0, y: 0 };
+      
       let touchStartTime = 0;
       let touchStartX = 0;
       let touchStartY = 0;
@@ -223,10 +223,8 @@
             const deltaX = e.touches[0].clientX - previousMousePosition.x;
             const deltaY = e.touches[0].clientY - previousMousePosition.y;
 
-            targetRotation.y += deltaX * 0.005;
-            targetRotation.x += deltaY * 0.005;
-            
-            targetRotation.x = Math.max(-0.2, Math.min(1.4, targetRotation.x));
+            targetRotation.y += deltaX * 0.008;
+            targetRotation.x += deltaY * 0.008;
 
             previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
           } 
@@ -327,13 +325,15 @@
           colors[i*3+1] = 0.1 + (1 - mix) * 0.7;
           colors[i*3+2] = 0.6 + (mix * 0.4);
 
-          // Guarda os dados para fazer a estrela orbitar no animate()
+          // FÍSICA REAL: Rotação diferencial (Lei de Kepler simplificada)
+          // Quanto maior o raio, menor a velocidade angular.
+          const orbitalSpeed = 1.0 / Math.sqrt(radius + 1);
+
           galaxyParticlesData.push({ 
             radius: radius, 
             baseAngle: baseAngle, 
             z: z,
-            // Estrelas mais perto do centro giram mais rápido
-            speed: 1.0 / Math.sqrt(radius + 1) 
+            speed: orbitalSpeed
           });
         }
 
@@ -400,12 +400,15 @@
           const scale = 0.8 + (radius / CONFIG.galaxyRadius) * 0.6;
           mesh.scale.set(scale, scale, scale);
 
+          // As fotos seguem a mesma física de rotação diferencial das estrelas
+          const orbitalSpeed = 1.0 / Math.sqrt(radius + 1);
+
           mesh.userData = {
             radius: radius,
             baseAngle: angle,
             initialZ: z,
             baseScale: scale,
-            speed: 1.0 / Math.sqrt(radius + 1),
+            speed: orbitalSpeed,
             phrase: CONFIG.phrases[index % CONFIG.phrases.length]
           };
 
@@ -482,42 +485,46 @@
         if (heartGroup) {
           const pulse = 1 + Math.sin(elapsedTime * 3) * 0.05;
           heartGroup.scale.set(pulse, pulse, pulse);
-          heartGroup.rotation.y += 0.005;
         }
 
         currentRotation.x += (targetRotation.x - currentRotation.x) * 0.1;
         currentRotation.y += (targetRotation.y - currentRotation.y) * 0.1;
 
         if (galaxyGroup) {
-          // Rotação do grupo inteiro baseada no dedo do usuário
           galaxyGroup.rotation.x = currentRotation.x;
           galaxyGroup.rotation.y = currentRotation.y;
 
           const positions = galaxyGroup.userData.geometry.attributes.position.array;
           
-          // AQUI ACONTECE A MÁGICA: Cada estrela se move individualmente em sua órbita
+          // SIMULAÇÃO DA ROTAÇÃO DIFERENCIAL REAL
+          // Cada estrela se move na sua própria órbita com sua própria velocidade
           for (let i = 0; i < galaxyParticlesData.length; i++) {
             const p = galaxyParticlesData[i];
             
-            // Calcula o novo ângulo da estrela baseado no tempo e na sua velocidade
-            const newAngle = p.baseAngle + (elapsedTime * p.speed * 0.3);
+            // Ângulo orbital = ângulo inicial + (tempo * velocidade da estrela)
+            const newAngle = p.baseAngle + (elapsedTime * p.speed * 0.4);
             
-            // Atualiza a posição X e Y da estrela
-            positions[i*3] = Math.cos(newAngle) * p.radius;
-            positions[i*3+1] = Math.sin(newAngle) * p.radius * 0.3;
-            // Z fica fixo para manter a galáxia fina
-            positions[i*3+2] = p.z; 
+            // Posição orbital
+            const baseX = Math.cos(newAngle) * p.radius;
+            const baseY = Math.sin(newAngle) * p.radius * 0.3;
+            
+            // Pequena onda vertical para dar "vida" ao disco (evita efeito de pedra)
+            const waveZ = Math.sin(elapsedTime * 1.5 + p.radius) * 0.8;
+
+            positions[i*3] = baseX;
+            positions[i*3+1] = baseY;
+            positions[i*3+2] = p.z + waveZ; 
           }
           galaxyGroup.userData.geometry.attributes.position.needsUpdate = true;
         }
 
         photoMeshes.forEach(child => {
           const p = child.userData;
-          const newAngle = p.baseAngle + (elapsedTime * p.speed * 0.3);
+          const newAngle = p.baseAngle + (elapsedTime * p.speed * 0.4);
           
           child.position.x = Math.cos(newAngle) * p.radius;
           child.position.y = Math.sin(newAngle) * p.radius * 0.3;
-          child.position.z = p.initialZ + Math.sin(elapsedTime * 2 + p.radius) * 0.2;
+          child.position.z = p.initialZ + Math.sin(elapsedTime * 1.5 + p.radius) * 0.8;
           
           const breathe = 1 + Math.sin(elapsedTime * 2 + p.radius) * 0.03;
           child.scale.set(p.baseScale * breathe, p.baseScale * breathe, 1);
