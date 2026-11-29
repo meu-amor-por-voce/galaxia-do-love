@@ -140,7 +140,7 @@
           "Você é meu sol ☀️", "Meu porto seguro ⚓", "Te amo infinito 🚀", "Meu doce lar 🍬"
         ],
         fallbackEmojis: ["🐱", "🕷️", "🐱‍👤", "🕸️", "🎀"],
-        particlesCount: 25000, 
+        particlesCount: 12000, // Reduzido para o celular rodar liso com a animação individual
         galaxyRadius: 18,
         arms: 4,
         spiralTightness: 0.5
@@ -150,6 +150,8 @@
       let heartGroup, galaxyGroup;
       let clock = new THREE.Clock();
       let isStarted = false;
+      
+      // Armazena os dados de cada estrela para calcular a órbita
       let galaxyParticlesData = []; 
       let photoMeshes = []; 
       let raycaster = new THREE.Raycaster();
@@ -157,7 +159,6 @@
       let tooltip = document.getElementById('photo-tooltip');
       let tooltipTimeout;
 
-      // Variáveis de controle de toque (Arrastar e Zoom)
       let isDragging = false;
       let previousMousePosition = { x: 0, y: 0 };
       let targetRotation = { x: 0.6, y: 0 }; 
@@ -166,7 +167,6 @@
       let touchStartX = 0;
       let touchStartY = 0;
 
-      // Variáveis para zoom manual (pinça)
       let initialDistance = 0;
       let initialCameraZ = 35;
 
@@ -200,7 +200,6 @@
         camera.position.set(0, 0, 35); 
         camera.lookAt(0, 0, 0);
 
-        // EVENTOS DE TOQUE (Arrastar e Zoom com os dedos)
         renderer.domElement.addEventListener('touchstart', (e) => {
           touchStartTime = Date.now();
           if (e.touches.length === 1) {
@@ -224,17 +223,14 @@
             const deltaX = e.touches[0].clientX - previousMousePosition.x;
             const deltaY = e.touches[0].clientY - previousMousePosition.y;
 
-            // Girar a galáxia seguindo o dedo (sensibilidade)
             targetRotation.y += deltaX * 0.005;
             targetRotation.x += deltaY * 0.005;
             
-            // LIMITE para não virar de cabeça para baixo (evita a hélice)
             targetRotation.x = Math.max(-0.2, Math.min(1.4, targetRotation.x));
 
             previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
           } 
           else if (e.touches.length === 2) {
-            // Zoom com 2 dedos
             const currentDistance = Math.hypot(
               e.touches[0].clientX - e.touches[1].clientX,
               e.touches[0].clientY - e.touches[1].clientY
@@ -314,11 +310,12 @@
         for (let i = 0; i < count; i++) {
           const arm = i % CONFIG.arms;
           const angleOffset = (arm * Math.PI * 2) / CONFIG.arms;
-          const radius = Math.pow(Math.random(), 1.5) * CONFIG.galaxyRadius + 2;
-          const angle = radius * CONFIG.spiralTightness + angleOffset + (Math.random() - 0.5) * 0.8;
           
-          const x = Math.cos(angle) * radius;
-          const y = Math.sin(angle) * radius * 0.3; 
+          const radius = Math.pow(Math.random(), 1.5) * CONFIG.galaxyRadius + 2;
+          const baseAngle = radius * CONFIG.spiralTightness + angleOffset + (Math.random() - 0.5) * 0.8;
+          
+          const x = Math.cos(baseAngle) * radius;
+          const y = Math.sin(baseAngle) * radius * 0.3; 
           const z = (Math.random() - 0.5) * 1.5; 
 
           positions[i*3] = x;
@@ -330,7 +327,14 @@
           colors[i*3+1] = 0.1 + (1 - mix) * 0.7;
           colors[i*3+2] = 0.6 + (mix * 0.4);
 
-          galaxyParticlesData.push({ radius: radius, baseAngle: angle, z: z });
+          // Guarda os dados para fazer a estrela orbitar no animate()
+          galaxyParticlesData.push({ 
+            radius: radius, 
+            baseAngle: baseAngle, 
+            z: z,
+            // Estrelas mais perto do centro giram mais rápido
+            speed: 1.0 / Math.sqrt(radius + 1) 
+          });
         }
 
         geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -401,6 +405,7 @@
             baseAngle: angle,
             initialZ: z,
             baseScale: scale,
+            speed: 1.0 / Math.sqrt(radius + 1),
             phrase: CONFIG.phrases[index % CONFIG.phrases.length]
           };
 
@@ -430,7 +435,6 @@
         const touchEndTime = Date.now();
         const duration = touchEndTime - touchStartTime;
 
-        // Se foi um clique rápido (não arrastou)
         if (duration < 300) {
           const touchEndX = event.changedTouches[0].clientX;
           const touchEndY = event.changedTouches[0].clientY;
@@ -481,23 +485,27 @@
           heartGroup.rotation.y += 0.005;
         }
 
-        // Suavização do movimento de arrastar (Inércia)
         currentRotation.x += (targetRotation.x - currentRotation.x) * 0.1;
         currentRotation.y += (targetRotation.y - currentRotation.y) * 0.1;
 
         if (galaxyGroup) {
-          // Aplica as rotações controladas pelo dedo (X e Y) + a rotação automática lenta (Y)
+          // Rotação do grupo inteiro baseada no dedo do usuário
           galaxyGroup.rotation.x = currentRotation.x;
-          galaxyGroup.rotation.y = currentRotation.y + (elapsedTime * 0.0005);
+          galaxyGroup.rotation.y = currentRotation.y;
 
           const positions = galaxyGroup.userData.geometry.attributes.position.array;
+          
+          // AQUI ACONTECE A MÁGICA: Cada estrela se move individualmente em sua órbita
           for (let i = 0; i < galaxyParticlesData.length; i++) {
             const p = galaxyParticlesData[i];
-            const orbitalSpeed = 1.0 / Math.sqrt(p.radius + 1); 
-            const angle = p.baseAngle + (elapsedTime * orbitalSpeed * 0.5);
             
-            positions[i*3] = Math.cos(angle) * p.radius;
-            positions[i*3+1] = Math.sin(angle) * p.radius * 0.3;
+            // Calcula o novo ângulo da estrela baseado no tempo e na sua velocidade
+            const newAngle = p.baseAngle + (elapsedTime * p.speed * 0.3);
+            
+            // Atualiza a posição X e Y da estrela
+            positions[i*3] = Math.cos(newAngle) * p.radius;
+            positions[i*3+1] = Math.sin(newAngle) * p.radius * 0.3;
+            // Z fica fixo para manter a galáxia fina
             positions[i*3+2] = p.z; 
           }
           galaxyGroup.userData.geometry.attributes.position.needsUpdate = true;
@@ -505,11 +513,10 @@
 
         photoMeshes.forEach(child => {
           const p = child.userData;
-          const orbitalSpeed = 1.0 / Math.sqrt(p.radius + 1);
-          const angle = p.baseAngle + (elapsedTime * orbitalSpeed * 0.5);
+          const newAngle = p.baseAngle + (elapsedTime * p.speed * 0.3);
           
-          child.position.x = Math.cos(angle) * p.radius;
-          child.position.y = Math.sin(angle) * p.radius * 0.3;
+          child.position.x = Math.cos(newAngle) * p.radius;
+          child.position.y = Math.sin(newAngle) * p.radius * 0.3;
           child.position.z = p.initialZ + Math.sin(elapsedTime * 2 + p.radius) * 0.2;
           
           const breathe = 1 + Math.sin(elapsedTime * 2 + p.radius) * 0.03;
