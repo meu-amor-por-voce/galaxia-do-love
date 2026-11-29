@@ -248,8 +248,10 @@
 
         const ambientLight = new THREE.AmbientLight(0xff66a3, 0.5);
         scene.add(ambientLight);
-        const coreLight = new THREE.PointLight(0xff2a7a, 2, 50);
-        coreLight.position.set(0, 0, 2);
+        
+        // LUZ INTENSA NO CENTRO (Simulando o núcleo galáctico)
+        const coreLight = new THREE.PointLight(0xff2a7a, 5, 60);
+        coreLight.position.set(0, 0, 0);
         scene.add(coreLight);
 
         createHeartCore();
@@ -263,7 +265,7 @@
         heartGroup = new THREE.Group();
         scene.add(heartGroup);
 
-        const count = 3000;
+        const count = 4000; // Mais partículas para um coração mais denso e brilhante
         const geometry = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         const colors = new Float32Array(count * 3);
@@ -287,13 +289,18 @@
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: 0.15, vertexColors: true, transparent: true, opacity: 0.9,
-          blending: THREE.AdditiveBlending, depthWrite: false
+          size: 0.18, // Partículas um pouco maiores para o núcleo
+          vertexColors: true, 
+          transparent: true, 
+          opacity: 0.95,
+          blending: THREE.AdditiveBlending, 
+          depthWrite: false
         });
 
         const heartParticles = new THREE.Points(geometry, material);
         heartGroup.add(heartParticles);
-        heartGroup.position.y = 0.5;
+        // Coração posicionado exatamente no centro absoluto (0,0,0)
+        heartGroup.position.set(0, 0, 0);
       }
 
       function createGalaxySpiral() {
@@ -325,8 +332,6 @@
           colors[i*3+1] = 0.1 + (1 - mix) * 0.7;
           colors[i*3+2] = 0.6 + (mix * 0.4);
 
-          // FÍSICA REAL: Rotação diferencial (Lei de Kepler simplificada)
-          // Quanto maior o raio, menor a velocidade angular.
           const orbitalSpeed = 1.0 / Math.sqrt(radius + 1);
 
           galaxyParticlesData.push({ 
@@ -400,7 +405,6 @@
           const scale = 0.8 + (radius / CONFIG.galaxyRadius) * 0.6;
           mesh.scale.set(scale, scale, scale);
 
-          // As fotos seguem a mesma física de rotação diferencial das estrelas
           const orbitalSpeed = 1.0 / Math.sqrt(radius + 1);
 
           mesh.userData = {
@@ -483,7 +487,8 @@
         const elapsedTime = clock.getElapsedTime();
 
         if (heartGroup) {
-          const pulse = 1 + Math.sin(elapsedTime * 3) * 0.05;
+          // Pulso mais intenso no coração central
+          const pulse = 1 + Math.sin(elapsedTime * 3) * 0.08;
           heartGroup.scale.set(pulse, pulse, pulse);
         }
 
@@ -496,19 +501,12 @@
 
           const positions = galaxyGroup.userData.geometry.attributes.position.array;
           
-          // SIMULAÇÃO DA ROTAÇÃO DIFERENCIAL REAL
-          // Cada estrela se move na sua própria órbita com sua própria velocidade
           for (let i = 0; i < galaxyParticlesData.length; i++) {
             const p = galaxyParticlesData[i];
-            
-            // Ângulo orbital = ângulo inicial + (tempo * velocidade da estrela)
             const newAngle = p.baseAngle + (elapsedTime * p.speed * 0.4);
             
-            // Posição orbital
             const baseX = Math.cos(newAngle) * p.radius;
             const baseY = Math.sin(newAngle) * p.radius * 0.3;
-            
-            // Pequena onda vertical para dar "vida" ao disco (evita efeito de pedra)
             const waveZ = Math.sin(elapsedTime * 1.5 + p.radius) * 0.8;
 
             positions[i*3] = baseX;
