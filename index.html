@@ -122,7 +122,6 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -147,8 +146,8 @@
         spiralTightness: 0.5
       };
 
-      let scene, camera, renderer, controls;
-      let heartGroup, galaxyTiltGroup;
+      let scene, camera, renderer;
+      let heartGroup, galaxyGroup;
       let clock = new THREE.Clock();
       let isStarted = false;
       let galaxyParticlesData = []; 
@@ -158,13 +157,18 @@
       let tooltip = document.getElementById('photo-tooltip');
       let tooltipTimeout;
 
+      // Variáveis de controle de toque (Arrastar e Zoom)
+      let isDragging = false;
+      let previousMousePosition = { x: 0, y: 0 };
+      let targetRotation = { x: 0.6, y: 0 }; 
+      let currentRotation = { x: 0.6, y: 0 };
       let touchStartTime = 0;
       let touchStartX = 0;
       let touchStartY = 0;
 
-      let targetRotationY = 0;
-      let currentRotationY = 0;
-      let isDragging = false;
+      // Variáveis para zoom manual (pinça)
+      let initialDistance = 0;
+      let initialCameraZ = 35;
 
       const openingScreen = document.getElementById('opening-screen');
       const mainExperience = document.getElementById('main-experience');
@@ -192,39 +196,60 @@
         scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x050005, 0.015);
 
-        // Câmera olhando a galáxia de frente, igual a um relógio na parede
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
         camera.position.set(0, 0, 35); 
         camera.lookAt(0, 0, 0);
 
-        controls = new THREE.OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true; 
-        controls.dampingFactor = 0.05;
-        controls.enableRotate = false; 
-        controls.enablePan = false;
-        controls.enableZoom = true; 
-        controls.minDistance = 15;  
-        controls.maxDistance = 45;  
-
+        // EVENTOS DE TOQUE (Arrastar e Zoom com os dedos)
         renderer.domElement.addEventListener('touchstart', (e) => {
           touchStartTime = Date.now();
-          touchStartX = e.touches[0].clientX;
-          touchStartY = e.touches[0].clientY;
-          if (e.touches.length === 1) isDragging = true;
-        });
-
-        renderer.domElement.addEventListener('touchmove', (e) => {
-          if (isDragging && e.touches.length === 1) {
-            const deltaX = e.touches[0].clientX - touchStartX;
-            // Sensibilidade mais pesada (0.005)
-            targetRotationY += deltaX * 0.005; 
-            touchStartX = e.touches[0].clientX; 
+          if (e.touches.length === 1) {
+            isDragging = true;
+            previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          } else if (e.touches.length === 2) {
+            isDragging = false;
+            initialDistance = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            initialCameraZ = camera.position.z;
           }
         });
 
+        renderer.domElement.addEventListener('touchmove', (e) => {
+          e.preventDefault();
+          if (e.touches.length === 1 && isDragging) {
+            const deltaX = e.touches[0].clientX - previousMousePosition.x;
+            const deltaY = e.touches[0].clientY - previousMousePosition.y;
+
+            // Girar a galáxia seguindo o dedo (sensibilidade)
+            targetRotation.y += deltaX * 0.005;
+            targetRotation.x += deltaY * 0.005;
+            
+            // LIMITE para não virar de cabeça para baixo (evita a hélice)
+            targetRotation.x = Math.max(-0.2, Math.min(1.4, targetRotation.x));
+
+            previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          } 
+          else if (e.touches.length === 2) {
+            // Zoom com 2 dedos
+            const currentDistance = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const zoomDelta = initialDistance - currentDistance;
+            let newZ = initialCameraZ - (zoomDelta * 0.1);
+            camera.position.z = Math.max(15, Math.min(50, newZ));
+          }
+        }, { passive: false });
+
         renderer.domElement.addEventListener('touchend', (e) => {
-          isDragging = false;
-          onTouchEnd(e);
+          if (e.touches.length === 0) {
+            isDragging = false;
+            onTouchEnd(e);
+          }
         });
 
         const ambientLight = new THREE.AmbientLight(0xff66a3, 0.5);
@@ -278,12 +303,8 @@
       }
 
       function createGalaxySpiral() {
-        // Grupo "Pai" que fica parado e inclinado
-        galaxyTiltGroup = new THREE.Group();
-        scene.add(galaxyTiltGroup);
-        
-        // Inclinação de 30 graus APENAS AQUI (nunca mais muda)
-        galaxyTiltGroup.rotation.x = 0.5;
+        galaxyGroup = new THREE.Group();
+        scene.add(galaxyGroup);
 
         const count = CONFIG.particlesCount;
         const geometry = new THREE.BufferGeometry();
@@ -298,7 +319,6 @@
           
           const x = Math.cos(angle) * radius;
           const y = Math.sin(angle) * radius * 0.3; 
-          // Galáxia fina (z pequeno)
           const z = (Math.random() - 0.5) * 1.5; 
 
           positions[i*3] = x;
@@ -326,8 +346,8 @@
         });
 
         const galaxyPoints = new THREE.Points(geometry, material);
-        galaxyTiltGroup.add(galaxyPoints);
-        galaxyTiltGroup.userData.geometry = geometry;
+        galaxyGroup.add(galaxyPoints);
+        galaxyGroup.userData.geometry = geometry;
       }
 
       function loadPhotosIn3D() {
@@ -402,7 +422,7 @@
           glowSprite.scale.set(scale * 1.5, scale * 1.5, 1);
           mesh.add(glowSprite);
 
-          galaxyTiltGroup.add(mesh);
+          galaxyGroup.add(mesh);
         });
       }
 
@@ -410,6 +430,7 @@
         const touchEndTime = Date.now();
         const duration = touchEndTime - touchStartTime;
 
+        // Se foi um clique rápido (não arrastou)
         if (duration < 300) {
           const touchEndX = event.changedTouches[0].clientX;
           const touchEndY = event.changedTouches[0].clientY;
@@ -460,15 +481,16 @@
           heartGroup.rotation.y += 0.005;
         }
 
-        // Inércia do arrasto suave
-        currentRotationY += (targetRotationY - currentRotationY) * 0.1;
+        // Suavização do movimento de arrastar (Inércia)
+        currentRotation.x += (targetRotation.x - currentRotation.x) * 0.1;
+        currentRotation.y += (targetRotation.y - currentRotation.y) * 0.1;
 
-        if (galaxyTiltGroup) {
-          // ROTAÇÃO APENAS NO EIXO Y DO GRUPO PAI (Isso garante que a inclinação fique travada)
-          galaxyTiltGroup.rotation.y = currentRotationY + (elapsedTime * 0.0005);
+        if (galaxyGroup) {
+          // Aplica as rotações controladas pelo dedo (X e Y) + a rotação automática lenta (Y)
+          galaxyGroup.rotation.x = currentRotation.x;
+          galaxyGroup.rotation.y = currentRotation.y + (elapsedTime * 0.0005);
 
-          // Atualiza a posição das estrelas para o efeito de redemoinho (rotação diferencial)
-          const positions = galaxyTiltGroup.userData.geometry.attributes.position.array;
+          const positions = galaxyGroup.userData.geometry.attributes.position.array;
           for (let i = 0; i < galaxyParticlesData.length; i++) {
             const p = galaxyParticlesData[i];
             const orbitalSpeed = 1.0 / Math.sqrt(p.radius + 1); 
@@ -478,7 +500,7 @@
             positions[i*3+1] = Math.sin(angle) * p.radius * 0.3;
             positions[i*3+2] = p.z; 
           }
-          galaxyTiltGroup.userData.geometry.attributes.position.needsUpdate = true;
+          galaxyGroup.userData.geometry.attributes.position.needsUpdate = true;
         }
 
         photoMeshes.forEach(child => {
@@ -496,7 +518,6 @@
           child.lookAt(camera.position);
         });
 
-        if(controls) controls.update();
         renderer.render(scene, camera);
       }
 
