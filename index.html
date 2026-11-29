@@ -3,76 +3,97 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Galáxia do Amor ❤️</title>
+  <title>Para Você ❤️</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100vh; overflow: hidden; background: #030003; font-family: 'Georgia', serif; touch-action: none; }
+    body { width: 100vw; height: 100vh; overflow: hidden; background: #020002; font-family: 'Georgia', serif; touch-action: none; }
     
-    #app { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: radial-gradient(circle at 50% 50%, #1a0018, #030003); }
+    #app { position: relative; width: 100%; height: 100%; }
     
     /* TELA DE ABERTURA */
     #opening-screen {
       position: absolute; inset: 0; z-index: 1000; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #1e001c, #030003);
-      transition: opacity 1s ease, visibility 1s; cursor: pointer;
+      align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #1e001c, #020002);
+      transition: opacity 1.5s ease, visibility 1.5s; cursor: pointer;
     }
     #opening-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .opening-title { font-size: clamp(2rem, 8vw, 4rem); color: #ffb3d9; text-shadow: 0 0 20px #ff2a7a, 0 0 60px #b3004b; margin-bottom: 2rem; animation: softPulse 2.5s infinite alternate; text-align: center; }
-    .heart-big { font-size: clamp(5rem, 20vw, 9rem); filter: drop-shadow(0 0 40px #ff1a66); animation: heartbeat 1.5s infinite; }
+    .opening-title { font-size: clamp(2rem, 8vw, 4rem); color: #ffb3d9; text-shadow: 0 0 20px #ff2a7a, 0 0 60px #b3004b; margin-bottom: 2rem; animation: softPulse 2.5s infinite alternate; text-align: center; letter-spacing: 2px; }
+    .heart-big { font-size: clamp(5rem, 20vw, 9rem); filter: drop-shadow(0 0 50px #ff1a66); animation: heartbeat 1.5s infinite; }
     
     @keyframes heartbeat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.1); } 40% { transform: scale(0.95); } 60% { transform: scale(1.05); } }
     @keyframes softPulse { 0% { opacity: 0.8; } 100% { opacity: 1; text-shadow: 0 0 30px #ff4d94, 0 0 90px #ff0066; } }
     
-    /* ELEMENTOS DO SITE */
-    #main-experience { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+    /* CONTAINER PRINCIPAL */
+    #main-experience { position: absolute; inset: 0; opacity: 0; transition: opacity 2s ease; pointer-events: none; }
     #main-experience.active { opacity: 1; pointer-events: auto; }
     
-    #bg-canvas, #heart-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    #bg-canvas { z-index: 0; }
-    #heart-canvas { z-index: 1; pointer-events: none; }
+    /* CANVAS 3D ÚNICO */
+    #webgl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
     
-    .top-title { position: absolute; top: 2vh; left: 50%; transform: translateX(-50%); font-size: clamp(2.5rem, 12vw, 6rem); color: #ffcce6; text-shadow: 0 0 15px #ff2a7a, 0 0 40px #ff0066; z-index: 20; white-space: nowrap; animation: titleGlow 3s infinite alternate; }
-    @keyframes titleGlow { 0% { text-shadow: 0 0 10px #ff2a7a, 0 0 30px #ff0066; } 100% { text-shadow: 0 0 25px #ff66a3, 0 0 80px #ff0066; } }
-    
-    /* FRASES E STICKERS */
-    #phrases-container, #characters-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
-    .floating-phrase { position: absolute; color: #ffe4f0; text-shadow: 0 0 8px #ff2a7a, 0 0 15px #ff0066; font-weight: 400; white-space: nowrap; opacity: 0; animation: floatText 15s infinite alternate; will-change: transform, opacity; }
-    @keyframes floatText { 0% { transform: translateY(0) translateX(0); opacity: 0.6; } 50% { transform: translateY(-30px) translateX(15px); opacity: 1; } 100% { transform: translateY(15px) translateX(-15px); opacity: 0.7; } }
-    
-    /* ESTILO PARA AS IMAGENS DOS STICKERS (Agora arredondadas e com máscara de brilho) */
-    .character { 
-      position: absolute; 
-      width: 60px; 
-      height: 60px; 
-      background-size: cover; 
-      background-repeat: no-repeat; 
-      background-position: center;
-      border-radius: 50%; /* Deixa redondo para tirar o quadrado branco */
-      border: 2px solid rgba(255, 100, 180, 0.5); /* Bordinha rosa */
-      box-shadow: 0 0 15px rgba(255, 50, 150, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.3); /* Brilho de sticker */
-      filter: drop-shadow(0 0 10px #ff2a7a); 
-      animation: floatChar 12s infinite alternate; 
-      will-change: transform; 
-      pointer-events: none; 
-      transition: transform 0.5s;
+    /* TÍTULO FIXO */
+    .top-title { 
+      position: absolute; top: 3vh; left: 50%; transform: translateX(-50%); 
+      font-size: clamp(2.5rem, 10vw, 5rem); color: #ffcce6; 
+      text-shadow: 0 0 15px #ff2a7a, 0 0 40px #ff0066, 0 0 80px #b3004b; 
+      z-index: 20; white-space: nowrap; font-weight: 400; letter-spacing: 3px;
+      animation: titleGlow 3s infinite alternate; 
     }
-    @keyframes floatChar { 0% { transform: translateY(0) rotate(-5deg) scale(1); } 100% { transform: translateY(-20px) rotate(5deg) scale(1.05); } }
+    @keyframes titleGlow { 0% { text-shadow: 0 0 10px #ff2a7a, 0 0 30px #ff0066; } 100% { text-shadow: 0 0 25px #ff66a3, 0 0 80px #ff0066, 0 0 120px #ff0066; } }
+    
+    /* FRASES FLUTUANTES */
+    #phrases-container { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+    .floating-phrase { 
+      position: absolute; color: #ffe4f0; text-shadow: 0 0 10px #ff2a7a, 0 0 20px #ff0066; 
+      font-weight: 400; white-space: nowrap; opacity: 0; 
+      animation: floatText 18s infinite alternate; will-change: transform, opacity; font-style: italic;
+    }
+    @keyframes floatText { 0% { transform: translateY(0) translateX(0); opacity: 0.5; } 50% { transform: translateY(-40px) translateX(20px); opacity: 1; } 100% { transform: translateY(20px) translateX(-20px); opacity: 0.6; } }
     
     /* BOTÕES */
-    .envelope-btn { position: absolute; bottom: 3vh; right: 5vw; width: 75px; height: 75px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff66b2, #d4006e); border: 2px solid #ffb3d9; box-shadow: 0 0 25px #ff2a7a; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; font-size: 2.5rem; transition: transform 0.2s; animation: pulseBtn 2s infinite; }
+    .envelope-btn { 
+      position: absolute; bottom: 4vh; right: 6vw; width: 75px; height: 75px; border-radius: 50%; 
+      background: radial-gradient(circle at 35% 30%, #ff66b2, #b3004b); border: 2px solid #ffb3d9; 
+      box-shadow: 0 0 30px #ff2a7a, inset 0 0 15px rgba(255,255,255,0.3); 
+      display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; 
+      font-size: 2.5rem; transition: transform 0.2s; animation: pulseBtn 2s infinite; 
+    }
     .envelope-btn:active { transform: scale(0.9); }
-    @keyframes pulseBtn { 0% { box-shadow: 0 0 20px #ff2a7a; } 50% { box-shadow: 0 0 45px #ff0066; } 100% { box-shadow: 0 0 20px #ff2a7a; } }
+    @keyframes pulseBtn { 0% { box-shadow: 0 0 20px #ff2a7a; } 50% { box-shadow: 0 0 50px #ff0066; } 100% { box-shadow: 0 0 20px #ff2a7a; } }
     
-    .music-control { position: absolute; bottom: 3vh; left: 5vw; width: 55px; height: 55px; border-radius: 50%; background: rgba(20, 0, 15, 0.7); border: 1.5px solid #ff4d94; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; color: #ffb3d9; font-size: 1.5rem; box-shadow: 0 0 15px #ff2a7a88; }
+    .music-control { 
+      position: absolute; bottom: 4vh; left: 6vw; width: 55px; height: 55px; border-radius: 50%; 
+      background: rgba(20, 0, 15, 0.6); border: 1.5px solid #ff4d94; backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; 
+      z-index: 100; color: #ffb3d9; font-size: 1.5rem; box-shadow: 0 0 20px #ff2a7a88; 
+    }
     
     /* MODAL CARTA */
-    .letter-modal { position: absolute; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); opacity: 0; visibility: hidden; transition: all 0.4s; padding: 20px; }
+    .letter-modal { 
+      position: absolute; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; 
+      background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); opacity: 0; visibility: hidden; 
+      transition: all 0.5s; padding: 20px; 
+    }
     .letter-modal.open { opacity: 1; visibility: visible; }
-    .letter-card { max-width: 500px; width: 100%; background: linear-gradient(145deg, #2a0a22, #1a0014); border: 2px solid #ff4d94; border-radius: 25px; padding: 2rem 1.5rem; box-shadow: 0 0 60px #ff0066; transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-height: 85vh; overflow-y: auto; }
+    .letter-card { 
+      max-width: 500px; width: 100%; background: linear-gradient(145deg, #2a0a22, #14000e); 
+      border: 1px solid #ff4d94; border-radius: 20px; padding: 2.5rem 2rem; 
+      box-shadow: 0 0 80px #ff0066, inset 0 0 20px rgba(255,100,180,0.2); 
+      transform: scale(0.8); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+      max-height: 85vh; overflow-y: auto; position: relative;
+    }
+    .letter-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; 
+      background: linear-gradient(90deg, transparent, #ff66a3, transparent);
+    }
     .letter-modal.open .letter-card { transform: scale(1); }
-    .letter-card h2 { font-size: 1.8rem; color: #ffb3d9; text-align: center; margin-bottom: 1.5rem; text-shadow: 0 0 15px #ff2a7a; }
-    .letter-card p { font-size: 1.1rem; line-height: 1.7; color: #ffd9ec; text-align: justify; font-style: italic; margin-bottom: 2rem; }
-    .close-letter { display: block; margin: 0 auto; padding: 10px 25px; background: transparent; border: 1.5px solid #ff66a3; border-radius: 30px; color: #ffcce6; font-size: 1rem; cursor: pointer; }
+    .letter-card h2 { font-size: 2rem; color: #ffb3d9; text-align: center; margin-bottom: 1.5rem; text-shadow: 0 0 20px #ff2a7a; font-weight: 400; }
+    .letter-card p { font-size: 1.15rem; line-height: 1.8; color: #ffd9ec; text-align: justify; font-style: italic; margin-bottom: 2.5rem; }
+    .close-letter { 
+      display: block; margin: 0 auto; padding: 12px 30px; background: transparent; 
+      border: 1px solid #ff66a3; border-radius: 30px; color: #ffcce6; font-size: 1rem; 
+      cursor: pointer; transition: 0.3s; font-family: 'Georgia', serif; letter-spacing: 1px;
+    }
+    .close-letter:hover { background: rgba(255, 100, 180, 0.2); box-shadow: 0 0 20px #ff2a7a; }
   </style>
 </head>
 <body>
@@ -83,11 +104,12 @@
     </div>
 
     <div id="main-experience">
-      <canvas id="bg-canvas"></canvas>
-      <canvas id="heart-canvas"></canvas>
-      <div class="top-title">AMO ❤️</div>
+      <!-- Canvas único que renderiza tudo (Galáxia, Coração e Fotos) -->
+      <canvas id="webgl-canvas"></canvas>
+      
+      <div class="top-title">Para Você ❤️</div>
       <div id="phrases-container"></div>
-      <div id="characters-layer"></div>
+      
       <div class="music-control" id="music-toggle">🔇</div>
       <div class="envelope-btn" id="envelope-btn">💌</div>
     </div>
@@ -101,290 +123,396 @@
     </div>
   </div>
 
+  <!-- Three.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      // ==========================================
+      // CONFIGURAÇÃO E ESTADO
+      // ==========================================
+      const CONFIG = {
+        photos: [
+          'foto1.jpg', 'foto2.jpg', 'foto3.jpg', 'foto4.jpg', 'foto5.jpg',
+          'foto6.jpg', 'foto7.jpg', 'foto8.jpg', 'foto9.jpg', 'foto10.jpg',
+          'foto11.jpg', 'foto12.jpg', 'foto13.jpg', 'foto14.jpg', 'foto15.jpg',
+          'foto16.jpg', 'foto17.jpg', 'foto18.jpg', 'foto19.jpg', 'foto20.jpg'
+        ],
+        fallbackEmojis: ["🐱", "🕷️", "🐱‍👤", "🕸️", "🎀"],
+        particlesCount: 12000,
+        galaxyRadius: 18,
+        arms: 4,
+        spiralTightness: 0.5
+      };
+
+      let scene, camera, renderer;
+      let heartGroup, galaxyGroup;
+      let clock = new THREE.Clock();
+      let isStarted = false;
+      
+      // Para a animação do redemoinho diferencial
+      let galaxyParticlesData = []; 
+
+      // ==========================================
+      // INICIALIZAÇÃO
+      // ==========================================
       const openingScreen = document.getElementById('opening-screen');
       const mainExperience = document.getElementById('main-experience');
-      let started = false;
-
-      // Variáveis globais para a animação dos stickers seguirem a galáxia
-      let stickerData = []; 
-      let galaxyAngleOffset = 0; 
 
       function startExperience() {
-        if (started) return;
-        started = true;
+        if (isStarted) return;
+        isStarted = true;
+        
         openingScreen.classList.add('hidden');
         mainExperience.classList.add('active');
+        
         setTimeout(() => {
-          initBgCanvas();
-          initHeartAndGalaxy();
+          initWebGL();
           buildPhrases();
-          buildCharacters();
-          animateStickers();
+          animate();
         }, 100);
       }
 
       openingScreen.addEventListener('click', startExperience);
       openingScreen.addEventListener('touchstart', (e) => { e.preventDefault(); startExperience(); }, {passive: false});
 
-      // FUNDO 2D
-      let bgCtx, bgCanvas, stars = [], dust = [], w, h;
-      function initBgCanvas() {
-        bgCanvas = document.getElementById('bg-canvas');
-        bgCtx = bgCanvas.getContext('2d');
-        resizeBg();
-        window.addEventListener('resize', resizeBg);
-        for(let i=0; i<200; i++) stars.push({x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.5+0.2, p: Math.random()*Math.PI*2, s: Math.random()*0.03+0.01, pink: Math.random()>0.7});
-        for(let i=0; i<80; i++) dust.push({x: Math.random()*w, y: Math.random()*h, s: Math.random()*3+1, a: Math.random()*0.4+0.1, vx: (Math.random()-0.5)*0.2, vy: (Math.random()-0.5)*0.2, pink: Math.random()>0.5});
-        drawBg();
-      }
-      function resizeBg() { w = window.innerWidth; h = window.innerHeight; bgCanvas.width = w; bgCanvas.height = h; }
-      function drawBg() {
-        requestAnimationFrame(drawBg);
-        bgCtx.fillStyle = '#030003'; bgCtx.fillRect(0,0,w,h);
-        bgCtx.fillStyle = 'rgba(255, 50, 150, 0.05)'; bgCtx.beginPath(); bgCtx.arc(w*0.8, h*0.3, w*0.5, 0, Math.PI*2); bgCtx.fill();
-        bgCtx.fillStyle = 'rgba(150, 0, 255, 0.05)'; bgCtx.beginPath(); bgCtx.arc(w*0.2, h*0.8, w*0.5, 0, Math.PI*2); bgCtx.fill();
-        stars.forEach(st => {
-          st.p += st.s; const alpha = Math.sin(st.p)*0.4 + 0.6;
-          bgCtx.fillStyle = st.pink ? `rgba(255,150,200,${alpha})` : `rgba(255,255,255,${alpha*0.8})`;
-          bgCtx.beginPath(); bgCtx.arc(st.x, st.y, st.r, 0, Math.PI*2); bgCtx.fill();
-        });
-        dust.forEach(d => {
-          d.x += d.vx; d.y += d.vy;
-          if(d.x<0) d.x=w; if(d.x>w) d.x=0; if(d.y<0) d.y=h; if(d.y>h) d.y=0;
-          bgCtx.fillStyle = d.pink ? `rgba(255,120,180,${d.a})` : `rgba(200,150,255,${d.a})`;
-          bgCtx.beginPath(); bgCtx.arc(d.x, d.y, d.s, 0, Math.PI*2); bgCtx.fill();
-        });
-      }
-
-      // CORAÇÃO 3D + GALÁXIA REALISTA (THREE.JS)
-      let scene, camera, renderer, heartGroup, galaxyGroup, heartTime = 0;
-      
-      function initHeartAndGalaxy() {
-        const canvas = document.getElementById('heart-canvas');
-        renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+      // ==========================================
+      // MOTOR 3D (THREE.JS)
+      // ==========================================
+      function initWebGL() {
+        const canvas = document.getElementById('webgl-canvas');
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         
         scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
-        camera.position.z = 24; // Câmera um pouco mais longe para caber a galáxia
-        
-        // GRUPO DO CORAÇÃO (Núcleo)
+        // Fundo com névoa cósmica profunda
+        scene.fog = new THREE.FogExp2(0x050005, 0.015);
+
+        camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 8, 28); 
+        camera.lookAt(0, 0, 0);
+
+        // Luzes
+        const ambientLight = new THREE.AmbientLight(0xff66a3, 0.5);
+        scene.add(ambientLight);
+        const coreLight = new THREE.PointLight(0xff2a7a, 2, 50);
+        coreLight.position.set(0, 0, 2);
+        scene.add(coreLight);
+
+        createHeartCore();
+        createGalaxySpiral();
+        loadPhotosIn3D();
+
+        window.addEventListener('resize', onWindowResize);
+      }
+
+      // ==========================================
+      // 1. CORAÇÃO CENTRAL (NÚCLEO)
+      // ==========================================
+      function createHeartCore() {
         heartGroup = new THREE.Group();
         scene.add(heartGroup);
 
-        const hCount = 2500;
-        const hPos = new Float32Array(hCount * 3);
-        const hCols = new Float32Array(hCount * 3);
-        
-        for(let i=0; i<hCount; i++) {
+        const count = 3000;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+
+        for (let i = 0; i < count; i++) {
           const t = Math.random() * Math.PI * 2;
+          // Fórmula do coração
           const x = 16 * Math.pow(Math.sin(t), 3);
           const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
-          hPos[i*3] = (x * 0.35) + (Math.random()-0.5)*0.4;
-          hPos[i*3+1] = (y * 0.35) + (Math.random()-0.5)*0.4;
-          hPos[i*3+2] = (Math.random()-0.5)*1.5;
-          hCols[i*3] = 1.0;
-          hCols[i*3+1] = 0.2 + Math.random()*0.6;
-          hCols[i*3+2] = 0.5 + Math.random()*0.5;
+          
+          // Adiciona volume
+          const spread = 0.5;
+          positions[i*3] = (x * 0.3) + (Math.random() - 0.5) * spread;
+          positions[i*3+1] = (y * 0.3) + (Math.random() - 0.5) * spread;
+          positions[i*3+2] = (Math.random() - 0.5) * 2;
+
+          // Cor rosa brilhante
+          colors[i*3] = 1.0;
+          colors[i*3+1] = 0.2 + Math.random() * 0.4;
+          colors[i*3+2] = 0.5 + Math.random() * 0.5;
         }
-        
-        const hGeom = new THREE.BufferGeometry();
-        hGeom.setAttribute('position', new THREE.BufferAttribute(hPos, 3));
-        hGeom.setAttribute('color', new THREE.BufferAttribute(hCols, 3));
-        const hMat = new THREE.PointsMaterial({ size: 0.1, vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
-        const heartParticles = new THREE.Points(hGeom, hMat);
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const material = new THREE.PointsMaterial({
+          size: 0.12,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.9,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+
+        const heartParticles = new THREE.Points(geometry, material);
         heartGroup.add(heartParticles);
         heartGroup.position.y = 0.5;
+      }
 
-        // GRUPO DA GALÁXIA (ESPIRAL)
+      // ==========================================
+      // 2. GALÁXIA ESPIRAL E REDEMOINHO
+      // ==========================================
+      function createGalaxySpiral() {
         galaxyGroup = new THREE.Group();
         scene.add(galaxyGroup);
-        
-        const gCount = 12000; // Aumentado para ficar mais denso e realista
-        const gPos = new Float32Array(gCount * 3);
-        const gCols = new Float32Array(gCount * 3);
-        
-        const numArms = 4; // Mais braços para parecer uma galáxia de verdade
-        const armSpread = 0.8;
-        
-        for(let i=0; i<gCount; i++) {
-          const arm = i % numArms;
-          const angleOffset = (arm * Math.PI * 2) / numArms;
-          // Distribuição mais densa perto do centro
-          const radius = Math.pow(Math.random(), 1.5) * 15 + 1; 
-          const angle = radius * 0.4 + angleOffset + (Math.random()-0.5)*armSpread;
+
+        const count = CONFIG.particlesCount;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+
+        for (let i = 0; i < count; i++) {
+          const arm = i % CONFIG.arms;
+          const angleOffset = (arm * Math.PI * 2) / CONFIG.arms;
           
-          // Profundidade Z para dar volume 3D
-          const z = (Math.random()-0.5) * 2 * (1 - radius/15);
+          // Distribuição radial (mais denso no centro)
+          const radius = Math.pow(Math.random(), 1.5) * CONFIG.galaxyRadius + 2;
           
-          gPos[i*3] = Math.cos(angle) * radius;
-          gPos[i*3+1] = Math.sin(angle) * radius * 0.35; // Efeito de inclinação (elipse)
-          gPos[i*3+2] = z;
+          // Curva da espiral
+          const angle = radius * CONFIG.spiralTightness + angleOffset + (Math.random() - 0.5) * 0.8;
           
-          // Cores: Núcleo rosa/magenta brilhante, bordas roxo/azul
-          const mix = radius / 15;
-          gCols[i*3] = 0.8 + Math.random()*0.2; // R
-          gCols[i*3+1] = 0.2 + (1 - mix)*0.4 + Math.random()*0.2; // G
-          gCols[i*3+2] = 0.6 + mix*0.4; // B
+          const x = Math.cos(angle) * radius;
+          const y = Math.sin(angle) * radius * 0.3; // Achatamento da galáxia
+          const z = (Math.random() - 0.5) * 2.5; // Profundidade
+
+          positions[i*3] = x;
+          positions[i*3+1] = y;
+          positions[i*3+2] = z;
+
+          // Cores: Centro Magenta -> Bordas Roxo/Azul
+          const mix = radius / CONFIG.galaxyRadius;
+          colors[i*3] = 1.0 - (mix * 0.3); 
+          colors[i*3+1] = 0.1 + (1 - mix) * 0.6;
+          colors[i*3+2] = 0.6 + (mix * 0.4);
+
+          // Guarda os dados para a animação de redemoinho
+          galaxyParticlesData.push({
+            radius: radius,
+            baseAngle: angle,
+            initialY: y
+          });
         }
-        
-        const gGeom = new THREE.BufferGeometry();
-        gGeom.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
-        gGeom.setAttribute('color', new THREE.BufferAttribute(gCols, 3));
-        
-        const gMat = new THREE.PointsMaterial({ 
-          size: 0.05, 
-          vertexColors: true, 
-          transparent: true, 
-          opacity: 0.8, 
-          blending: THREE.AdditiveBlending, 
-          depthWrite: false 
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const material = new THREE.PointsMaterial({
+          size: 0.08,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.8,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
         });
-        
-        const galaxyParticles = new THREE.Points(gGeom, gMat);
-        galaxyGroup.add(galaxyParticles);
+
+        const galaxyPoints = new THREE.Points(geometry, material);
+        galaxyGroup.add(galaxyPoints);
         
         // Inclinação da galáxia
-        galaxyGroup.rotation.x = 0.8; // Inclina para vermos a espiral
+        galaxyGroup.rotation.x = 0.4;
         galaxyGroup.rotation.z = 0.2;
-        galaxyGroup.position.y = 0.5;
+        
+        // Salva referência para animação
+        galaxyGroup.userData.geometry = geometry;
+      }
 
-        window.addEventListener('resize', () => {
-          camera.aspect = window.innerWidth/window.innerHeight;
-          camera.updateProjectionMatrix();
-          renderer.setSize(window.innerWidth, window.innerHeight);
+      // ==========================================
+      // 3. FOTOS DENTRO DO MOTOR 3D
+      // ==========================================
+      function loadPhotosIn3D() {
+        const loader = new THREE.TextureLoader();
+        const photoGeometry = new THREE.PlaneGeometry(1, 1);
+        
+        CONFIG.photos.forEach((photoUrl, index) => {
+          // Fallback visual caso a foto não carregue
+          const material = new THREE.MeshBasicMaterial({
+            color: 0xff66a3,
+            transparent: true,
+            opacity: 0.9,
+            side: THREE.DoubleSide
+          });
+
+          // Tenta carregar a foto
+          loader.load(photoUrl, 
+            (texture) => {
+              // Quando carregar, atualiza o material para usar a textura da foto
+              material.map = texture;
+              material.color.setHex(0xffffff); // Cor original da foto
+              material.needsUpdate = true;
+            },
+            undefined,
+            (err) => {
+              // Se a foto não existir, usa um emoji como textura via canvas
+              const canvas = document.createElement('canvas');
+              canvas.width = 128; canvas.height = 128;
+              const ctx = canvas.getContext('2d');
+              ctx.font = '80px Arial';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(CONFIG.fallbackEmojis[index % CONFIG.fallbackEmojis.length], 64, 64);
+              
+              const fallbackTex = new THREE.CanvasTexture(canvas);
+              material.map = fallbackTex;
+              material.color.setHex(0xffffff);
+              material.needsUpdate = true;
+            }
+          );
+
+          const mesh = new THREE.Mesh(photoGeometry, material);
+          
+          // Posiciona as fotos usando a mesma lógica da galáxia
+          const arm = index % CONFIG.arms;
+          const angleOffset = (arm * Math.PI * 2) / CONFIG.arms;
+          const radius = Math.pow(Math.random(), 1.2) * 14 + 4; // Raio entre 4 e 18
+          const angle = radius * CONFIG.spiralTightness + angleOffset;
+          
+          const x = Math.cos(angle) * radius;
+          const y = Math.sin(angle) * radius * 0.3;
+          const z = (Math.random() - 0.5) * 2;
+
+          mesh.position.set(x, y, z);
+          
+          // Escala baseada na distância para dar profundidade
+          const scale = 0.8 + (radius / CONFIG.galaxyRadius) * 0.8;
+          mesh.scale.set(scale, scale, scale);
+
+          // Guarda os dados no objeto para animar no redemoinho
+          mesh.userData = {
+            radius: radius,
+            baseAngle: angle,
+            initialY: y,
+            initialZ: z,
+            baseScale: scale
+          };
+
+          // Adiciona um brilho de "sticker" usando um sprite atrás da foto
+          const glowCanvas = document.createElement('canvas');
+          glowCanvas.width = 128; glowCanvas.height = 128;
+          const gCtx = glowCanvas.getContext('2d');
+          const gradient = gCtx.createRadialGradient(64, 64, 10, 64, 64, 64);
+          gradient.addColorStop(0, 'rgba(255, 100, 180, 0.8)');
+          gradient.addColorStop(1, 'rgba(255, 100, 180, 0)');
+          gCtx.fillStyle = gradient;
+          gCtx.fillRect(0, 0, 128, 128);
+          
+          const glowMaterial = new THREE.SpriteMaterial({ 
+            map: new THREE.CanvasTexture(glowCanvas), 
+            blending: THREE.AdditiveBlending,
+            transparent: true,
+            opacity: 0.6
+          });
+          const glowSprite = new THREE.Sprite(glowMaterial);
+          glowSprite.scale.set(scale * 1.5, scale * 1.5, 1);
+          mesh.add(glowSprite);
+
+          galaxyGroup.add(mesh);
+        });
+      }
+
+      // ==========================================
+      // 4. ANIMAÇÃO E FÍSICA DO REDEMOINHO
+      // ==========================================
+      function animate() {
+        requestAnimationFrame(animate);
+        
+        const delta = clock.getDelta();
+        const elapsedTime = clock.getElapsedTime();
+
+        // Pulso do Coração
+        if (heartGroup) {
+          const pulse = 1 + Math.sin(elapsedTime * 3) * 0.05;
+          heartGroup.scale.set(pulse, pulse, pulse);
+          heartGroup.rotation.y += 0.005;
+        }
+
+        // Animação do Redemoinho Diferencial da Galáxia
+        if (galaxyGroup) {
+          // Rotação global lenta
+          galaxyGroup.rotation.y += 0.001;
+
+          const positions = galaxyGroup.userData.geometry.attributes.position.array;
+          
+          for (let i = 0; i < galaxyParticlesData.length; i++) {
+            const p = galaxyParticlesData[i];
+            
+            // FÍSICA DO REDEMOINHO: Quanto menor o raio, mais rápido gira
+            const orbitalSpeed = 1.0 / Math.sqrt(p.radius + 1); 
+            const angle = p.baseAngle + (elapsedTime * orbitalSpeed * 0.5);
+            
+            positions[i*3] = Math.cos(angle) * p.radius;
+            positions[i*3+1] = Math.sin(angle) * p.radius * 0.3;
+          }
+          galaxyGroup.userData.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // Animar as Fotos (que estão dentro do galaxyGroup, mas com lógica própria)
+        galaxyGroup.children.forEach(child => {
+          if (child.isMesh && child.userData.radius) {
+            const p = child.userData;
+            const orbitalSpeed = 1.0 / Math.sqrt(p.radius + 1);
+            const angle = p.baseAngle + (elapsedTime * orbitalSpeed * 0.5);
+            
+            // Posição orbital
+            child.position.x = Math.cos(angle) * p.radius;
+            child.position.y = Math.sin(angle) * p.radius * 0.3;
+            
+            // Efeito de flutuação (sobe e desce levemente)
+            child.position.z = p.initialZ + Math.sin(elapsedTime * 2 + p.radius) * 0.3;
+            
+            // Efeito de respiração na escala
+            const breathe = 1 + Math.sin(elapsedTime * 2 + p.radius) * 0.05;
+            child.scale.set(p.baseScale * breathe, p.baseScale * breathe, 1);
+            
+            // Sempre olhar para a câmera (Billboard effect)
+            child.lookAt(camera.position);
+          }
         });
 
-        animateHeartAndGalaxy();
-      }
-      
-      function animateHeartAndGalaxy() {
-        requestAnimationFrame(animateHeartAndGalaxy);
-        heartTime += 0.01;
-        galaxyAngleOffset += 0.001; // Atualiza o ângulo global da galáxia
-        
-        if(heartGroup) {
-          const pulse = 1 + Math.sin(heartTime * 2) * 0.03;
-          heartGroup.scale.set(pulse, pulse, pulse);
-          heartGroup.rotation.y += 0.002;
-        }
-        
-        if(galaxyGroup) {
-          galaxyGroup.rotation.y -= 0.002; // Gira a galáxia
-        }
-        
         renderer.render(scene, camera);
       }
 
-      // FRASES
-      const frases = [
-        "Você é meu lugar favorito 🏡", "Meu coração te pertence ❤️", "Amor sem limites ♾️", "Conexão de alma 🔗",
-        "Minha felicidade tem teu nome 💗", "Meu presente e meu futuro ⏳", "Você é tudo 💘", "Meu refúgio perfeito 🕊️",
-        "Brilha mais que qualquer estrela ⭐", "Para toda a eternidade 🌙", "Contigo tudo é melhor ✨", "Minha razão de ser 💖",
-        "Meu sonho se tornou realidade 🌙", "Magia em cada instante ✨", "Você e eu contra o mundo 🌎", "Um universo juntos 🌌"
-      ];
+      // ==========================================
+      // 5. UI E EVENTOS (Frases, Carta, Música)
+      // ==========================================
+      function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+
       function buildPhrases() {
+        const frases = [
+          "Você é meu lugar favorito 🏡", "Meu coração te pertence ❤️", "Amor sem limites ♾️", "Conexão de alma 🔗",
+          "Minha felicidade tem teu nome 💗", "Meu presente e meu futuro ⏳", "Você é tudo 💘", "Meu refúgio perfeito 🕊️",
+          "Brilha mais que qualquer estrela ⭐", "Para toda a eternidade 🌙", "Contigo tudo é melhor ✨", "Minha razão de ser 💖",
+          "Meu sonho se tornou realidade 🌙", "Magia em cada instante ✨", "Você e eu contra o mundo 🌎", "Um universo juntos 🌌"
+        ];
         const container = document.getElementById('phrases-container');
+        
         frases.forEach((txt) => {
           const el = document.createElement('div');
           el.className = 'floating-phrase';
           el.textContent = txt;
-          el.style.fontSize = (0.85 + Math.random()*0.6) + 'rem';
-          el.style.left = (5 + Math.random()*80) + '%';
-          el.style.top = (10 + Math.random()*75) + '%';
+          el.style.fontSize = (0.9 + Math.random()*0.8) + 'rem';
+          el.style.left = (10 + Math.random()*70) + '%';
+          el.style.top = (15 + Math.random()*65) + '%';
           el.style.animationDelay = (Math.random()*-15) + 's';
-          el.style.animationDuration = (10 + Math.random()*10) + 's';
+          el.style.animationDuration = (12 + Math.random()*10) + 's';
           container.appendChild(el);
         });
       }
 
-      // STICKERS SEGUINDO A ESPIRAL DA GALÁXIA
-      const imagensStickers = [
-        'foto1.jpg', 'foto2.jpg', 'foto3.jpg', 'foto4.jpg', 'foto5.jpg',
-        'foto6.jpg', 'foto7.jpg', 'foto8.jpg', 'foto9.jpg', 'foto10.jpg',
-        'foto11.jpg', 'foto12.jpg', 'foto13.jpg', 'foto14.jpg', 'foto15.jpg',
-        'foto16.jpg', 'foto17.jpg', 'foto18.jpg', 'foto19.jpg', 'foto20.jpg'
-      ];
-      
-      const emojisFallback = ["🐱", "🕷️", "🐱‍👤", "🕸️", "🎀"];
-
-      function buildCharacters() {
-        const container = document.getElementById('characters-layer');
-        stickerData = []; // Limpa os dados antigos
-
-        for(let i=0; i<20; i++) {
-          const el = document.createElement('div');
-          el.className = 'character';
-          
-          const imgName = imagensStickers[i];
-          
-          const img = new Image();
-          img.onload = () => { el.style.backgroundImage = `url('${imgName}')`; };
-          img.onerror = () => { 
-            el.style.backgroundImage = 'none'; 
-            el.textContent = emojisFallback[i % emojisFallback.length]; 
-            el.style.fontSize = '3.5rem';
-            el.style.display = 'flex';
-            el.style.alignItems = 'center';
-            el.style.justifyContent = 'center';
-          };
-          img.src = imgName;
-          
-          // Matemática para colocar os stickers nas espirais
-          const arm = i % 4; // 4 braços
-          const angleOffset = (arm * Math.PI * 2) / 4;
-          const radius = Math.pow(Math.random(), 1.5) * 15 + 2; // Distância do centro
-          
-          // Guarda as informações para animar depois
-          stickerData.push({
-            el: el,
-            radius: radius,
-            baseAngle: angleOffset + (Math.random() - 0.5) * 0.8 // Espalha no braço
-          });
-          
-          container.appendChild(el);
-        }
-      }
-
-      // Função para animar os stickers girando junto com a galáxia
-      function animateStickers() {
-        requestAnimationFrame(animateStickers);
-        
-        const centerX = window.innerWidth / 2;
-        const centerY = window.innerHeight / 2;
-        const scaleFactor = Math.min(window.innerWidth, window.innerHeight) / 25; // Ajusta para caber na tela
-
-        stickerData.forEach(data => {
-          // O ângulo atual é a base + o tempo (galaxyAngleOffset)
-          const currentAngle = data.baseAngle + galaxyAngleOffset * 0.8;
-          
-          // Calcula a posição X e Y usando coordenadas polares
-          const x = Math.cos(currentAngle) * data.radius * scaleFactor;
-          const y = Math.sin(currentAngle) * data.radius * scaleFactor * 0.35; // Mesma inclinação da galáxia
-
-          // Define a posição do sticker
-          // Usa left/top do centro da tela e subtrai metade da largura/altura do sticker para centralizar
-          data.el.style.left = (centerX + x - 30) + 'px';
-          data.el.style.top = (centerY + y - 30) + 'px';
-          
-          // Efeito de profundidade: stickers no fundo ficam menores
-          const depthScale = 0.6 + (data.radius / 15) * 0.6; // Entre 0.6 e 1.2
-          data.el.style.transform = `scale(${depthScale})`;
-          data.el.style.zIndex = Math.floor(depthScale * 10); // Quem é maior, fica na frente
-        });
-      }
-
-      // CARTA
+      // Carta
       const letterModal = document.getElementById('letter-modal');
       document.getElementById('envelope-btn').addEventListener('click', () => { letterModal.classList.add('open'); });
       document.getElementById('close-letter').addEventListener('click', () => { letterModal.classList.remove('open'); });
       letterModal.addEventListener('click', (e) => { if(e.target === letterModal) letterModal.classList.remove('open'); });
 
-      // MÚSICA
+      // Música (Web Audio API)
       let audioCtx, isPlaying = false, oscillators = [];
       const musicBtn = document.getElementById('music-toggle');
       musicBtn.addEventListener('click', () => {
@@ -392,20 +520,19 @@
         if(isPlaying) {
           oscillators.forEach(o => o.stop()); oscillators = []; musicBtn.textContent = '🔇'; isPlaying = false;
         } else {
-          audioCtx.resume(); playRomanticChords(); musicBtn.textContent = '🔊'; isPlaying = true;
+          audioCtx.resume(); 
+          const notes = [261.63, 329.63, 392.00, 523.25];
+          notes.forEach((freq) => {
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.03, audioCtx.currentTime + 3);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
+            oscillators.push(osc);
+          });
+          musicBtn.textContent = '🔊'; isPlaying = true;
         }
       });
-      function playRomanticChords() {
-        const notes = [261.63, 329.63, 392.00, 523.25];
-        notes.forEach((freq) => {
-          const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
-          osc.type = 'sine'; osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0, audioCtx.currentTime);
-          gain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 2);
-          osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
-          oscillators.push(osc);
-        });
-      }
     });
   </script>
 </body>
