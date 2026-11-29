@@ -39,20 +39,24 @@
     .floating-phrase { position: absolute; color: #ffe4f0; text-shadow: 0 0 8px #ff2a7a, 0 0 15px #ff0066; font-weight: 400; white-space: nowrap; opacity: 0; animation: floatText 15s infinite alternate; will-change: transform, opacity; }
     @keyframes floatText { 0% { transform: translateY(0) translateX(0); opacity: 0.6; } 50% { transform: translateY(-30px) translateX(15px); opacity: 1; } 100% { transform: translateY(15px) translateX(-15px); opacity: 0.7; } }
     
-    /* ESTILO PARA AS IMAGENS DOS STICKERS */
+    /* ESTILO PARA AS IMAGENS DOS STICKERS (Agora arredondadas e com máscara de brilho) */
     .character { 
       position: absolute; 
-      width: 65px; 
-      height: 65px; 
-      background-size: contain; 
+      width: 60px; 
+      height: 60px; 
+      background-size: cover; 
       background-repeat: no-repeat; 
       background-position: center;
-      filter: drop-shadow(0 0 10px rgba(255, 80, 160, 0.6)); 
+      border-radius: 50%; /* Deixa redondo para tirar o quadrado branco */
+      border: 2px solid rgba(255, 100, 180, 0.5); /* Bordinha rosa */
+      box-shadow: 0 0 15px rgba(255, 50, 150, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.3); /* Brilho de sticker */
+      filter: drop-shadow(0 0 10px #ff2a7a); 
       animation: floatChar 12s infinite alternate; 
       will-change: transform; 
       pointer-events: none; 
+      transition: transform 0.5s;
     }
-    @keyframes floatChar { 0% { transform: translateY(0) rotate(-5deg) scale(1); } 100% { transform: translateY(-30px) rotate(5deg) scale(1.1); } }
+    @keyframes floatChar { 0% { transform: translateY(0) rotate(-5deg) scale(1); } 100% { transform: translateY(-20px) rotate(5deg) scale(1.05); } }
     
     /* BOTÕES */
     .envelope-btn { position: absolute; bottom: 3vh; right: 5vw; width: 75px; height: 75px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff66b2, #d4006e); border: 2px solid #ffb3d9; box-shadow: 0 0 25px #ff2a7a; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; font-size: 2.5rem; transition: transform 0.2s; animation: pulseBtn 2s infinite; }
@@ -104,6 +108,10 @@
       const mainExperience = document.getElementById('main-experience');
       let started = false;
 
+      // Variáveis globais para a animação dos stickers seguirem a galáxia
+      let stickerData = []; 
+      let galaxyAngleOffset = 0; 
+
       function startExperience() {
         if (started) return;
         started = true;
@@ -114,6 +122,7 @@
           initHeartAndGalaxy();
           buildPhrases();
           buildCharacters();
+          animateStickers();
         }, 100);
       }
 
@@ -150,7 +159,7 @@
         });
       }
 
-      // CORAÇÃO 3D + ESPIRAL GALÁCTICA
+      // CORAÇÃO 3D + GALÁXIA REALISTA (THREE.JS)
       let scene, camera, renderer, heartGroup, galaxyGroup, heartTime = 0;
       
       function initHeartAndGalaxy() {
@@ -161,9 +170,9 @@
         
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
-        camera.position.z = 22;
+        camera.position.z = 24; // Câmera um pouco mais longe para caber a galáxia
         
-        // GRUPO DO CORAÇÃO
+        // GRUPO DO CORAÇÃO (Núcleo)
         heartGroup = new THREE.Group();
         scene.add(heartGroup);
 
@@ -179,14 +188,14 @@
           hPos[i*3+1] = (y * 0.35) + (Math.random()-0.5)*0.4;
           hPos[i*3+2] = (Math.random()-0.5)*1.5;
           hCols[i*3] = 1.0;
-          hCols[i*3+1] = 0.1 + Math.random()*0.6;
-          hCols[i*3+2] = 0.4 + Math.random()*0.6;
+          hCols[i*3+1] = 0.2 + Math.random()*0.6;
+          hCols[i*3+2] = 0.5 + Math.random()*0.5;
         }
         
         const hGeom = new THREE.BufferGeometry();
         hGeom.setAttribute('position', new THREE.BufferAttribute(hPos, 3));
         hGeom.setAttribute('color', new THREE.BufferAttribute(hCols, 3));
-        const hMat = new THREE.PointsMaterial({ size: 0.08, vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+        const hMat = new THREE.PointsMaterial({ size: 0.1, vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
         const heartParticles = new THREE.Points(hGeom, hMat);
         heartGroup.add(heartParticles);
         heartGroup.position.y = 0.5;
@@ -195,39 +204,54 @@
         galaxyGroup = new THREE.Group();
         scene.add(galaxyGroup);
         
-        const gCount = 4000;
+        const gCount = 12000; // Aumentado para ficar mais denso e realista
         const gPos = new Float32Array(gCount * 3);
         const gCols = new Float32Array(gCount * 3);
         
-        const numArms = 2;
-        const armSpread = 0.5;
+        const numArms = 4; // Mais braços para parecer uma galáxia de verdade
+        const armSpread = 0.8;
         
         for(let i=0; i<gCount; i++) {
           const arm = i % numArms;
           const angleOffset = (arm * Math.PI * 2) / numArms;
-          const radius = Math.random() * 12 + 1; 
-          const angle = radius * 0.5 + angleOffset + (Math.random()-0.5)*armSpread;
-          const z = (Math.random()-0.5) * 2 * (1 - radius/12);
+          // Distribuição mais densa perto do centro
+          const radius = Math.pow(Math.random(), 1.5) * 15 + 1; 
+          const angle = radius * 0.4 + angleOffset + (Math.random()-0.5)*armSpread;
+          
+          // Profundidade Z para dar volume 3D
+          const z = (Math.random()-0.5) * 2 * (1 - radius/15);
           
           gPos[i*3] = Math.cos(angle) * radius;
-          gPos[i*3+1] = Math.sin(angle) * radius * 0.4; 
+          gPos[i*3+1] = Math.sin(angle) * radius * 0.35; // Efeito de inclinação (elipse)
           gPos[i*3+2] = z;
           
-          const mix = radius / 12;
-          gCols[i*3] = 0.8 + Math.random()*0.2;
-          gCols[i*3+1] = 0.2 + (1 - mix)*0.6 + Math.random()*0.2;
-          gCols[i*3+2] = 0.8 + mix*0.2;
+          // Cores: Núcleo rosa/magenta brilhante, bordas roxo/azul
+          const mix = radius / 15;
+          gCols[i*3] = 0.8 + Math.random()*0.2; // R
+          gCols[i*3+1] = 0.2 + (1 - mix)*0.4 + Math.random()*0.2; // G
+          gCols[i*3+2] = 0.6 + mix*0.4; // B
         }
         
         const gGeom = new THREE.BufferGeometry();
         gGeom.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
         gGeom.setAttribute('color', new THREE.BufferAttribute(gCols, 3));
         
-        const gMat = new THREE.PointsMaterial({ size: 0.06, vertexColors: true, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
+        const gMat = new THREE.PointsMaterial({ 
+          size: 0.05, 
+          vertexColors: true, 
+          transparent: true, 
+          opacity: 0.8, 
+          blending: THREE.AdditiveBlending, 
+          depthWrite: false 
+        });
+        
         const galaxyParticles = new THREE.Points(gGeom, gMat);
         galaxyGroup.add(galaxyParticles);
-        galaxyGroup.rotation.x = 0.3;
-        galaxyGroup.rotation.y = 0.5;
+        
+        // Inclinação da galáxia
+        galaxyGroup.rotation.x = 0.8; // Inclina para vermos a espiral
+        galaxyGroup.rotation.z = 0.2;
+        galaxyGroup.position.y = 0.5;
 
         window.addEventListener('resize', () => {
           camera.aspect = window.innerWidth/window.innerHeight;
@@ -241,6 +265,7 @@
       function animateHeartAndGalaxy() {
         requestAnimationFrame(animateHeartAndGalaxy);
         heartTime += 0.01;
+        galaxyAngleOffset += 0.001; // Atualiza o ângulo global da galáxia
         
         if(heartGroup) {
           const pulse = 1 + Math.sin(heartTime * 2) * 0.03;
@@ -249,8 +274,7 @@
         }
         
         if(galaxyGroup) {
-          galaxyGroup.rotation.y += 0.0015;
-          galaxyGroup.rotation.z += 0.0005;
+          galaxyGroup.rotation.y -= 0.002; // Gira a galáxia
         }
         
         renderer.render(scene, camera);
@@ -278,7 +302,7 @@
         });
       }
 
-      // STICKERS COM IMAGENS REAIS
+      // STICKERS SEGUINDO A ESPIRAL DA GALÁXIA
       const imagensStickers = [
         'foto1.jpg', 'foto2.jpg', 'foto3.jpg', 'foto4.jpg', 'foto5.jpg',
         'foto6.jpg', 'foto7.jpg', 'foto8.jpg', 'foto9.jpg', 'foto10.jpg',
@@ -290,6 +314,8 @@
 
       function buildCharacters() {
         const container = document.getElementById('characters-layer');
+        stickerData = []; // Limpa os dados antigos
+
         for(let i=0; i<20; i++) {
           const el = document.createElement('div');
           el.className = 'character';
@@ -308,15 +334,48 @@
           };
           img.src = imgName;
           
-          let left = (i%2 === 0) ? (5 + Math.random()*20) : (75 + Math.random()*20);
-          let top = 10 + Math.random()*80;
-          el.style.left = left + '%';
-          el.style.top = top + '%';
-          el.style.animationDelay = (Math.random()*-10) + 's';
-          el.style.animationDuration = (8 + Math.random()*8) + 's';
+          // Matemática para colocar os stickers nas espirais
+          const arm = i % 4; // 4 braços
+          const angleOffset = (arm * Math.PI * 2) / 4;
+          const radius = Math.pow(Math.random(), 1.5) * 15 + 2; // Distância do centro
+          
+          // Guarda as informações para animar depois
+          stickerData.push({
+            el: el,
+            radius: radius,
+            baseAngle: angleOffset + (Math.random() - 0.5) * 0.8 // Espalha no braço
+          });
           
           container.appendChild(el);
         }
+      }
+
+      // Função para animar os stickers girando junto com a galáxia
+      function animateStickers() {
+        requestAnimationFrame(animateStickers);
+        
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight / 2;
+        const scaleFactor = Math.min(window.innerWidth, window.innerHeight) / 25; // Ajusta para caber na tela
+
+        stickerData.forEach(data => {
+          // O ângulo atual é a base + o tempo (galaxyAngleOffset)
+          const currentAngle = data.baseAngle + galaxyAngleOffset * 0.8;
+          
+          // Calcula a posição X e Y usando coordenadas polares
+          const x = Math.cos(currentAngle) * data.radius * scaleFactor;
+          const y = Math.sin(currentAngle) * data.radius * scaleFactor * 0.35; // Mesma inclinação da galáxia
+
+          // Define a posição do sticker
+          // Usa left/top do centro da tela e subtrai metade da largura/altura do sticker para centralizar
+          data.el.style.left = (centerX + x - 30) + 'px';
+          data.el.style.top = (centerY + y - 30) + 'px';
+          
+          // Efeito de profundidade: stickers no fundo ficam menores
+          const depthScale = 0.6 + (data.radius / 15) * 0.6; // Entre 0.6 e 1.2
+          data.el.style.transform = `scale(${depthScale})`;
+          data.el.style.zIndex = Math.floor(depthScale * 10); // Quem é maior, fica na frente
+        });
       }
 
       // CARTA
