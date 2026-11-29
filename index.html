@@ -42,21 +42,11 @@
     
     /* TOOLTIP DAS FRASES */
     .photo-tooltip {
-      position: absolute; 
-      transform: translate(-50%, -100%);
-      background: rgba(20, 0, 15, 0.85); 
-      border: 1px solid #ff66a3; 
-      border-radius: 12px;
-      padding: 8px 16px; 
-      color: #ffe4f0; 
-      font-size: 0.95rem; 
-      text-shadow: 0 0 8px #ff2a7a;
-      white-space: nowrap; 
-      pointer-events: none; 
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      z-index: 100;
-      box-shadow: 0 0 20px rgba(255, 42, 122, 0.4);
+      position: absolute; transform: translate(-50%, -100%);
+      background: rgba(20, 0, 15, 0.85); border: 1px solid #ff66a3; border-radius: 12px;
+      padding: 8px 16px; color: #ffe4f0; font-size: 0.95rem; text-shadow: 0 0 8px #ff2a7a;
+      white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.3s ease;
+      z-index: 100; box-shadow: 0 0 20px rgba(255, 42, 122, 0.4);
     }
     .photo-tooltip.show { opacity: 1; }
     
@@ -66,8 +56,7 @@
       background: radial-gradient(circle at 35% 30%, #ff66b2, #b3004b); border: 2px solid #ffb3d9; 
       box-shadow: 0 0 30px #ff2a7a, inset 0 0 15px rgba(255,255,255,0.3); 
       display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; 
-      font-size: 2.5rem; transition: transform 0.2s; animation: pulseBtn 2s infinite; 
-      pointer-events: auto;
+      font-size: 2.5rem; transition: transform 0.2s; animation: pulseBtn 2s infinite; pointer-events: auto;
     }
     .envelope-btn:active { transform: scale(0.9); }
     @keyframes pulseBtn { 0% { box-shadow: 0 0 20px #ff2a7a; } 50% { box-shadow: 0 0 50px #ff0066; } 100% { box-shadow: 0 0 20px #ff2a7a; } }
@@ -76,8 +65,7 @@
       position: absolute; bottom: 4vh; left: 6vw; width: 55px; height: 55px; border-radius: 50%; 
       background: rgba(20, 0, 15, 0.6); border: 1.5px solid #ff4d94; backdrop-filter: blur(5px);
       display: flex; align-items: center; justify-content: center; cursor: pointer; 
-      z-index: 100; color: #ffb3d9; font-size: 1.5rem; box-shadow: 0 0 20px #ff2a7a88; 
-      pointer-events: auto;
+      z-index: 100; color: #ffb3d9; font-size: 1.5rem; box-shadow: 0 0 20px #ff2a7a88; pointer-events: auto;
     }
     
     /* MODAL CARTA */
@@ -160,7 +148,7 @@
       };
 
       let scene, camera, renderer, controls;
-      let heartGroup, galaxyGroup;
+      let heartGroup, galaxyGroup, galaxyTiltGroup;
       let clock = new THREE.Clock();
       let isStarted = false;
       let galaxyParticlesData = []; 
@@ -174,9 +162,10 @@
       let touchStartX = 0;
       let touchStartY = 0;
 
-      // Variável para controlar o giro horizontal manual
+      // Variáveis para o arrasto horizontal (Drag)
       let targetRotationY = 0;
       let currentRotationY = 0;
+      let isDragging = false;
 
       const openingScreen = document.getElementById('opening-screen');
       const mainExperience = document.getElementById('main-experience');
@@ -184,10 +173,8 @@
       function startExperience() {
         if (isStarted) return;
         isStarted = true;
-        
         openingScreen.classList.add('hidden');
         mainExperience.classList.add('active');
-        
         setTimeout(() => {
           initWebGL();
           animate();
@@ -206,38 +193,42 @@
         scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x050005, 0.015);
 
-        // Câmera fixa olhando de cima (perspectiva perfeita para a galáxia)
+        // Câmera fixa (visão de cima)
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
         camera.position.set(0, 15, 28); 
         camera.lookAt(0, 0, 0);
 
-        // CONTROLES: Apenas zoom com pinça (rotação desativada para não bugar a ótica)
+        // CONTROLES: Apenas zoom com 2 dedos
         controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true; 
         controls.dampingFactor = 0.05;
-        controls.enableRotate = false; // Desativa o giro da câmera
+        controls.enableRotate = false; // Desativa rotação da câmera
         controls.enablePan = false;
         controls.enableZoom = true; 
         controls.minDistance = 15;  
         controls.maxDistance = 45;  
 
-        // EVENTO MANUAL DE ARRASTAR (Gira a galáxia em si, não a câmera)
+        // EVENTOS DE TOQUE (Arrastar a galáxia)
         renderer.domElement.addEventListener('touchstart', (e) => {
           touchStartTime = Date.now();
           touchStartX = e.touches[0].clientX;
           touchStartY = e.touches[0].clientY;
+          if (e.touches.length === 1) isDragging = true;
         });
 
         renderer.domElement.addEventListener('touchmove', (e) => {
-          if (e.touches.length === 1) {
+          if (isDragging && e.touches.length === 1) {
             const deltaX = e.touches[0].clientX - touchStartX;
-            // Converte o arrasto em rotação horizontal
-            targetRotationY += deltaX * 0.01;
-            touchStartX = e.touches[0].clientX; // Atualiza para o próximo movimento
+            // Atualiza a rotação alvo baseada no dedo
+            targetRotationY += deltaX * 0.015; 
+            touchStartX = e.touches[0].clientX; // Atualiza para o próximo frame
           }
         });
 
-        renderer.domElement.addEventListener('touchend', onTouchEnd);
+        renderer.domElement.addEventListener('touchend', (e) => {
+          isDragging = false;
+          onTouchEnd(e);
+        });
 
         // Luzes
         const ambientLight = new THREE.AmbientLight(0xff66a3, 0.5);
@@ -281,7 +272,7 @@
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: 0.12, vertexColors: true, transparent: true, opacity: 0.9,
+          size: 0.15, vertexColors: true, transparent: true, opacity: 0.9,
           blending: THREE.AdditiveBlending, depthWrite: false
         });
 
@@ -291,8 +282,15 @@
       }
 
       function createGalaxySpiral() {
+        // Criamos um grupo para inclinar e um grupo dentro para girar
+        galaxyTiltGroup = new THREE.Group();
         galaxyGroup = new THREE.Group();
-        scene.add(galaxyGroup);
+        
+        galaxyTiltGroup.add(galaxyGroup);
+        scene.add(galaxyTiltGroup);
+
+        // Inclina a galáxia como um prato visto de cima
+        galaxyTiltGroup.rotation.x = 0.5; 
 
         const count = CONFIG.particlesCount;
         const geometry = new THREE.BufferGeometry();
@@ -324,8 +322,9 @@
         geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
+        // ESTRELAS MAIORES (size 0.12)
         const material = new THREE.PointsMaterial({
-          size: 0.05, 
+          size: 0.12, 
           vertexColors: true, 
           transparent: true, 
           opacity: 0.9,
@@ -335,9 +334,6 @@
 
         const galaxyPoints = new THREE.Points(geometry, material);
         galaxyGroup.add(galaxyPoints);
-        
-        // Inclinação original para parecer uma galáxia de verdade
-        galaxyGroup.rotation.x = 0.4;
         galaxyGroup.userData.geometry = geometry;
       }
 
@@ -418,6 +414,7 @@
       }
 
       function onTouchEnd(event) {
+        // Verifica se foi um clique rápido (não um arrasto)
         const touchEndTime = Date.now();
         const duration = touchEndTime - touchStartTime;
 
@@ -471,12 +468,13 @@
           heartGroup.rotation.y += 0.005;
         }
 
-        // Suaviza o movimento do arrasto horizontal
+        // Suavização do arrasto (Inércia)
         currentRotationY += (targetRotationY - currentRotationY) * 0.1;
 
         if (galaxyGroup) {
-          // Aplica a rotação manual do dedo + a rotação automática lenta
-          galaxyGroup.rotation.y = currentRotationY + (elapsedTime * 0.05);
+          // ROTAÇÃO: Apenas o grupo interno gira (horizontal). O tilt fica travado.
+          // Adicionamos uma velocidade bem lenta (0.0005) para não atrapalhar o dedo
+          galaxyGroup.rotation.y = currentRotationY + (elapsedTime * 0.0005);
 
           const positions = galaxyGroup.userData.geometry.attributes.position.array;
           for (let i = 0; i < galaxyParticlesData.length; i++) {
