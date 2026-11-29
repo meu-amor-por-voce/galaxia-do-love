@@ -163,6 +163,10 @@
       let targetRotation = { x: 0, y: 0 }; 
       let currentRotation = { x: 0, y: 0 };
       
+      // Variáveis para o efeito de inércia e "fluido"
+      let velocity = { x: 0, y: 0 };
+      let lastTargetRotation = { x: 0, y: 0 };
+      
       let touchStartTime = 0;
       let touchStartX = 0;
       let touchStartY = 0;
@@ -207,6 +211,7 @@
             previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
             touchStartX = e.touches[0].clientX;
             touchStartY = e.touches[0].clientY;
+            velocity = { x: 0, y: 0 }; // Reseta a velocidade ao tocar
           } else if (e.touches.length === 2) {
             isDragging = false;
             initialDistance = Math.hypot(
@@ -225,6 +230,10 @@
 
             targetRotation.y += deltaX * 0.008;
             targetRotation.x += deltaY * 0.008;
+
+            // Calcula a velocidade baseada no movimento do dedo
+            velocity.y = deltaX * 0.008;
+            velocity.x = deltaY * 0.008;
 
             previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
           } 
@@ -249,7 +258,6 @@
         const ambientLight = new THREE.AmbientLight(0xff66a3, 0.5);
         scene.add(ambientLight);
         
-        // LUZ INTENSA NO CENTRO (Simulando o núcleo galáctico)
         const coreLight = new THREE.PointLight(0xff2a7a, 5, 60);
         coreLight.position.set(0, 0, 0);
         scene.add(coreLight);
@@ -265,7 +273,7 @@
         heartGroup = new THREE.Group();
         scene.add(heartGroup);
 
-        const count = 4000; // Mais partículas para um coração mais denso e brilhante
+        const count = 4000;
         const geometry = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         const colors = new Float32Array(count * 3);
@@ -289,17 +297,12 @@
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: 0.18, // Partículas um pouco maiores para o núcleo
-          vertexColors: true, 
-          transparent: true, 
-          opacity: 0.95,
-          blending: THREE.AdditiveBlending, 
-          depthWrite: false
+          size: 0.18, vertexColors: true, transparent: true, opacity: 0.95,
+          blending: THREE.AdditiveBlending, depthWrite: false
         });
 
         const heartParticles = new THREE.Points(geometry, material);
         heartGroup.add(heartParticles);
-        // Coração posicionado exatamente no centro absoluto (0,0,0)
         heartGroup.position.set(0, 0, 0);
       }
 
@@ -487,11 +490,21 @@
         const elapsedTime = clock.getElapsedTime();
 
         if (heartGroup) {
-          // Pulso mais intenso no coração central
           const pulse = 1 + Math.sin(elapsedTime * 3) * 0.08;
           heartGroup.scale.set(pulse, pulse, pulse);
         }
 
+        // APLICA A INÉRCIA: Se o dedo não está mexendo, a galáxia continua girando com a velocidade acumulada
+        if (!isDragging) {
+          targetRotation.x += velocity.x;
+          targetRotation.y += velocity.y;
+          
+          // Atrito para ir parando aos poucos
+          velocity.x *= 0.95;
+          velocity.y *= 0.95;
+        }
+
+        // Suaviza a rotação atual em direção à rotação alvo
         currentRotation.x += (targetRotation.x - currentRotation.x) * 0.1;
         currentRotation.y += (targetRotation.y - currentRotation.y) * 0.1;
 
@@ -503,15 +516,20 @@
           
           for (let i = 0; i < galaxyParticlesData.length; i++) {
             const p = galaxyParticlesData[i];
+            
+            // Movimento orbital contínuo
             const newAngle = p.baseAngle + (elapsedTime * p.speed * 0.4);
             
             const baseX = Math.cos(newAngle) * p.radius;
             const baseY = Math.sin(newAngle) * p.radius * 0.3;
-            const waveZ = Math.sin(elapsedTime * 1.5 + p.radius) * 0.8;
+            
+            // Efeito de "fluido": as estrelas se deslocam levemente na direção do giro
+            const flowX = velocity.y * 5 * Math.sin(elapsedTime + p.radius);
+            const flowY = velocity.x * 5 * Math.cos(elapsedTime + p.radius);
 
-            positions[i*3] = baseX;
-            positions[i*3+1] = baseY;
-            positions[i*3+2] = p.z + waveZ; 
+            positions[i*3] = baseX + flowX;
+            positions[i*3+1] = baseY + flowY;
+            positions[i*3+2] = p.z + Math.sin(elapsedTime * 1.5 + p.radius) * 0.8; 
           }
           galaxyGroup.userData.geometry.attributes.position.needsUpdate = true;
         }
@@ -520,8 +538,12 @@
           const p = child.userData;
           const newAngle = p.baseAngle + (elapsedTime * p.speed * 0.4);
           
-          child.position.x = Math.cos(newAngle) * p.radius;
-          child.position.y = Math.sin(newAngle) * p.radius * 0.3;
+          // As fotos também acompanham o fluxo
+          const flowX = velocity.y * 5 * Math.sin(elapsedTime + p.radius);
+          const flowY = velocity.x * 5 * Math.cos(elapsedTime + p.radius);
+
+          child.position.x = Math.cos(newAngle) * p.radius + flowX;
+          child.position.y = Math.sin(newAngle) * p.radius * 0.3 + flowY;
           child.position.z = p.initialZ + Math.sin(elapsedTime * 1.5 + p.radius) * 0.8;
           
           const breathe = 1 + Math.sin(elapsedTime * 2 + p.radius) * 0.03;
