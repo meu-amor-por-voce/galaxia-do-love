@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Galáxia do Amor ❤️</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100vh; overflow: hidden; background: #030003; font-family: 'Georgia', serif; touch-action: none; }
+    
+    #app { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: radial-gradient(circle at 50% 50%, #1a0018, #030003); }
+    
+    /* TELA DE ABERTURA */
+    #opening-screen {
+      position: absolute; inset: 0; z-index: 1000; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #1e001c, #030003);
+      transition: opacity 1s ease, visibility 1s; cursor: pointer;
+    }
+    #opening-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .opening-title { font-size: clamp(2rem, 8vw, 4rem); color: #ffb3d9; text-shadow: 0 0 20px #ff2a7a, 0 0 60px #b3004b; margin-bottom: 2rem; animation: softPulse 2.5s infinite alternate; text-align: center; }
+    .heart-big { font-size: clamp(5rem, 20vw, 9rem); filter: drop-shadow(0 0 40px #ff1a66); animation: heartbeat 1.5s infinite; }
+    
+    @keyframes heartbeat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.1); } 40% { transform: scale(0.95); } 60% { transform: scale(1.05); } }
+    @keyframes softPulse { 0% { opacity: 0.8; } 100% { opacity: 1; text-shadow: 0 0 30px #ff4d94, 0 0 90px #ff0066; } }
+    
+    /* ELEMENTOS DO SITE */
+    #main-experience { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+    #main-experience.active { opacity: 1; pointer-events: auto; }
+    
+    #bg-canvas, #heart-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #bg-canvas { z-index: 0; }
+    #heart-canvas { z-index: 1; pointer-events: none; }
+    
+    .top-title { position: absolute; top: 2vh; left: 50%; transform: translateX(-50%); font-size: clamp(2.5rem, 12vw, 6rem); color: #ffcce6; text-shadow: 0 0 15px #ff2a7a, 0 0 40px #ff0066; z-index: 20; white-space: nowrap; animation: titleGlow 3s infinite alternate; }
+    @keyframes titleGlow { 0% { text-shadow: 0 0 10px #ff2a7a, 0 0 30px #ff0066; } 100% { text-shadow: 0 0 25px #ff66a3, 0 0 80px #ff0066; } }
+    
+    /* FRASES E STICKERS */
+    #phrases-container, #characters-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+    .floating-phrase { position: absolute; color: #ffe4f0; text-shadow: 0 0 8px #ff2a7a, 0 0 15px #ff0066; font-weight: 400; white-space: nowrap; opacity: 0; animation: floatText 15s infinite alternate; will-change: transform, opacity; }
+    @keyframes floatText { 0% { transform: translateY(0) translateX(0); opacity: 0.6; } 50% { transform: translateY(-30px) translateX(15px); opacity: 1; } 100% { transform: translateY(15px) translateX(-15px); opacity: 0.7; } }
+    
+    .character { position: absolute; font-size: 3.5rem; filter: drop-shadow(0 0 10px rgba(255, 80, 160, 0.6)); animation: floatChar 12s infinite alternate; will-change: transform; pointer-events: none; }
+    @keyframes floatChar { 0% { transform: translateY(0) rotate(-5deg); } 100% { transform: translateY(-30px) rotate(5deg); } }
+    
+    /* BOTÕES */
+    .envelope-btn { position: absolute; bottom: 3vh; right: 5vw; width: 75px; height: 75px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff66b2, #d4006e); border: 2px solid #ffb3d9; box-shadow: 0 0 25px #ff2a7a; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; font-size: 2.5rem; transition: transform 0.2s; animation: pulseBtn 2s infinite; }
+    .envelope-btn:active { transform: scale(0.9); }
+    @keyframes pulseBtn { 0% { box-shadow: 0 0 20px #ff2a7a; } 50% { box-shadow: 0 0 45px #ff0066; } 100% { box-shadow: 0 0 20px #ff2a7a; } }
+    
+    .music-control { position: absolute; bottom: 3vh; left: 5vw; width: 55px; height: 55px; border-radius: 50%; background: rgba(20, 0, 15, 0.7); border: 1.5px solid #ff4d94; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; color: #ffb3d9; font-size: 1.5rem; box-shadow: 0 0 15px #ff2a7a88; }
+    
+    /* MODAL CARTA */
+    .letter-modal { position: absolute; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); opacity: 0; visibility: hidden; transition: all 0.4s; padding: 20px; }
+    .letter-modal.open { opacity: 1; visibility: visible; }
+    .letter-card { max-width: 500px; width: 100%; background: linear-gradient(145deg, #2a0a22, #1a0014); border: 2px solid #ff4d94; border-radius: 25px; padding: 2rem 1.5rem; box-shadow: 0 0 60px #ff0066; transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-height: 85vh; overflow-y: auto; }
+    .letter-modal.open .letter-card { transform: scale(1); }
+    .letter-card h2 { font-size: 1.8rem; color: #ffb3d9; text-align: center; margin-bottom: 1.5rem; text-shadow: 0 0 15px #ff2a7a; }
+    .letter-card p { font-size: 1.1rem; line-height: 1.7; color: #ffd9ec; text-align: justify; font-style: italic; margin-bottom: 2rem; }
+    .close-letter { display: block; margin: 0 auto; padding: 10px 25px; background: transparent; border: 1.5px solid #ff66a3; border-radius: 30px; color: #ffcce6; font-size: 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="opening-screen">
+      <div class="opening-title">Toque para começar</div>
+      <div class="heart-big">❤️</div>
+    </div>
+
+    <div id="main-experience">
+      <canvas id="bg-canvas"></canvas>
+      <canvas id="heart-canvas"></canvas>
+      <div class="top-title">AMO ❤️</div>
+      <div id="phrases-container"></div>
+      <div id="characters-layer"></div>
+      <div class="music-control" id="music-toggle">🔇</div>
+      <div class="envelope-btn" id="envelope-btn">💌</div>
+    </div>
+
+    <div class="letter-modal" id="letter-modal">
+      <div class="letter-card">
+        <h2>Meu amor,</h2>
+        <p>Você é uma das coisas mais lindas que aconteceram na minha vida. Quero ser motivo dos seus sorrisos, cuidar de você e te lembrar todos os dias do quanto é especial pra mim. Que a gente nunca perca esse carinho e que ainda possamos viver muitos momentos lindos juntos. Eu gosto muito de você! ❤️</p>
+        <button class="close-letter" id="close-letter">Fechar com carinho</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const openingScreen = document.getElementById('opening-screen');
+      const mainExperience = document.getElementById('main-experience');
+      let started = false;
+
+      // 1. ABERTURA
+      function startExperience() {
+        if (started) return;
+        started = true;
+        openingScreen.classList.add('hidden');
+        mainExperience.classList.add('active');
+        
+        // Inicializa tudo após um pequeno delay
+        setTimeout(() => {
+          initBgCanvas();
+          initHeart();
+          buildPhrases();
+          buildCharacters();
+        }, 100);
+      }
+
+      openingScreen.addEventListener('click', startExperience);
+      openingScreen.addEventListener('touchstart', (e) => { e.preventDefault(); startExperience(); }, {passive: false});
+
+      // 2. FUNDO ESTRELADO (Canvas 2D)
+      let bgCtx, bgCanvas, stars = [], dust = [], w, h;
+      function initBgCanvas() {
+        bgCanvas = document.getElementById('bg-canvas');
+        bgCtx = bgCanvas.getContext('2d');
+        resizeBg();
+        window.addEventListener('resize', resizeBg);
+        
+        for(let i=0; i<200; i++) stars.push({x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.5+0.2, p: Math.random()*Math.PI*2, s: Math.random()*0.03+0.01, pink: Math.random()>0.7});
+        for(let i=0; i<80; i++) dust.push({x: Math.random()*w, y: Math.random()*h, s: Math.random()*3+1, a: Math.random()*0.4+0.1, vx: (Math.random()-0.5)*0.2, vy: (Math.random()-0.5)*0.2, pink: Math.random()>0.5});
+        
+        drawBg();
+      }
+      
+      function resizeBg() {
+        w = window.innerWidth; h = window.innerHeight;
+        bgCanvas.width = w; bgCanvas.height = h;
+      }
+      
+      function drawBg() {
+        requestAnimationFrame(drawBg);
+        bgCtx.fillStyle = '#030003';
+        bgCtx.fillRect(0,0,w,h);
+        
+        // Nebulosa
+        bgCtx.fillStyle = 'rgba(255, 50, 150, 0.05)';
+        bgCtx.beginPath(); bgCtx.arc(w*0.8, h*0.3, w*0.5, 0, Math.PI*2); bgCtx.fill();
+        bgCtx.fillStyle = 'rgba(150, 0, 255, 0.05)';
+        bgCtx.beginPath(); bgCtx.arc(w*0.2, h*0.8, w*0.5, 0, Math.PI*2); bgCtx.fill();
+
+        // Estrelas
+        stars.forEach(st => {
+          st.p += st.s;
+          const alpha = Math.sin(st.p)*0.4 + 0.6;
+          bgCtx.fillStyle = st.pink ? `rgba(255,150,200,${alpha})` : `rgba(255,255,255,${alpha*0.8})`;
+          bgCtx.beginPath(); bgCtx.arc(st.x, st.y, st.r, 0, Math.PI*2); bgCtx.fill();
+        });
+        
+        // Poeira
+        dust.forEach(d => {
+          d.x += d.vx; d.y += d.vy;
+          if(d.x<0) d.x=w; if(d.x>w) d.x=0;
+          if(d.y<0) d.y=h; if(d.y>h) d.y=0;
+          bgCtx.fillStyle = d.pink ? `rgba(255,120,180,${d.a})` : `rgba(200,150,255,${d.a})`;
+          bgCtx.beginPath(); bgCtx.arc(d.x, d.y, d.s, 0, Math.PI*2); bgCtx.fill();
+        });
+      }
+
+      // 3. CORAÇÃO 3D (Three.js)
+      let scene, camera, renderer, heartParticles, heartGeom, heartTime = 0, heartGroup;
+      function initHeart() {
+        const canvas = document.getElementById('heart-canvas');
+        renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
+        camera.position.z = 18;
+        
+        heartGroup = new THREE.Group();
+        scene.add(heartGroup);
+
+        const count = 2500;
+        const pos = new Float32Array(count * 3);
+        const cols = new Float32Array(count * 3);
+        
+        for(let i=0; i<count; i++) {
+          const t = Math.random() * Math.PI * 2;
+          const scale = 0.4;
+          const x = 16 * Math.pow(Math.sin(t), 3) * scale;
+          const y = (13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * scale;
+          
+          pos[i*3] = x + (Math.random()-0.5)*0.5;
+          pos[i*3+1] = y + (Math.random()-0.5)*0.5;
+          pos[i*3+2] = (Math.random()-0.5)*1.5;
+          
+          cols[i*3] = 1.0;
+          cols[i*3+1] = 0.2 + Math.random()*0.5;
+          cols[i*3+2] = 0.5 + Math.random()*0.5;
+        }
+        
+        heartGeom = new THREE.BufferGeometry();
+        heartGeom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        heartGeom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+        
+        const mat = new THREE.PointsMaterial({
+          size: 0.15, vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        
+        heartParticles = new THREE.Points(heartGeom, mat);
+        heartGroup.add(heartParticles);
+        
+        // Anel orbital
+        const ringCount = 300;
+        const ringPos = new Float32Array(ringCount * 3);
+        const ringCols = new Float32Array(ringCount * 3);
+        for(let i=0; i<ringCount; i++) {
+          const angle = (i/ringCount)*Math.PI*2;
+          ringPos[i*3] = Math.cos(angle)*8.5;
+          ringPos[i*3+1] = Math.sin(angle)*3.5;
+          ringPos[i*3+2] = (Math.random()-0.5)*1;
+          ringCols[i*3] = 1.0; ringCols[i*3+1] = 0.4; ringCols[i*3+2] = 0.7;
+        }
+        const ringGeom = new THREE.BufferGeometry();
+        ringGeom.setAttribute('position', new THREE.BufferAttribute(ringPos, 3));
+        ringGeom.setAttribute('color', new THREE.BufferAttribute(ringCols, 3));
+        const ringMat = new THREE.PointsMaterial({size:0.1, vertexColors:true, transparent:true, opacity:0.4, blending:THREE.AdditiveBlending});
+        const ringParticles = new THREE.Points(ringGeom, ringMat);
+        heartGroup.add(ringParticles);
+        heartGroup.userData.ring = ringParticles;
+        
+        heartGroup.position.y = 0.5;
+        heartGroup.scale.set(0.9, 0.9, 0.9);
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth/window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animateHeart();
+      }
+      
+      function animateHeart() {
+        requestAnimationFrame(animateHeart);
+        heartTime += 0.02;
+        
+        if(heartGroup) {
+          const pulse = 1 + Math.sin(heartTime * 2) * 0.03;
+          heartGroup.scale.set(0.9*pulse, 0.9*pulse, 0.9*pulse);
+          heartGroup.rotation.y += 0.002;
+          
+          if(heartGroup.userData.ring) {
+            heartGroup.userData.ring.rotation.z += 0.003;
+          }
+          
+          // Efeito orgânico
+          const positions = heartGeom.attributes.position.array;
+          const time = heartTime;
+          for(let i=0; i<positions.length; i+=3) {
+            const nx = Math.sin(time + i*0.01) * 0.1;
+            const ny = Math.cos(time + i*0.01) * 0.1;
+            positions[i] += nx * 0.05;
+            positions[i+1] += ny * 0.05;
+          }
+          heartGeom.attributes.position.needsUpdate = true;
+        }
+        renderer.render(scene, camera);
+      }
+
+      // 4. FRASES
+      const frases = [
+        "Você é meu lugar favorito 🏡", "Meu coração te pertence ❤️", "Amor sem limites ♾️", "Conexão de alma 🔗",
+        "Minha felicidade tem teu nome 💗", "Meu presente e meu futuro ⏳", "Você é tudo 💘", "Meu refúgio perfeito 🕊️",
+        "Brilha mais que qualquer estrela ⭐", "Para toda a eternidade 🌙", "Contigo tudo é melhor ✨", "Minha razão de ser 💖",
+        "Meu sonho se tornou realidade 🌙", "Magia em cada instante ✨", "Você e eu contra o mundo 🌎", "Um universo juntos 🌌"
+      ];
+      
+      function buildPhrases() {
+        const container = document.getElementById('phrases-container');
+        frases.forEach((txt, i) => {
+          const el = document.createElement('div');
+          el.className = 'floating-phrase';
+          el.textContent = txt;
+          el.style.fontSize = (0.8 + Math.random()*0.8) + 'rem';
+          
+          // Distribui em grid para não sobrepor tudo
+          el.style.left = (5 + Math.random()*80) + '%';
+          el.style.top = (10 + Math.random()*75) + '%';
+          el.style.animationDelay = (Math.random()*-15) + 's';
+          el.style.animationDuration = (10 + Math.random()*10) + 's';
+          
+          container.appendChild(el);
+        });
+      }
+
+      // 5. PERSONAGENS / STICKERS
+      const stickers = [
+        "🐱‍👤", "🐱", "🕷️", "🕸️", "🐱‍👤", "🎀", "🐱‍👓", "❤️", "🐱‍🚀", "🕷️", "🐱", "💖", "🌙", "⭐", "🐱‍👤"
+      ];
+      
+      function buildCharacters() {
+        const container = document.getElementById('characters-layer');
+        // Cria 8 stickers espalhados
+        for(let i=0; i<10; i++) {
+          const el = document.createElement('div');
+          el.className = 'character';
+          el.textContent = stickers[i % stickers.length];
+          
+          // Posições nas laterais para não cobrir o coração central
+          let left, top;
+          if(i%2 === 0) {
+            left = 5 + Math.random()*20; // Esquerda
+          } else {
+            left = 75 + Math.random()*20; // Direita
+          }
+          top = 15 + Math.random()*70;
+          
+          el.style.left = left + '%';
+          el.style.top = top + '%';
+          el.style.animationDelay = (Math.random()*-10) + 's';
+          el.style.animationDuration = (8 + Math.random()*8) + 's';
+          
+          container.appendChild(el);
+        }
+      }
+
+      // 6. CARTA
+      const letterModal = document.getElementById('letter-modal');
+      document.getElementById('envelope-btn').addEventListener('click', () => {
+        letterModal.classList.add('open');
+      });
+      document.getElementById('close-letter').addEventListener('click', () => {
+        letterModal.classList.remove('open');
+      });
+      letterModal.addEventListener('click', (e) => {
+        if(e.target === letterModal) letterModal.classList.remove('open');
+      });
+
+      // 7. MÚSICA (Simulação via Web Audio API - som sintetizado para não precisar de arquivo externo)
+      let audioCtx, isPlaying = false, oscillators = [];
+      const musicBtn = document.getElementById('music-toggle');
+      
+      musicBtn.addEventListener('click', () => {
+        if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        if(isPlaying) {
+          // Pausar
+          oscillators.forEach(o => o.stop());
+          oscillators = [];
+          musicBtn.textContent = '🔇';
+          isPlaying = false;
+        } else {
+          // Tocar uma melodia romântica simples
+          audioCtx.resume();
+          playRomanticChords();
+          musicBtn.textContent = '🔊';
+          isPlaying = true;
+        }
+      });
+      
+      function playRomanticChords() {
+        const notes = [261.63, 329.63, 392.00, 523.25]; // C E G C
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          
+          // Envelope suave
+          gain.gain.setValueAtTime(0, audioCtx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 2);
+          
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          
+          oscillators.push(osc);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
