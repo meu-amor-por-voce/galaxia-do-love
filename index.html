@@ -40,14 +40,27 @@
     }
     @keyframes titleGlow { 0% { text-shadow: 0 0 10px #ff2a7a, 0 0 30px #ff0066; } 100% { text-shadow: 0 0 25px #ff66a3, 0 0 80px #ff0066, 0 0 120px #ff0066; } }
     
-    /* FRASES FLUTUANTES */
-    #phrases-container { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
-    .floating-phrase { 
-      position: absolute; color: #ffe4f0; text-shadow: 0 0 10px #ff2a7a, 0 0 20px #ff0066; 
-      font-weight: 400; white-space: nowrap; opacity: 0; 
-      animation: floatText 18s infinite alternate; will-change: transform, opacity; font-style: italic;
+    /* TOOLTIP DAS FRASES (Aparece ao clicar na foto) */
+    .photo-tooltip {
+      position: absolute; 
+      transform: translate(-50%, -100%);
+      background: rgba(20, 0, 15, 0.85); 
+      border: 1px solid #ff66a3; 
+      border-radius: 12px;
+      padding: 8px 16px; 
+      color: #ffe4f0; 
+      font-size: 0.95rem; 
+      text-shadow: 0 0 8px #ff2a7a;
+      white-space: nowrap; 
+      pointer-events: none; 
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 100;
+      box-shadow: 0 0 20px rgba(255, 42, 122, 0.4);
     }
-    @keyframes floatText { 0% { transform: translateY(0) translateX(0); opacity: 0.5; } 50% { transform: translateY(-40px) translateX(20px); opacity: 1; } 100% { transform: translateY(20px) translateX(-20px); opacity: 0.6; } }
+    .photo-tooltip.show {
+      opacity: 1;
+    }
     
     /* BOTÕES */
     .envelope-btn { 
@@ -104,11 +117,13 @@
     </div>
 
     <div id="main-experience">
-      <!-- Canvas único que renderiza tudo (Galáxia, Coração e Fotos) -->
+      <!-- Canvas 3D (Agora com interação) -->
       <canvas id="webgl-canvas"></canvas>
       
       <div class="top-title">Para Você ❤️</div>
-      <div id="phrases-container"></div>
+      
+      <!-- Tooltip da frase da foto -->
+      <div id="photo-tooltip" class="photo-tooltip"></div>
       
       <div class="music-control" id="music-toggle">🔇</div>
       <div class="envelope-btn" id="envelope-btn">💌</div>
@@ -123,8 +138,9 @@
     </div>
   </div>
 
-  <!-- Three.js -->
+  <!-- Three.js e OrbitControls (para arrastar) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -138,6 +154,13 @@
           'foto11.jpg', 'foto12.jpg', 'foto13.jpg', 'foto14.jpg', 'foto15.jpg',
           'foto16.jpg', 'foto17.jpg', 'foto18.jpg', 'foto19.jpg', 'foto20.jpg'
         ],
+        phrases: [
+          "Você é meu lugar favorito 🏡", "Meu coração te pertence ❤️", "Amor sem limites ♾️", "Conexão de alma 🔗",
+          "Minha felicidade tem teu nome 💗", "Meu presente e meu futuro ⏳", "Você é tudo 💘", "Meu refúgio perfeito 🕊️",
+          "Brilha mais que qualquer estrela ⭐", "Para toda a eternidade 🌙", "Contigo tudo é melhor ✨", "Minha razão de ser 💖",
+          "Meu sonho se tornou realidade 🌙", "Magia em cada instante ✨", "Você e eu contra o mundo 🌎", "Um universo juntos 🌌",
+          "Você é meu sol ☀️", "Meu porto seguro ⚓", "Te amo infinito 🚀", "Meu doce lar 🍬"
+        ],
         fallbackEmojis: ["🐱", "🕷️", "🐱‍👤", "🕸️", "🎀"],
         particlesCount: 12000,
         galaxyRadius: 18,
@@ -145,13 +168,16 @@
         spiralTightness: 0.5
       };
 
-      let scene, camera, renderer;
+      let scene, camera, renderer, controls;
       let heartGroup, galaxyGroup;
       let clock = new THREE.Clock();
       let isStarted = false;
-      
-      // Para a animação do redemoinho diferencial
       let galaxyParticlesData = []; 
+      let photoMeshes = []; // Guarda as fotos para detectar cliques
+      let raycaster = new THREE.Raycaster();
+      let mouse = new THREE.Vector2();
+      let tooltip = document.getElementById('photo-tooltip');
+      let tooltipTimeout;
 
       // ==========================================
       // INICIALIZAÇÃO
@@ -168,7 +194,6 @@
         
         setTimeout(() => {
           initWebGL();
-          buildPhrases();
           animate();
         }, 100);
       }
@@ -186,12 +211,19 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         
         scene = new THREE.Scene();
-        // Fundo com névoa cósmica profunda
         scene.fog = new THREE.FogExp2(0x050005, 0.015);
 
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
         camera.position.set(0, 8, 28); 
         camera.lookAt(0, 0, 0);
+
+        // CONTROLES DE ARRASTAR (Com limites para não virar de cabeça para baixo)
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true; // Efeito de deslize suave ao soltar o dedo
+        controls.dampingFactor = 0.05;
+        controls.enableZoom = false; // Desativa zoom para não atrapalhar
+        controls.maxPolarAngle = Math.PI / 2 + 0.2; // Limita para não ver o fundo da galáxia
+        controls.minPolarAngle = Math.PI / 4;
 
         // Luzes
         const ambientLight = new THREE.AmbientLight(0xff66a3, 0.5);
@@ -205,6 +237,9 @@
         loadPhotosIn3D();
 
         window.addEventListener('resize', onWindowResize);
+        
+        // Eventos de Clique/Touch para detectar fotos
+        renderer.domElement.addEventListener('pointerdown', onPointerDown);
       }
 
       // ==========================================
@@ -221,17 +256,14 @@
 
         for (let i = 0; i < count; i++) {
           const t = Math.random() * Math.PI * 2;
-          // Fórmula do coração
           const x = 16 * Math.pow(Math.sin(t), 3);
           const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
           
-          // Adiciona volume
           const spread = 0.5;
           positions[i*3] = (x * 0.3) + (Math.random() - 0.5) * spread;
           positions[i*3+1] = (y * 0.3) + (Math.random() - 0.5) * spread;
           positions[i*3+2] = (Math.random() - 0.5) * 2;
 
-          // Cor rosa brilhante
           colors[i*3] = 1.0;
           colors[i*3+1] = 0.2 + Math.random() * 0.4;
           colors[i*3+2] = 0.5 + Math.random() * 0.5;
@@ -241,12 +273,8 @@
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: 0.12,
-          vertexColors: true,
-          transparent: true,
-          opacity: 0.9,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
+          size: 0.12, vertexColors: true, transparent: true, opacity: 0.9,
+          blending: THREE.AdditiveBlending, depthWrite: false
         });
 
         const heartParticles = new THREE.Points(geometry, material);
@@ -269,55 +297,37 @@
         for (let i = 0; i < count; i++) {
           const arm = i % CONFIG.arms;
           const angleOffset = (arm * Math.PI * 2) / CONFIG.arms;
-          
-          // Distribuição radial (mais denso no centro)
           const radius = Math.pow(Math.random(), 1.5) * CONFIG.galaxyRadius + 2;
-          
-          // Curva da espiral
           const angle = radius * CONFIG.spiralTightness + angleOffset + (Math.random() - 0.5) * 0.8;
           
           const x = Math.cos(angle) * radius;
-          const y = Math.sin(angle) * radius * 0.3; // Achatamento da galáxia
-          const z = (Math.random() - 0.5) * 2.5; // Profundidade
+          const y = Math.sin(angle) * radius * 0.3; 
+          const z = (Math.random() - 0.5) * 2.5;
 
           positions[i*3] = x;
           positions[i*3+1] = y;
           positions[i*3+2] = z;
 
-          // Cores: Centro Magenta -> Bordas Roxo/Azul
           const mix = radius / CONFIG.galaxyRadius;
           colors[i*3] = 1.0 - (mix * 0.3); 
           colors[i*3+1] = 0.1 + (1 - mix) * 0.6;
           colors[i*3+2] = 0.6 + (mix * 0.4);
 
-          // Guarda os dados para a animação de redemoinho
-          galaxyParticlesData.push({
-            radius: radius,
-            baseAngle: angle,
-            initialY: y
-          });
+          galaxyParticlesData.push({ radius: radius, baseAngle: angle });
         }
 
         geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: 0.08,
-          vertexColors: true,
-          transparent: true,
-          opacity: 0.8,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
+          size: 0.08, vertexColors: true, transparent: true, opacity: 0.8,
+          blending: THREE.AdditiveBlending, depthWrite: false
         });
 
         const galaxyPoints = new THREE.Points(geometry, material);
         galaxyGroup.add(galaxyPoints);
-        
-        // Inclinação da galáxia
         galaxyGroup.rotation.x = 0.4;
         galaxyGroup.rotation.z = 0.2;
-        
-        // Salva referência para animação
         galaxyGroup.userData.geometry = geometry;
       }
 
@@ -329,30 +339,22 @@
         const photoGeometry = new THREE.PlaneGeometry(1, 1);
         
         CONFIG.photos.forEach((photoUrl, index) => {
-          // Fallback visual caso a foto não carregue
           const material = new THREE.MeshBasicMaterial({
-            color: 0xff66a3,
-            transparent: true,
-            opacity: 0.9,
-            side: THREE.DoubleSide
+            color: 0xff66a3, transparent: true, opacity: 0.9, side: THREE.DoubleSide
           });
 
-          // Tenta carregar a foto
           loader.load(photoUrl, 
             (texture) => {
-              // Quando carregar, atualiza o material para usar a textura da foto
               material.map = texture;
-              material.color.setHex(0xffffff); // Cor original da foto
+              material.color.setHex(0xffffff);
               material.needsUpdate = true;
             },
             undefined,
             (err) => {
-              // Se a foto não existir, usa um emoji como textura via canvas
               const canvas = document.createElement('canvas');
               canvas.width = 128; canvas.height = 128;
               const ctx = canvas.getContext('2d');
-              ctx.font = '80px Arial';
-              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.font = '80px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               ctx.fillText(CONFIG.fallbackEmojis[index % CONFIG.fallbackEmojis.length], 64, 64);
               
               const fallbackTex = new THREE.CanvasTexture(canvas);
@@ -364,10 +366,9 @@
 
           const mesh = new THREE.Mesh(photoGeometry, material);
           
-          // Posiciona as fotos usando a mesma lógica da galáxia
           const arm = index % CONFIG.arms;
           const angleOffset = (arm * Math.PI * 2) / CONFIG.arms;
-          const radius = Math.pow(Math.random(), 1.2) * 14 + 4; // Raio entre 4 e 18
+          const radius = Math.pow(Math.random(), 1.2) * 14 + 4; 
           const angle = radius * CONFIG.spiralTightness + angleOffset;
           
           const x = Math.cos(angle) * radius;
@@ -376,34 +377,34 @@
 
           mesh.position.set(x, y, z);
           
-          // Escala baseada na distância para dar profundidade
           const scale = 0.8 + (radius / CONFIG.galaxyRadius) * 0.8;
           mesh.scale.set(scale, scale, scale);
 
-          // Guarda os dados no objeto para animar no redemoinho
+          // Dados para a animação e para o clique
           mesh.userData = {
             radius: radius,
             baseAngle: angle,
             initialY: y,
             initialZ: z,
-            baseScale: scale
+            baseScale: scale,
+            phrase: CONFIG.phrases[index % CONFIG.phrases.length] // Associa a frase
           };
 
-          // Adiciona um brilho de "sticker" usando um sprite atrás da foto
+          // Adiciona ao grupo de fotos clicáveis
+          photoMeshes.push(mesh);
+
+          // Brilho da foto
           const glowCanvas = document.createElement('canvas');
           glowCanvas.width = 128; glowCanvas.height = 128;
           const gCtx = glowCanvas.getContext('2d');
           const gradient = gCtx.createRadialGradient(64, 64, 10, 64, 64, 64);
           gradient.addColorStop(0, 'rgba(255, 100, 180, 0.8)');
           gradient.addColorStop(1, 'rgba(255, 100, 180, 0)');
-          gCtx.fillStyle = gradient;
-          gCtx.fillRect(0, 0, 128, 128);
+          gCtx.fillStyle = gradient; gCtx.fillRect(0, 0, 128, 128);
           
           const glowMaterial = new THREE.SpriteMaterial({ 
-            map: new THREE.CanvasTexture(glowCanvas), 
-            blending: THREE.AdditiveBlending,
-            transparent: true,
-            opacity: 0.6
+            map: new THREE.CanvasTexture(glowCanvas), blending: THREE.AdditiveBlending,
+            transparent: true, opacity: 0.6
           });
           const glowSprite = new THREE.Sprite(glowMaterial);
           glowSprite.scale.set(scale * 1.5, scale * 1.5, 1);
@@ -414,12 +415,53 @@
       }
 
       // ==========================================
-      // 4. ANIMAÇÃO E FÍSICA DO REDEMOINHO
+      // 4. INTERAÇÃO (Clique nas fotos)
+      // ==========================================
+      function onPointerDown(event) {
+        // Calcula posição do toque
+        mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+
+        // Verifica se o toque bateu em alguma foto
+        const intersects = raycaster.intersectObjects(photoMeshes);
+
+        if (intersects.length > 0) {
+          const clickedMesh = intersects[0].object;
+          
+          // Pega a posição 3D da foto e projeta para a tela 2D
+          const vector = new THREE.Vector3();
+          clickedMesh.getWorldPosition(vector);
+          vector.project(camera);
+
+          const x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+          const y = (-(vector.y * 0.5) + 0.5) * window.innerHeight;
+
+          // Mostra o tooltip
+          showTooltip(clickedMesh.userData.phrase, x, y - 30); // -30 para ficar acima da foto
+        }
+      }
+
+      function showTooltip(text, x, y) {
+        clearTimeout(tooltipTimeout);
+        
+        tooltip.textContent = text;
+        tooltip.style.left = x + 'px';
+        tooltip.style.top = y + 'px';
+        tooltip.classList.add('show');
+
+        // Esconde após 3 segundos
+        tooltipTimeout = setTimeout(() => {
+          tooltip.classList.remove('show');
+        }, 3000);
+      }
+
+      // ==========================================
+      // 5. ANIMAÇÃO
       // ==========================================
       function animate() {
         requestAnimationFrame(animate);
-        
-        const delta = clock.getDelta();
         const elapsedTime = clock.getElapsedTime();
 
         // Pulso do Coração
@@ -429,17 +471,13 @@
           heartGroup.rotation.y += 0.005;
         }
 
-        // Animação do Redemoinho Diferencial da Galáxia
+        // Animação do Redemoinho Diferencial
         if (galaxyGroup) {
-          // Rotação global lenta
           galaxyGroup.rotation.y += 0.001;
 
           const positions = galaxyGroup.userData.geometry.attributes.position.array;
-          
           for (let i = 0; i < galaxyParticlesData.length; i++) {
             const p = galaxyParticlesData[i];
-            
-            // FÍSICA DO REDEMOINHO: Quanto menor o raio, mais rápido gira
             const orbitalSpeed = 1.0 / Math.sqrt(p.radius + 1); 
             const angle = p.baseAngle + (elapsedTime * orbitalSpeed * 0.5);
             
@@ -449,70 +487,39 @@
           galaxyGroup.userData.geometry.attributes.position.needsUpdate = true;
         }
 
-        // Animar as Fotos (que estão dentro do galaxyGroup, mas com lógica própria)
-        galaxyGroup.children.forEach(child => {
-          if (child.isMesh && child.userData.radius) {
-            const p = child.userData;
-            const orbitalSpeed = 1.0 / Math.sqrt(p.radius + 1);
-            const angle = p.baseAngle + (elapsedTime * orbitalSpeed * 0.5);
-            
-            // Posição orbital
-            child.position.x = Math.cos(angle) * p.radius;
-            child.position.y = Math.sin(angle) * p.radius * 0.3;
-            
-            // Efeito de flutuação (sobe e desce levemente)
-            child.position.z = p.initialZ + Math.sin(elapsedTime * 2 + p.radius) * 0.3;
-            
-            // Efeito de respiração na escala
-            const breathe = 1 + Math.sin(elapsedTime * 2 + p.radius) * 0.05;
-            child.scale.set(p.baseScale * breathe, p.baseScale * breathe, 1);
-            
-            // Sempre olhar para a câmera (Billboard effect)
-            child.lookAt(camera.position);
-          }
+        // Animar as Fotos (flutuação e rotação)
+        photoMeshes.forEach(child => {
+          const p = child.userData;
+          const orbitalSpeed = 1.0 / Math.sqrt(p.radius + 1);
+          const angle = p.baseAngle + (elapsedTime * orbitalSpeed * 0.5);
+          
+          child.position.x = Math.cos(angle) * p.radius;
+          child.position.y = Math.sin(angle) * p.radius * 0.3;
+          child.position.z = p.initialZ + Math.sin(elapsedTime * 2 + p.radius) * 0.3;
+          
+          const breathe = 1 + Math.sin(elapsedTime * 2 + p.radius) * 0.05;
+          child.scale.set(p.baseScale * breathe, p.baseScale * breathe, 1);
+          
+          // Faz a foto olhar para a câmera
+          child.lookAt(camera.position);
         });
 
+        if(controls) controls.update();
         renderer.render(scene, camera);
       }
 
-      // ==========================================
-      // 5. UI E EVENTOS (Frases, Carta, Música)
-      // ==========================================
       function onWindowResize() {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       }
 
-      function buildPhrases() {
-        const frases = [
-          "Você é meu lugar favorito 🏡", "Meu coração te pertence ❤️", "Amor sem limites ♾️", "Conexão de alma 🔗",
-          "Minha felicidade tem teu nome 💗", "Meu presente e meu futuro ⏳", "Você é tudo 💘", "Meu refúgio perfeito 🕊️",
-          "Brilha mais que qualquer estrela ⭐", "Para toda a eternidade 🌙", "Contigo tudo é melhor ✨", "Minha razão de ser 💖",
-          "Meu sonho se tornou realidade 🌙", "Magia em cada instante ✨", "Você e eu contra o mundo 🌎", "Um universo juntos 🌌"
-        ];
-        const container = document.getElementById('phrases-container');
-        
-        frases.forEach((txt) => {
-          const el = document.createElement('div');
-          el.className = 'floating-phrase';
-          el.textContent = txt;
-          el.style.fontSize = (0.9 + Math.random()*0.8) + 'rem';
-          el.style.left = (10 + Math.random()*70) + '%';
-          el.style.top = (15 + Math.random()*65) + '%';
-          el.style.animationDelay = (Math.random()*-15) + 's';
-          el.style.animationDuration = (12 + Math.random()*10) + 's';
-          container.appendChild(el);
-        });
-      }
-
-      // Carta
+      // Carta e Música (mantidos do código anterior)
       const letterModal = document.getElementById('letter-modal');
       document.getElementById('envelope-btn').addEventListener('click', () => { letterModal.classList.add('open'); });
       document.getElementById('close-letter').addEventListener('click', () => { letterModal.classList.remove('open'); });
       letterModal.addEventListener('click', (e) => { if(e.target === letterModal) letterModal.classList.remove('open'); });
 
-      // Música (Web Audio API)
       let audioCtx, isPlaying = false, oscillators = [];
       const musicBtn = document.getElementById('music-toggle');
       musicBtn.addEventListener('click', () => {
