@@ -82,7 +82,6 @@
         let prevMouse = { x: 0, y: 0 };
         let clock = new THREE.Clock();
         
-        // Variáveis para o Zoom
         let initialPinchDistance = 0;
         let initialCameraZ = 38;
 
@@ -115,7 +114,6 @@
           createInfallStars();
           loadPhotos();
 
-          // --- CONTROLES DE TOQUE (Girar e Zoom) ---
           canvas.addEventListener('touchstart', (e) => {
             if (e.touches.length === 1) {
               isDragging = true;
@@ -123,7 +121,6 @@
               velocity = { x: 0, y: 0 };
             } else if (e.touches.length === 2) {
               isDragging = false;
-              // Calcula a distância inicial entre os dois dedos
               initialPinchDistance = Math.hypot(
                 e.touches[0].clientX - e.touches[1].clientX,
                 e.touches[0].clientY - e.touches[1].clientY
@@ -143,25 +140,18 @@
               velocity.x = dy * 0.008;
               prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
             } else if (e.touches.length === 2) {
-              // Lógica do Zoom (Pinça)
               const currentPinchDistance = Math.hypot(
                 e.touches[0].clientX - e.touches[1].clientX,
                 e.touches[0].clientY - e.touches[1].clientY
               );
               const zoomDelta = initialPinchDistance - currentPinchDistance;
-              
-              // Ajusta a posição Z da câmera
               let newZ = initialCameraZ - (zoomDelta * 0.1);
-              
-              // Limita o zoom para não atravessar o coração (min 15) e não perder a galáxia (max 60)
               camera.position.z = Math.max(15, Math.min(60, newZ));
             }
           });
 
           canvas.addEventListener('touchend', (e) => {
-            if (e.touches.length === 0) {
-              isDragging = false;
-            }
+            if (e.touches.length === 0) isDragging = false;
           });
 
           window.addEventListener('resize', () => {
@@ -198,10 +188,11 @@
 
           planets = new THREE.Group();
           scene.add(planets);
-          const colors = [0x4488ff, 0xff44aa, 0xffaa00, 0xaa44ff];
+          // Cores dos planetas: Amarelo, Rosa, Roxo
+          const colors = [0xffdd00, 0xff44aa, 0xaa44ff, 0xffaa00];
           for (let i = 0; i < 6; i++) {
             const pGeo = new THREE.SphereGeometry(1 + Math.random(), 16, 16);
-            const pMat = new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 0.8 });
+            const pMat = new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 0.9 });
             const planet = new THREE.Mesh(pGeo, pMat);
             planet.position.set((Math.random()-0.5)*60, (Math.random()-0.5)*60, -20 - Math.random()*30);
             planets.add(planet);
@@ -227,8 +218,8 @@
             pos[i*3+1] = (y + 0.2) * scale + (Math.random()-0.5)*0.2;
             pos[i*3+2] = (Math.random()-0.5)*1.0;
             const dist = Math.sqrt(x*x + y*y);
-            if (dist < 0.4) { col[i*3] = 1.0; col[i*3+1] = 0.8; col[i*3+2] = 0.1; }
-            else { col[i*3] = 1.0; col[i*3+1] = 0.2; col[i*3+2] = 0.5; }
+            if (dist < 0.4) { col[i*3] = 1.0; col[i*3+1] = 0.9; col[i*3+2] = 0.1; } // Amarelo no centro
+            else { col[i*3] = 1.0; col[i*3+1] = 0.1; col[i*3+2] = 0.6; } // Rosa elétrico nas bordas
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -244,6 +235,7 @@
           const pos = new Float32Array(count * 3);
           const col = new Float32Array(count * 3);
           const arms = 3;
+          
           for (let i = 0; i < count; i++) {
             const arm = i % arms;
             const offset = (arm * Math.PI * 2) / arms;
@@ -252,9 +244,32 @@
             pos[i*3] = Math.cos(angle) * radius;
             pos[i*3+1] = Math.sin(angle) * radius;
             pos[i*3+2] = (Math.random()-0.5)*1.5;
+            
+            // MISTURA DE CORES: Rosa Elétrico, Amarelo Elétrico, Roxo, Azul
             const mix = radius / 20;
-            if (mix < 0.4) { col[i*3]=1.0; col[i*3+1]=mix; col[i*3+2]=0.7; }
-            else { col[i*3]=0.5; col[i*3+1]=0.3; col[i*3+2]=1.0; }
+            let r = 0, g = 0, b = 0;
+            
+            if (mix < 0.3) {
+              // Rosa Elétrico
+              r = 1.0; g = 0.1; b = 0.6;
+            } else if (mix < 0.5) {
+              // Transição para Amarelo Elétrico
+              const t = (mix - 0.3) / 0.2;
+              r = 1.0; g = 0.1 + (t * 0.8); b = 0.6 - (t * 0.5);
+            } else if (mix < 0.7) {
+              // Transição para Roxo
+              const t = (mix - 0.5) / 0.2;
+              r = 1.0 - (t * 0.5); g = 0.9 - (t * 0.6); b = 0.1 + (t * 0.8);
+            } else {
+              // Azul
+              const t = (mix - 0.7) / 0.3;
+              r = 0.5 - (t * 0.4); g = 0.3; b = 0.9 + (t * 0.1);
+            }
+            
+            col[i*3] = r;
+            col[i*3+1] = g;
+            col[i*3+2] = b;
+            
             galaxyData.push({ r: radius, baseAngle: angle, z: pos[i*3+2], speed: 1 / Math.sqrt(radius + 1) });
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -278,13 +293,21 @@
             pos[i*3] = Math.cos(angle) * radius;
             pos[i*3+1] = Math.sin(angle) * radius;
             pos[i*3+2] = (Math.random() - 0.5) * 3;
+            
+            // Branco puro para a poeira
             col[i*3] = 1.0; col[i*3+1] = 1.0; col[i*3+2] = 1.0;
-            infallData.push({ radius: radius, angle: angle, z: pos[i*3+2], speed: 0.2 + Math.random() * 0.4 });
+            
+            infallData.push({ 
+              radius: radius, 
+              angle: angle, 
+              z: pos[i*3+2], 
+              speed: 0.1 + Math.random() * 0.2 // VELOCIDADE REDUZIDA DA POEIRA
+            });
           }
 
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-          const mat = new THREE.PointsMaterial({ size: 0.15, vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending });
+          const mat = new THREE.PointsMaterial({ size: 0.12, vertexColors: true, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending });
           const points = new THREE.Points(geo, mat);
           infallGroup.add(points);
           infallGroup.userData.geo = geo;
@@ -352,9 +375,13 @@
             const posArr = infallGroup.userData.geo.attributes.position.array;
             for (let i = 0; i < infallData.length; i++) {
               const p = infallData[i];
-              p.radius -= p.speed * 0.02;
+              
+              // Movimento suave e lento de sucção
+              p.radius -= p.speed * 0.01; // Reduzido para ficar mais lento
               if (p.radius < 1.5) p.radius = 15;
-              p.angle += 0.01;
+              
+              p.angle += 0.005; // Rotação mais lenta
+              
               posArr[i*3] = Math.cos(p.angle) * p.radius;
               posArr[i*3+1] = Math.sin(p.angle) * p.radius;
             }
