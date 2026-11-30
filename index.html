@@ -84,6 +84,13 @@
         
         let initialPinchDistance = 0;
         let initialCameraZ = 38;
+        
+        // Variáveis da Gravidade do Dedo (Mouse/Touch 3D)
+        let mouse3D = new THREE.Vector3(0, 0, 0);
+        let isTouching = false;
+        let raycaster = new THREE.Raycaster();
+        let mouse2D = new THREE.Vector2();
+        let plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); // Plano de projeção
 
         openingScreen.addEventListener('click', () => {
           openingScreen.classList.add('hidden');
@@ -105,11 +112,9 @@
           camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
           camera.position.set(0, 0, 38);
 
-          // AUMENTO DO BRILHO GERAL (Luz ambiente mais forte)
           const ambientLight = new THREE.AmbientLight(0xffffff, 1.5); 
           scene.add(ambientLight);
           
-          // Luz no centro do coração (ilumina as estrelas ao redor)
           const heartLight = new THREE.PointLight(0xffaa00, 10, 50);
           heartLight.position.set(0, 0, 0);
           scene.add(heartLight);
@@ -121,6 +126,9 @@
           loadPhotos();
 
           canvas.addEventListener('touchstart', (e) => {
+            isTouching = true;
+            updateMouse3D(e.touches[0].clientX, e.touches[0].clientY);
+            
             if (e.touches.length === 1) {
               isDragging = true;
               prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -137,6 +145,8 @@
 
           canvas.addEventListener('touchmove', (e) => {
             e.preventDefault();
+            updateMouse3D(e.touches[0].clientX, e.touches[0].clientY);
+            
             if (e.touches.length === 1 && isDragging) {
               const dx = e.touches[0].clientX - prevMouse.x;
               const dy = e.touches[0].clientY - prevMouse.y;
@@ -157,6 +167,7 @@
           });
 
           canvas.addEventListener('touchend', (e) => {
+            isTouching = false;
             if (e.touches.length === 0) isDragging = false;
           });
 
@@ -167,6 +178,15 @@
           });
 
           animate();
+        }
+
+        // Converte o toque 2D da tela para um ponto 3D no espaço da galáxia
+        function updateMouse3D(clientX, clientY) {
+          mouse2D.x = (clientX / window.innerWidth) * 2 - 1;
+          mouse2D.y = -(clientY / window.innerHeight) * 2 + 1;
+          
+          raycaster.setFromCamera(mouse2D, camera);
+          raycaster.ray.intersectPlane(plane, mouse3D);
         }
 
         function createBackground() {
@@ -183,7 +203,6 @@
             pos[i*3] = r * Math.sin(phi) * Math.cos(theta);
             pos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
             pos[i*3+2] = r * Math.cos(phi);
-            // Cores super brilhantes no fundo
             col[i*3] = 0.8 + Math.random()*0.2;
             col[i*3+1] = 0.8 + Math.random()*0.2;
             col[i*3+2] = 1.0;
@@ -195,7 +214,7 @@
 
           planets = new THREE.Group();
           scene.add(planets);
-          const colors = [0xffdd00, 0xff00aa, 0xaa00ff, 0xffaa00]; // Amarelo, Rosa Choque, Roxo, Laranja
+          const colors = [0xffdd00, 0xff00aa, 0xaa00ff, 0xffaa00];
           for (let i = 0; i < 6; i++) {
             const pGeo = new THREE.SphereGeometry(1 + Math.random(), 16, 16);
             const pMat = new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 1.0 });
@@ -224,9 +243,8 @@
             pos[i*3+1] = (y + 0.2) * scale + (Math.random()-0.5)*0.2;
             pos[i*3+2] = (Math.random()-0.5)*1.0;
             const dist = Math.sqrt(x*x + y*y);
-            // Cores no máximo de saturação
-            if (dist < 0.4) { col[i*3] = 1.0; col[i*3+1] = 1.0; col[i*3+2] = 0.0; } // Amarelo Puro
-            else { col[i*3] = 1.0; col[i*3+1] = 0.0; col[i*3+2] = 0.8; } // Rosa Elétrico Puro
+            if (dist < 0.4) { col[i*3] = 1.0; col[i*3+1] = 1.0; col[i*3+2] = 0.0; }
+            else { col[i*3] = 1.0; col[i*3+1] = 0.0; col[i*3+2] = 0.8; }
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -237,7 +255,7 @@
         function createGalaxy() {
           galaxyGroup = new THREE.Group();
           scene.add(galaxyGroup);
-          const count = 35000; // Mais estrelas para dar volume
+          const count = 35000; 
           const geo = new THREE.BufferGeometry();
           const pos = new Float32Array(count * 3);
           const col = new Float32Array(count * 3);
@@ -248,36 +266,46 @@
             const offset = (arm * Math.PI * 2) / arms;
             const radius = Math.pow(Math.random(), 2.0) * 17 + 3.5;
             const angle = radius * 0.6 + offset + (Math.random()-0.5)*1.0;
-            pos[i*3] = Math.cos(angle) * radius;
-            pos[i*3+1] = Math.sin(angle) * radius;
-            pos[i*3+2] = (Math.random()-0.5)*1.5;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+            const z = (Math.random()-0.5)*1.5;
             
-            // CORES SUPER BRILHANTES (Saturação Máxima)
+            pos[i*3] = x;
+            pos[i*3+1] = y;
+            pos[i*3+2] = z;
+            
             const mix = radius / 20;
             let r = 0, g = 0, b = 0;
             
             if (mix < 0.3) {
-              r = 1.0; g = 0.0; b = 0.8; // Rosa Elétrico Puro
+              r = 1.0; g = 0.0; b = 0.8; 
             } else if (mix < 0.5) {
               const t = (mix - 0.3) / 0.2;
-              r = 1.0; g = t; b = 0.8 - (t * 0.8); // Transição para Amarelo
+              r = 1.0; g = t; b = 0.8 - (t * 0.8); 
             } else if (mix < 0.7) {
               const t = (mix - 0.5) / 0.2;
-              r = 1.0 - (t * 0.5); g = 1.0 - (t * 0.7); b = 0.0 + (t * 0.8); // Transição para Roxo
+              r = 1.0 - (t * 0.5); g = 1.0 - (t * 0.7); b = 0.0 + (t * 0.8); 
             } else {
               const t = (mix - 0.7) / 0.3;
-              r = 0.5 - (t * 0.4); g = 0.3; b = 0.8 + (t * 0.2); // Azul Elétrico
+              r = 0.5 - (t * 0.4); g = 0.3; b = 0.8 + (t * 0.2); 
             }
             
             col[i*3] = r;
             col[i*3+1] = g;
             col[i*3+2] = b;
             
-            galaxyData.push({ r: radius, baseAngle: angle, z: pos[i*3+2], speed: 1 / Math.sqrt(radius + 1) });
+            // Guarda posição original e adiciona vetor de deslocamento para a gravidade
+            galaxyData.push({ 
+              r: radius, 
+              baseAngle: angle, 
+              z: z, 
+              speed: 1 / Math.sqrt(radius + 1),
+              origX: x, origY: y, origZ: z, // Posição original
+              offsetX: 0, offsetY: 0 // Deslocamento atual pelo dedo
+            });
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-          // Tamanho maior (0.1) e opacidade 1.0
           const mat = new THREE.PointsMaterial({ size: 0.1, vertexColors: true, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending });
           galaxyGroup.add(new THREE.Points(geo, mat));
           galaxyGroup.userData.geo = geo;
@@ -297,15 +325,8 @@
             pos[i*3] = Math.cos(angle) * radius;
             pos[i*3+1] = Math.sin(angle) * radius;
             pos[i*3+2] = (Math.random() - 0.5) * 3;
-            
-            col[i*3] = 1.0; col[i*3+1] = 1.0; col[i*3+2] = 1.0; // Branco Puro
-            
-            infallData.push({ 
-              radius: radius, 
-              angle: angle, 
-              z: pos[i*3+2], 
-              speed: 0.1 + Math.random() * 0.2 
-            });
+            col[i*3] = 1.0; col[i*3+1] = 1.0; col[i*3+2] = 1.0; 
+            infallData.push({ radius: radius, angle: angle, z: pos[i*3+2], speed: 0.1 + Math.random() * 0.2 });
           }
 
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -360,13 +381,47 @@
             galaxyGroup.rotation.x = currentRot.x;
             galaxyGroup.rotation.y = currentRot.y;
             const posArr = galaxyGroup.userData.geo.attributes.position.array;
+            
             for (let i = 0; i < galaxyData.length; i++) {
               const p = galaxyData[i];
               const newAngle = p.baseAngle + time * p.speed * 0.3;
-              const flowX = velocity.y * 2.5 * Math.sin(time + p.r);
-              const flowY = velocity.x * 2.5 * Math.cos(time + p.r);
-              posArr[i*3] = Math.cos(newAngle) * p.r + flowX;
-              posArr[i*3+1] = Math.sin(newAngle) * p.r + flowY;
+              
+              // Posição orbital base
+              const baseX = Math.cos(newAngle) * p.r;
+              const baseY = Math.sin(newAngle) * p.r;
+              
+              // --- EFEITO DE GRAVIDADE DO DEDO ---
+              if (isTouching) {
+                // Calcula a distância da estrela até o dedo no espaço 3D local (desconsiderando a rotação global para simplificar)
+                // Como a galáxia está rotacionada, aplicamos a transformação inversa na posição do dedo para achar a posição relativa
+                const dx = mouse3D.x - baseX;
+                const dy = mouse3D.y - baseY;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                
+                // Raio de influência gravitacional
+                const influenceRadius = 12; 
+                
+                if (dist < influenceRadius) {
+                  // Força da gravidade (mais forte no centro)
+                  const force = (1 - (dist / influenceRadius)) * 3.0;
+                  
+                  // Puxa a estrela em direção ao dedo
+                  p.offsetX += (dx * force * 0.1 - p.offsetX) * 0.1;
+                  p.offsetY += (dy * force * 0.1 - p.offsetY) * 0.1;
+                } else {
+                  // Retorna à posição original suavemente (efeito mola)
+                  p.offsetX += (0 - p.offsetX) * 0.05;
+                  p.offsetY += (0 - p.offsetY) * 0.05;
+                }
+              } else {
+                // Se não está tocando, retorna tudo ao normal
+                p.offsetX += (0 - p.offsetX) * 0.05;
+                p.offsetY += (0 - p.offsetY) * 0.05;
+              }
+
+              // Aplica a posição final
+              posArr[i*3] = baseX + p.offsetX;
+              posArr[i*3+1] = baseY + p.offsetY;
               posArr[i*3+2] = p.z;
             }
             galaxyGroup.userData.geo.attributes.position.needsUpdate = true;
@@ -390,8 +445,24 @@
           photoMeshes.forEach(mesh => {
             const p = mesh.userData;
             const newAngle = p.baseAngle + time * p.speed * 0.3;
-            mesh.position.x = Math.cos(newAngle) * p.r + velocity.y * 2.5 * Math.sin(time + p.r);
-            mesh.position.y = Math.sin(newAngle) * p.r + velocity.x * 2.5 * Math.cos(time + p.r);
+            
+            // Fotos também reagem ao dedo (um pouco menos que as estrelas)
+            let offsetX = 0, offsetY = 0;
+            if (isTouching) {
+              const baseX = Math.cos(newAngle) * p.r;
+              const baseY = Math.sin(newAngle) * p.r;
+              const dx = mouse3D.x - baseX;
+              const dy = mouse3D.y - baseY;
+              const dist = Math.sqrt(dx*dx + dy*dy);
+              if (dist < 12) {
+                const force = (1 - (dist / 12)) * 1.5;
+                offsetX = dx * force * 0.1;
+                offsetY = dy * force * 0.1;
+              }
+            }
+
+            mesh.position.x = Math.cos(newAngle) * p.r + offsetX;
+            mesh.position.y = Math.sin(newAngle) * p.r + offsetY;
             mesh.position.z = p.z + Math.sin(time + p.r) * 0.5;
             mesh.lookAt(camera.position);
           });
