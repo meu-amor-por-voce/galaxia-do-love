@@ -85,12 +85,14 @@
         let initialPinchDistance = 0;
         let initialCameraZ = 38;
         
-        // Variáveis da Gravidade do Dedo (Mouse/Touch 3D)
+        // Variáveis do Buraco Negro (Dedo)
         let mouse3D = new THREE.Vector3(0, 0, 0);
+        let prevMouse3D = new THREE.Vector3(0, 0, 0);
+        let touchVelocity = new THREE.Vector3(0, 0, 0); // Velocidade do dedo no espaço 3D
         let isTouching = false;
         let raycaster = new THREE.Raycaster();
         let mouse2D = new THREE.Vector2();
-        let plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); // Plano de projeção
+        let plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); 
 
         openingScreen.addEventListener('click', () => {
           openingScreen.classList.add('hidden');
@@ -128,6 +130,8 @@
           canvas.addEventListener('touchstart', (e) => {
             isTouching = true;
             updateMouse3D(e.touches[0].clientX, e.touches[0].clientY);
+            prevMouse3D.copy(mouse3D);
+            touchVelocity.set(0, 0, 0);
             
             if (e.touches.length === 1) {
               isDragging = true;
@@ -145,7 +149,13 @@
 
           canvas.addEventListener('touchmove', (e) => {
             e.preventDefault();
+            
+            // Atualiza posição 3D do dedo
+            prevMouse3D.copy(mouse3D);
             updateMouse3D(e.touches[0].clientX, e.touches[0].clientY);
+            
+            // Calcula a velocidade do dedo no espaço 3D
+            touchVelocity.subVectors(mouse3D, prevMouse3D);
             
             if (e.touches.length === 1 && isDragging) {
               const dx = e.touches[0].clientX - prevMouse.x;
@@ -168,6 +178,7 @@
 
           canvas.addEventListener('touchend', (e) => {
             isTouching = false;
+            touchVelocity.set(0, 0, 0);
             if (e.touches.length === 0) isDragging = false;
           });
 
@@ -180,11 +191,9 @@
           animate();
         }
 
-        // Converte o toque 2D da tela para um ponto 3D no espaço da galáxia
         function updateMouse3D(clientX, clientY) {
           mouse2D.x = (clientX / window.innerWidth) * 2 - 1;
           mouse2D.y = -(clientY / window.innerHeight) * 2 + 1;
-          
           raycaster.setFromCamera(mouse2D, camera);
           raycaster.ray.intersectPlane(plane, mouse3D);
         }
@@ -294,14 +303,15 @@
             col[i*3+1] = g;
             col[i*3+2] = b;
             
-            // Guarda posição original e adiciona vetor de deslocamento para a gravidade
             galaxyData.push({ 
               r: radius, 
               baseAngle: angle, 
               z: z, 
               speed: 1 / Math.sqrt(radius + 1),
-              origX: x, origY: y, origZ: z, // Posição original
-              offsetX: 0, offsetY: 0 // Deslocamento atual pelo dedo
+              offsetX: 0, 
+              offsetY: 0,
+              velX: 0, // Velocidade de retorno (mola)
+              velY: 0
             });
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -355,7 +365,7 @@
             mesh.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, (Math.random()-0.5));
             const scale = 0.8 + (radius / 20) * 0.5;
             mesh.scale.set(scale, scale, 1);
-            mesh.userData = { r: radius, baseAngle: angle, z: mesh.position.z, scale: scale, speed: 1 / Math.sqrt(radius + 1) };
+            mesh.userData = { r: radius, baseAngle: angle, z: mesh.position.z, scale: scale, speed: 1 / Math.sqrt(radius + 1), offsetX: 0, offsetY: 0 };
             photoMeshes.push(mesh);
             galaxyGroup.add(mesh);
           });
@@ -386,38 +396,41 @@
               const p = galaxyData[i];
               const newAngle = p.baseAngle + time * p.speed * 0.3;
               
-              // Posição orbital base
               const baseX = Math.cos(newAngle) * p.r;
               const baseY = Math.sin(newAngle) * p.r;
               
-              // --- EFEITO DE GRAVIDADE DO DEDO ---
+              // --- FÍSICA DO BURACO NEGRO ---
               if (isTouching) {
-                // Calcula a distância da estrela até o dedo no espaço 3D local (desconsiderando a rotação global para simplificar)
-                // Como a galáxia está rotacionada, aplicamos a transformação inversa na posição do dedo para achar a posição relativa
-                const dx = mouse3D.x - baseX;
-                const dy = mouse3D.y - baseY;
+                // Calcula a distância da estrela até o dedo
+                const dx = mouse3D.x - (baseX + p.offsetX);
+                const dy = mouse3D.y - (baseY + p.offsetY);
                 const dist = Math.sqrt(dx*dx + dy*dy);
                 
-                // Raio de influência gravitacional
-                const influenceRadius = 12; 
+                const influenceRadius = 15; 
                 
                 if (dist < influenceRadius) {
-                  // Força da gravidade (mais forte no centro)
-                  const force = (1 - (dist / influenceRadius)) * 3.0;
+                  // Puxa a estrela com força em direção ao dedo
+                  const force = (1 - (dist / influenceRadius)) * 0.8;
                   
-                  // Puxa a estrela em direção ao dedo
-                  p.offsetX += (dx * force * 0.1 - p.offsetX) * 0.1;
-                  p.offsetY += (dy * force * 0.1 - p.offsetY) * 0.1;
-                } else {
-                  // Retorna à posição original suavemente (efeito mola)
-                  p.offsetX += (0 - p.offsetX) * 0.05;
-                  p.offsetY += (0 - p.offsetY) * 0.05;
+                  // Adiciona a velocidade do dedo (esteira/rastro)
+                  p.offsetX += dx * force + touchVelocity.x * force * 2.0;
+                  p.offsetY += dy * force + touchVelocity.y * force * 2.0;
                 }
-              } else {
-                // Se não está tocando, retorna tudo ao normal
-                p.offsetX += (0 - p.offsetX) * 0.05;
-                p.offsetY += (0 - p.offsetY) * 0.05;
               }
+              
+              // FÍSICA DA MOLA (Retorno suave ao normal)
+              // A mola puxa o offset de volta para 0
+              const springStrength = 0.02; // Força da mola
+              const damping = 0.90; // Amortecimento (para não balançar para sempre)
+              
+              p.velX += -p.offsetX * springStrength;
+              p.velY += -p.offsetY * springStrength;
+              
+              p.velX *= damping;
+              p.velY *= damping;
+              
+              p.offsetX += p.velX;
+              p.offsetY += p.velY;
 
               // Aplica a posição final
               posArr[i*3] = baseX + p.offsetX;
@@ -446,23 +459,27 @@
             const p = mesh.userData;
             const newAngle = p.baseAngle + time * p.speed * 0.3;
             
-            // Fotos também reagem ao dedo (um pouco menos que as estrelas)
-            let offsetX = 0, offsetY = 0;
+            // Fotos reagem ao dedo
             if (isTouching) {
               const baseX = Math.cos(newAngle) * p.r;
               const baseY = Math.sin(newAngle) * p.r;
-              const dx = mouse3D.x - baseX;
-              const dy = mouse3D.y - baseY;
+              const dx = mouse3D.x - (baseX + p.offsetX);
+              const dy = mouse3D.y - (baseY + p.offsetY);
               const dist = Math.sqrt(dx*dx + dy*dy);
-              if (dist < 12) {
-                const force = (1 - (dist / 12)) * 1.5;
-                offsetX = dx * force * 0.1;
-                offsetY = dy * force * 0.1;
+              
+              if (dist < 15) {
+                const force = (1 - (dist / 15)) * 0.4;
+                p.offsetX += dx * force + touchVelocity.x * force;
+                p.offsetY += dy * force + touchVelocity.y * force;
               }
             }
+            
+            // Retorno suave da mola
+            p.offsetX *= 0.92;
+            p.offsetY *= 0.92;
 
-            mesh.position.x = Math.cos(newAngle) * p.r + offsetX;
-            mesh.position.y = Math.sin(newAngle) * p.r + offsetY;
+            mesh.position.x = Math.cos(newAngle) * p.r + p.offsetX;
+            mesh.position.y = Math.sin(newAngle) * p.r + p.offsetY;
             mesh.position.z = p.z + Math.sin(time + p.r) * 0.5;
             mesh.lookAt(camera.position);
           });
