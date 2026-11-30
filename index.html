@@ -25,7 +25,6 @@
     
     .top-title { position: absolute; top: 3vh; left: 50%; transform: translateX(-50%); font-size: clamp(2.5rem, 10vw, 5rem); color: #ffcce6; text-shadow: 0 0 20px #ff2a7a; z-index: 20; font-weight: 400; letter-spacing: 2px; pointer-events: none; }
     
-    /* TOOLTIP DAS FRASES */
     .photo-tooltip {
       position: absolute; transform: translate(-50%, -120%);
       background: rgba(20, 0, 15, 0.9); border: 1px solid #ff66a3; border-radius: 12px;
@@ -117,24 +116,23 @@
 
         function createStarTexture() {
           const canvas = document.createElement('canvas');
-          canvas.width = 128; // Aumentado para mais detalhes
+          canvas.width = 128;
           canvas.height = 128;
           const ctx = canvas.getContext('2d');
           
-          // Halo externo super brilhante
           const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
           gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
           gradient.addColorStop(0.1, 'rgba(255, 255, 255, 1)');
-          gradient.addColorStop(0.3, 'rgba(255, 220, 255, 0.6)');
-          gradient.addColorStop(0.6, 'rgba(255, 100, 200, 0.15)');
-          gradient.addColorStop(1, 'rgba(255, 50, 150, 0)');
+          gradient.addColorStop(0.3, 'rgba(255, 255, 255, 0.8)'); // Centro muito mais forte
+          gradient.addColorStop(0.6, 'rgba(255, 200, 255, 0.3)');
+          gradient.addColorStop(1, 'rgba(255, 100, 200, 0)');
           
           ctx.fillStyle = gradient;
           ctx.fillRect(0, 0, 128, 128);
           
-          // Cruz de difração (mais fina e longa)
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-          ctx.lineWidth = 2;
+          // Cruz de difração bem visível
+          ctx.strokeStyle = 'rgba(255, 255, 255, 1)';
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(64, 0);
           ctx.lineTo(64, 128);
@@ -166,10 +164,11 @@
           camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
           camera.position.set(0, 0, 38);
 
-          const ambientLight = new THREE.AmbientLight(0xffffff, 1.5); 
+          // LUZES MAIS FORTES
+          const ambientLight = new THREE.AmbientLight(0xffffff, 2.5); 
           scene.add(ambientLight);
           
-          const heartLight = new THREE.PointLight(0xffaa00, 10, 50);
+          const heartLight = new THREE.PointLight(0xffaa00, 15, 80);
           heartLight.position.set(0, 0, 0);
           scene.add(heartLight);
 
@@ -217,7 +216,8 @@
                 e.touches[0].clientX - e.touches[1].clientX,
                 e.touches[0].clientY - e.touches[1].clientY
               );
-              const zoomDelta = initialPinchDistance - currentPinchDistance;
+              // CORREÇÃO DO ZOOM: Invertido para ficar natural (abrir = perto, fechar = longe)
+              const zoomDelta = currentPinchDistance - initialPinchDistance;
               let newZ = initialCameraZ - (zoomDelta * 0.1);
               camera.position.z = Math.max(15, Math.min(60, newZ));
             }
@@ -304,9 +304,8 @@
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
           
-          // Fundo com estrelas maiores
           const mat = new THREE.PointsMaterial({ 
-            size: 0.8, 
+            size: 1.0, // Estrelas de fundo maiores
             map: starTexture,
             vertexColors: true, 
             transparent: true, 
@@ -355,9 +354,8 @@
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
           
-          // Coração com estrelas gigantes e brilhantes
           const mat = new THREE.PointsMaterial({ 
-            size: 0.3, 
+            size: 0.35, // Coração brilhante
             map: starTexture,
             vertexColors: true, 
             transparent: true, 
@@ -394,6 +392,7 @@
             const mix = radius / 20;
             let r = 0, g = 0, b = 0;
             
+            // Cores mais saturadas e vivas
             if (mix < 0.3) {
               r = 1.0; g = 0.0; b = 0.8; 
             } else if (mix < 0.5) {
@@ -425,9 +424,9 @@
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
           
-          // Estrelas da galáxia muito mais brilhantes
+          // BRILHO MUITO MAIOR (size 0.25 e opacidade 1.0)
           const mat = new THREE.PointsMaterial({ 
-            size: 0.2, 
+            size: 0.25, 
             map: starTexture,
             vertexColors: true, 
             transparent: true, 
@@ -461,7 +460,7 @@
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
           const mat = new THREE.PointsMaterial({ 
-            size: 0.18, 
+            size: 0.2, 
             map: starTexture,
             vertexColors: true, 
             transparent: true, 
@@ -544,16 +543,13 @@
               posArr[i*3+1] = baseY;
               posArr[i*3+2] = p.z;
               
-              // --- EFEITO DE COR EM TODA A GALÁXIA ---
               if (isTouching) {
                 const dx = mouse3DLocal.x - baseX;
                 const dy = mouse3DLocal.y - baseY;
                 const dist = Math.sqrt(dx*dx + dy*dy);
                 
-                // Raio de influência muito maior (35) para pegar a galáxia toda
                 if (dist < 35) {
-                  const intensity = Math.pow(1 - (dist / 35), 1.5); // Curva suave
-                  
+                  const intensity = Math.pow(1 - (dist / 35), 1.5); 
                   colArr[i*3] = origCol[i*3] * (1 - intensity) + 0.0 * intensity; 
                   colArr[i*3+1] = origCol[i*3+1] * (1 - intensity) + 0.9 * intensity;
                   colArr[i*3+2] = origCol[i*3+2] * (1 - intensity) + 1.0 * intensity;
