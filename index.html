@@ -85,13 +85,17 @@
         let initialPinchDistance = 0;
         let initialCameraZ = 38;
         
-        let mouse3D = new THREE.Vector3(0, 0, 0);
-        let prevMouse3D = new THREE.Vector3(0, 0, 0);
+        // Variáveis de física
+        let mouse3D = new THREE.Vector3(0, 0, 0); // Toque global
+        let mouse3DLocal = new THREE.Vector3(0, 0, 0); // Toque relativo à galáxia (correção do bug)
         let touchVelocity = new THREE.Vector3(0, 0, 0); 
         let isTouching = false;
         let raycaster = new THREE.Raycaster();
         let mouse2D = new THREE.Vector2();
         let plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); 
+
+        // Matrizes para cálculo de posição local
+        let inverseMatrix = new THREE.Matrix4();
 
         openingScreen.addEventListener('click', () => {
           openingScreen.classList.add('hidden');
@@ -129,7 +133,6 @@
           canvas.addEventListener('touchstart', (e) => {
             isTouching = true;
             updateMouse3D(e.touches[0].clientX, e.touches[0].clientY);
-            prevMouse3D.copy(mouse3D);
             touchVelocity.set(0, 0, 0);
             
             if (e.touches.length === 1) {
@@ -149,11 +152,11 @@
           canvas.addEventListener('touchmove', (e) => {
             e.preventDefault();
             
-            prevMouse3D.copy(mouse3D);
+            const prevMouse3D = mouse3D.clone();
             updateMouse3D(e.touches[0].clientX, e.touches[0].clientY);
             
-            // Calcula a velocidade do dedo no espaço 3D (mais lenta)
-            touchVelocity.subVectors(mouse3D, prevMouse3D).multiplyScalar(0.5);
+            // Calcula a velocidade do dedo no espaço global
+            touchVelocity.subVectors(mouse3D, prevMouse3D).multiplyScalar(0.3);
             
             if (e.touches.length === 1 && isDragging) {
               const dx = e.touches[0].clientX - prevMouse.x;
@@ -388,6 +391,14 @@
           if (galaxyGroup) {
             galaxyGroup.rotation.x = currentRot.x;
             galaxyGroup.rotation.y = currentRot.y;
+            
+            // CORREÇÃO DO BUG: Atualiza a matriz inversa da galáxia a cada frame
+            galaxyGroup.updateMatrixWorld();
+            inverseMatrix.copy(galaxyGroup.matrixWorld).invert();
+            
+            // Converte a posição do toque (global) para o espaço local da galáxia
+            mouse3DLocal.copy(mouse3D).applyMatrix4(inverseMatrix);
+
             const posArr = galaxyGroup.userData.geo.attributes.position.array;
             
             for (let i = 0; i < galaxyData.length; i++) {
@@ -397,33 +408,29 @@
               const baseX = Math.cos(newAngle) * p.r;
               const baseY = Math.sin(newAngle) * p.r;
               
-              // --- FÍSICA DO BURACO NEGRO (MAIS LENTA E SÓ DENTRO DA GALÁXIA) ---
               if (isTouching) {
-                // Verifica a distância do dedo até o CENTRO da galáxia (0,0)
-                // Se for maior que 22, o dedo está fora da galáxia e não puxa nada
-                const distToCenter = Math.sqrt(mouse3D.x * mouse3D.x + mouse3D.y * mouse3D.y);
+                // Usa a posição local corrigida
+                const distToCenter = Math.sqrt(mouse3DLocal.x * mouse3DLocal.x + mouse3DLocal.y * mouse3DLocal.y);
                 
                 if (distToCenter < 22) {
-                  const dx = mouse3D.x - (baseX + p.offsetX);
-                  const dy = mouse3D.y - (baseY + p.offsetY);
+                  const dx = mouse3DLocal.x - (baseX + p.offsetX);
+                  const dy = mouse3DLocal.y - (baseY + p.offsetY);
                   const dist = Math.sqrt(dx*dx + dy*dy);
                   
                   const influenceRadius = 12; 
                   
                   if (dist < influenceRadius) {
-                    // Força mais fraca (0.2 em vez de 0.8) para ser mais "pesado"
-                    const force = (1 - (dist / influenceRadius)) * 0.2;
-                    
-                    // Velocidade do dedo mais suave
-                    p.offsetX += dx * force + touchVelocity.x * force * 0.8;
-                    p.offsetY += dy * force + touchVelocity.y * force * 0.8;
+                    // FORÇA MUITO MAIS PESADA
+                    const force = (1 - (dist / influenceRadius)) * 0.05; 
+                    p.offsetX += dx * force;
+                    p.offsetY += dy * force;
                   }
                 }
               }
               
-              // FÍSICA DA MOLA (Retorno bem lento e pesado)
-              const springStrength = 0.005; // Mola bem fraca (demora a voltar)
-              const damping = 0.95; // Muito amortecimento (não balança)
+              // RETORNO LENTO (MUITO PESADO)
+              const springStrength = 0.001; 
+              const damping = 0.98; 
               
               p.velX += -p.offsetX * springStrength;
               p.velY += -p.offsetY * springStrength;
@@ -461,25 +468,24 @@
             const newAngle = p.baseAngle + time * p.speed * 0.3;
             
             if (isTouching) {
-              const distToCenter = Math.sqrt(mouse3D.x * mouse3D.x + mouse3D.y * mouse3D.y);
+              const distToCenter = Math.sqrt(mouse3DLocal.x * mouse3DLocal.x + mouse3DLocal.y * mouse3DLocal.y);
               if (distToCenter < 22) {
                 const baseX = Math.cos(newAngle) * p.r;
                 const baseY = Math.sin(newAngle) * p.r;
-                const dx = mouse3D.x - (baseX + p.offsetX);
-                const dy = mouse3D.y - (baseY + p.offsetY);
+                const dx = mouse3DLocal.x - (baseX + p.offsetX);
+                const dy = mouse3DLocal.y - (baseY + p.offsetY);
                 const dist = Math.sqrt(dx*dx + dy*dy);
                 
                 if (dist < 12) {
-                  const force = (1 - (dist / 12)) * 0.1; // Fotos também mais pesadas
-                  p.offsetX += dx * force + touchVelocity.x * force * 0.5;
-                  p.offsetY += dy * force + touchVelocity.y * force * 0.5;
+                  const force = (1 - (dist / 12)) * 0.03; 
+                  p.offsetX += dx * force;
+                  p.offsetY += dy * force;
                 }
               }
             }
             
-            // Retorno lento das fotos
-            p.offsetX *= 0.98;
-            p.offsetY *= 0.98;
+            p.offsetX *= 0.99;
+            p.offsetY *= 0.99;
 
             mesh.position.x = Math.cos(newAngle) * p.r + p.offsetX;
             mesh.position.y = Math.sin(newAngle) * p.r + p.offsetY;
