@@ -104,7 +104,6 @@
         let initialPinchDistance = 0;
         let initialCameraZ = 38;
         
-        // Variáveis para toque e cores
         let mouse3D = new THREE.Vector3(0, 0, 0);
         let isTouching = false;
         let raycaster = new THREE.Raycaster();
@@ -116,31 +115,31 @@
         let touchStartX = 0;
         let touchStartY = 0;
 
-        // Textura de Estrela Realista
         function createStarTexture() {
           const canvas = document.createElement('canvas');
-          canvas.width = 64;
-          canvas.height = 64;
+          canvas.width = 128; // Aumentado para mais detalhes
+          canvas.height = 128;
           const ctx = canvas.getContext('2d');
           
-          // Halo externo suave
-          const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+          // Halo externo super brilhante
+          const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
           gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
-          gradient.addColorStop(0.2, 'rgba(255, 255, 255, 0.8)');
-          gradient.addColorStop(0.5, 'rgba(255, 200, 255, 0.2)');
-          gradient.addColorStop(1, 'rgba(255, 100, 200, 0)');
+          gradient.addColorStop(0.1, 'rgba(255, 255, 255, 1)');
+          gradient.addColorStop(0.3, 'rgba(255, 220, 255, 0.6)');
+          gradient.addColorStop(0.6, 'rgba(255, 100, 200, 0.15)');
+          gradient.addColorStop(1, 'rgba(255, 50, 150, 0)');
           
           ctx.fillStyle = gradient;
-          ctx.fillRect(0, 0, 64, 64);
+          ctx.fillRect(0, 0, 128, 128);
           
-          // Cruz de brilho (difração de telescópio)
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
-          ctx.lineWidth = 1.5;
+          // Cruz de difração (mais fina e longa)
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(32, 0);
-          ctx.lineTo(32, 64);
-          ctx.moveTo(0, 32);
-          ctx.lineTo(64, 32);
+          ctx.moveTo(64, 0);
+          ctx.lineTo(64, 128);
+          ctx.moveTo(0, 64);
+          ctx.lineTo(128, 64);
           ctx.stroke();
           
           return new THREE.CanvasTexture(canvas);
@@ -228,7 +227,6 @@
             isTouching = false;
             if (e.touches.length === 0) {
               isDragging = false;
-              // Verifica se foi um clique rápido para mostrar a frase
               const touchEndTime = Date.now();
               if (touchEndTime - touchStartTime < 300) {
                 const touchEndX = e.changedTouches[0].clientX;
@@ -305,9 +303,10 @@
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-          // Estrelas de fundo usando a textura
+          
+          // Fundo com estrelas maiores
           const mat = new THREE.PointsMaterial({ 
-            size: 0.5, 
+            size: 0.8, 
             map: starTexture,
             vertexColors: true, 
             transparent: true, 
@@ -337,7 +336,6 @@
           const pos = new Float32Array(count * 3);
           const col = new Float32Array(count * 3);
           
-          // CORAÇÃO 5% MAIOR (escala de 1.2 para 1.26)
           const scale = 1.26; 
           
           for (let i = 0; i < count; i++) {
@@ -356,8 +354,10 @@
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+          
+          // Coração com estrelas gigantes e brilhantes
           const mat = new THREE.PointsMaterial({ 
-            size: 0.18, 
+            size: 0.3, 
             map: starTexture,
             vertexColors: true, 
             transparent: true, 
@@ -375,7 +375,7 @@
           const geo = new THREE.BufferGeometry();
           const pos = new Float32Array(count * 3);
           const col = new Float32Array(count * 3);
-          const originalCol = new Float32Array(count * 3); // Para restaurar a cor
+          const originalCol = new Float32Array(count * 3);
           const arms = 3;
           
           for (let i = 0; i < count; i++) {
@@ -411,7 +411,6 @@
             col[i*3+1] = g;
             col[i*3+2] = b;
             
-            // Salva a cor original para podermos voltar
             originalCol[i*3] = r;
             originalCol[i*3+1] = g;
             originalCol[i*3+2] = b;
@@ -420,14 +419,15 @@
               r: radius, 
               baseAngle: angle, 
               z: z, 
-              speed: 1 / Math.sqrt(radius + 1),
-              origX: x, origY: y, origZ: z
+              speed: 1 / Math.sqrt(radius + 1)
             });
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+          
+          // Estrelas da galáxia muito mais brilhantes
           const mat = new THREE.PointsMaterial({ 
-            size: 0.15, 
+            size: 0.2, 
             map: starTexture,
             vertexColors: true, 
             transparent: true, 
@@ -461,7 +461,7 @@
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
           const mat = new THREE.PointsMaterial({ 
-            size: 0.15, 
+            size: 0.18, 
             map: starTexture,
             vertexColors: true, 
             transparent: true, 
@@ -525,7 +525,6 @@
             galaxyGroup.rotation.x = currentRot.x;
             galaxyGroup.rotation.y = currentRot.y;
             
-            // Matriz inversa para converter o toque global para o local
             galaxyGroup.updateMatrixWorld();
             inverseMatrix.copy(galaxyGroup.matrixWorld).invert();
             const mouse3DLocal = mouse3D.clone().applyMatrix4(inverseMatrix);
@@ -545,35 +544,25 @@
               posArr[i*3+1] = baseY;
               posArr[i*3+2] = p.z;
               
-              // --- INTERAÇÃO DE CORES AO TOQUE ---
+              // --- EFEITO DE COR EM TODA A GALÁXIA ---
               if (isTouching) {
-                const distToCenter = Math.sqrt(mouse3DLocal.x * mouse3DLocal.x + mouse3DLocal.y * mouse3DLocal.y);
+                const dx = mouse3DLocal.x - baseX;
+                const dy = mouse3DLocal.y - baseY;
+                const dist = Math.sqrt(dx*dx + dy*dy);
                 
-                if (distToCenter < 22) {
-                  const dx = mouse3DLocal.x - baseX;
-                  const dy = mouse3DLocal.y - baseY;
-                  const dist = Math.sqrt(dx*dx + dy*dy);
+                // Raio de influência muito maior (35) para pegar a galáxia toda
+                if (dist < 35) {
+                  const intensity = Math.pow(1 - (dist / 35), 1.5); // Curva suave
                   
-                  // Se a estrela estiver perto do dedo, muda a cor para Azul/Ciano Místico
-                  if (dist < 10) {
-                    const intensity = 1 - (dist / 10); // 1 perto do dedo, 0 longe
-                    colArr[i*3] = origCol[i*3] * (1 - intensity) + 0.0 * intensity; 
-                    colArr[i*3+1] = origCol[i*3+1] * (1 - intensity) + 0.8 * intensity;
-                    colArr[i*3+2] = origCol[i*3+2] * (1 - intensity) + 1.0 * intensity;
-                  } else {
-                    // Se não está tão perto, volta suavemente para a original
-                    colArr[i*3] += (origCol[i*3] - colArr[i*3]) * 0.1;
-                    colArr[i*3+1] += (origCol[i*3+1] - colArr[i*3+1]) * 0.1;
-                    colArr[i*3+2] += (origCol[i*3+2] - colArr[i*3+2]) * 0.1;
-                  }
+                  colArr[i*3] = origCol[i*3] * (1 - intensity) + 0.0 * intensity; 
+                  colArr[i*3+1] = origCol[i*3+1] * (1 - intensity) + 0.9 * intensity;
+                  colArr[i*3+2] = origCol[i*3+2] * (1 - intensity) + 1.0 * intensity;
                 } else {
-                  // Fora da galáxia, volta ao normal
                   colArr[i*3] += (origCol[i*3] - colArr[i*3]) * 0.1;
                   colArr[i*3+1] += (origCol[i*3+1] - colArr[i*3+1]) * 0.1;
                   colArr[i*3+2] += (origCol[i*3+2] - colArr[i*3+2]) * 0.1;
                 }
               } else {
-                // Se não está tocando, volta ao normal lentamente
                 colArr[i*3] += (origCol[i*3] - colArr[i*3]) * 0.05;
                 colArr[i*3+1] += (origCol[i*3+1] - colArr[i*3+1]) * 0.05;
                 colArr[i*3+2] += (origCol[i*3+2] - colArr[i*3+2]) * 0.05;
