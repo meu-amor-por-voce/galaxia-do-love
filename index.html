@@ -105,8 +105,14 @@
           camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
           camera.position.set(0, 0, 38);
 
-          const light = new THREE.AmbientLight(0xff66a3, 0.5);
-          scene.add(light);
+          // AUMENTO DO BRILHO GERAL (Luz ambiente mais forte)
+          const ambientLight = new THREE.AmbientLight(0xffffff, 1.5); 
+          scene.add(ambientLight);
+          
+          // Luz no centro do coração (ilumina as estrelas ao redor)
+          const heartLight = new THREE.PointLight(0xffaa00, 10, 50);
+          heartLight.position.set(0, 0, 0);
+          scene.add(heartLight);
 
           createBackground();
           createHeart();
@@ -177,22 +183,22 @@
             pos[i*3] = r * Math.sin(phi) * Math.cos(theta);
             pos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
             pos[i*3+2] = r * Math.cos(phi);
-            col[i*3] = 0.6 + Math.random()*0.4;
-            col[i*3+1] = 0.6 + Math.random()*0.4;
+            // Cores super brilhantes no fundo
+            col[i*3] = 0.8 + Math.random()*0.2;
+            col[i*3+1] = 0.8 + Math.random()*0.2;
             col[i*3+2] = 1.0;
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-          const mat = new THREE.PointsMaterial({ size: 0.3, vertexColors: true, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending });
+          const mat = new THREE.PointsMaterial({ size: 0.4, vertexColors: true, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending });
           bgStars.add(new THREE.Points(geo, mat));
 
           planets = new THREE.Group();
           scene.add(planets);
-          // Cores dos planetas: Amarelo, Rosa, Roxo
-          const colors = [0xffdd00, 0xff44aa, 0xaa44ff, 0xffaa00];
+          const colors = [0xffdd00, 0xff00aa, 0xaa00ff, 0xffaa00]; // Amarelo, Rosa Choque, Roxo, Laranja
           for (let i = 0; i < 6; i++) {
             const pGeo = new THREE.SphereGeometry(1 + Math.random(), 16, 16);
-            const pMat = new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 0.9 });
+            const pMat = new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 1.0 });
             const planet = new THREE.Mesh(pGeo, pMat);
             planet.position.set((Math.random()-0.5)*60, (Math.random()-0.5)*60, -20 - Math.random()*30);
             planets.add(planet);
@@ -202,7 +208,7 @@
         function createHeart() {
           heartGroup = new THREE.Group();
           scene.add(heartGroup);
-          const count = 4000;
+          const count = 5000;
           const geo = new THREE.BufferGeometry();
           const pos = new Float32Array(count * 3);
           const col = new Float32Array(count * 3);
@@ -218,19 +224,20 @@
             pos[i*3+1] = (y + 0.2) * scale + (Math.random()-0.5)*0.2;
             pos[i*3+2] = (Math.random()-0.5)*1.0;
             const dist = Math.sqrt(x*x + y*y);
-            if (dist < 0.4) { col[i*3] = 1.0; col[i*3+1] = 0.9; col[i*3+2] = 0.1; } // Amarelo no centro
-            else { col[i*3] = 1.0; col[i*3+1] = 0.1; col[i*3+2] = 0.6; } // Rosa elétrico nas bordas
+            // Cores no máximo de saturação
+            if (dist < 0.4) { col[i*3] = 1.0; col[i*3+1] = 1.0; col[i*3+2] = 0.0; } // Amarelo Puro
+            else { col[i*3] = 1.0; col[i*3+1] = 0.0; col[i*3+2] = 0.8; } // Rosa Elétrico Puro
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-          const mat = new THREE.PointsMaterial({ size: 0.12, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending });
+          const mat = new THREE.PointsMaterial({ size: 0.15, vertexColors: true, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending });
           heartGroup.add(new THREE.Points(geo, mat));
         }
 
         function createGalaxy() {
           galaxyGroup = new THREE.Group();
           scene.add(galaxyGroup);
-          const count = 30000;
+          const count = 35000; // Mais estrelas para dar volume
           const geo = new THREE.BufferGeometry();
           const pos = new Float32Array(count * 3);
           const col = new Float32Array(count * 3);
@@ -245,25 +252,21 @@
             pos[i*3+1] = Math.sin(angle) * radius;
             pos[i*3+2] = (Math.random()-0.5)*1.5;
             
-            // MISTURA DE CORES: Rosa Elétrico, Amarelo Elétrico, Roxo, Azul
+            // CORES SUPER BRILHANTES (Saturação Máxima)
             const mix = radius / 20;
             let r = 0, g = 0, b = 0;
             
             if (mix < 0.3) {
-              // Rosa Elétrico
-              r = 1.0; g = 0.1; b = 0.6;
+              r = 1.0; g = 0.0; b = 0.8; // Rosa Elétrico Puro
             } else if (mix < 0.5) {
-              // Transição para Amarelo Elétrico
               const t = (mix - 0.3) / 0.2;
-              r = 1.0; g = 0.1 + (t * 0.8); b = 0.6 - (t * 0.5);
+              r = 1.0; g = t; b = 0.8 - (t * 0.8); // Transição para Amarelo
             } else if (mix < 0.7) {
-              // Transição para Roxo
               const t = (mix - 0.5) / 0.2;
-              r = 1.0 - (t * 0.5); g = 0.9 - (t * 0.6); b = 0.1 + (t * 0.8);
+              r = 1.0 - (t * 0.5); g = 1.0 - (t * 0.7); b = 0.0 + (t * 0.8); // Transição para Roxo
             } else {
-              // Azul
               const t = (mix - 0.7) / 0.3;
-              r = 0.5 - (t * 0.4); g = 0.3; b = 0.9 + (t * 0.1);
+              r = 0.5 - (t * 0.4); g = 0.3; b = 0.8 + (t * 0.2); // Azul Elétrico
             }
             
             col[i*3] = r;
@@ -274,7 +277,8 @@
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-          const mat = new THREE.PointsMaterial({ size: 0.08, vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending });
+          // Tamanho maior (0.1) e opacidade 1.0
+          const mat = new THREE.PointsMaterial({ size: 0.1, vertexColors: true, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending });
           galaxyGroup.add(new THREE.Points(geo, mat));
           galaxyGroup.userData.geo = geo;
         }
@@ -282,7 +286,7 @@
         function createInfallStars() {
           infallGroup = new THREE.Group();
           scene.add(infallGroup);
-          const count = 4000;
+          const count = 5000;
           const geo = new THREE.BufferGeometry();
           const pos = new Float32Array(count * 3);
           const col = new Float32Array(count * 3);
@@ -294,20 +298,19 @@
             pos[i*3+1] = Math.sin(angle) * radius;
             pos[i*3+2] = (Math.random() - 0.5) * 3;
             
-            // Branco puro para a poeira
-            col[i*3] = 1.0; col[i*3+1] = 1.0; col[i*3+2] = 1.0;
+            col[i*3] = 1.0; col[i*3+1] = 1.0; col[i*3+2] = 1.0; // Branco Puro
             
             infallData.push({ 
               radius: radius, 
               angle: angle, 
               z: pos[i*3+2], 
-              speed: 0.1 + Math.random() * 0.2 // VELOCIDADE REDUZIDA DA POEIRA
+              speed: 0.1 + Math.random() * 0.2 
             });
           }
 
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-          const mat = new THREE.PointsMaterial({ size: 0.12, vertexColors: true, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending });
+          const mat = new THREE.PointsMaterial({ size: 0.15, vertexColors: true, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending });
           const points = new THREE.Points(geo, mat);
           infallGroup.add(points);
           infallGroup.userData.geo = geo;
@@ -375,13 +378,9 @@
             const posArr = infallGroup.userData.geo.attributes.position.array;
             for (let i = 0; i < infallData.length; i++) {
               const p = infallData[i];
-              
-              // Movimento suave e lento de sucção
-              p.radius -= p.speed * 0.01; // Reduzido para ficar mais lento
+              p.radius -= p.speed * 0.01;
               if (p.radius < 1.5) p.radius = 15;
-              
-              p.angle += 0.005; // Rotação mais lenta
-              
+              p.angle += 0.005;
               posArr[i*3] = Math.cos(p.angle) * p.radius;
               posArr[i*3+1] = Math.sin(p.angle) * p.radius;
             }
