@@ -25,6 +25,16 @@
     
     .top-title { position: absolute; top: 3vh; left: 50%; transform: translateX(-50%); font-size: clamp(2.5rem, 10vw, 5rem); color: #ffcce6; text-shadow: 0 0 20px #ff2a7a; z-index: 20; font-weight: 400; letter-spacing: 2px; pointer-events: none; }
     
+    /* TOOLTIP DAS FRASES */
+    .photo-tooltip {
+      position: absolute; transform: translate(-50%, -120%);
+      background: rgba(20, 0, 15, 0.9); border: 1px solid #ff66a3; border-radius: 12px;
+      padding: 8px 16px; color: #ffe4f0; font-size: 0.95rem; text-shadow: 0 0 8px #ff2a7a;
+      white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 100; box-shadow: 0 0 20px rgba(255, 42, 122, 0.6);
+    }
+    .photo-tooltip.show { opacity: 1; transform: translate(-50%, -140%); }
+
     .envelope-btn { position: absolute; bottom: 4vh; right: 6vw; width: 75px; height: 75px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff66b2, #b3004b); border: 2px solid #ffb3d9; box-shadow: 0 0 30px #ff2a7a; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; font-size: 2.5rem; pointer-events: auto; }
     .music-control { position: absolute; bottom: 4vh; left: 6vw; width: 55px; height: 55px; border-radius: 50%; background: rgba(20, 0, 15, 0.6); border: 1.5px solid #ff4d94; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; color: #ffb3d9; font-size: 1.5rem; pointer-events: auto; }
     
@@ -49,6 +59,7 @@
       <div class="top-title">Para Você ❤️</div>
       <div class="music-control" id="music-toggle">🔇</div>
       <div class="envelope-btn" id="envelope-btn">💌</div>
+      <div id="photo-tooltip" class="photo-tooltip"></div>
     </div>
 
     <div class="letter-modal" id="letter-modal">
@@ -67,9 +78,17 @@
       try {
         const photos = ['foto1.jpg','foto2.jpg','foto3.jpg','foto4.jpg','foto5.jpg','foto6.jpg','foto7.jpg','foto8.jpg','foto9.jpg','foto10.jpg','foto11.jpg','foto12.jpg','foto13.jpg','foto14.jpg','foto15.jpg','foto16.jpg','foto17.jpg','foto18.jpg','foto19.jpg','foto20.jpg'];
         const fallbackEmojis = ["🐱", "🕷️", "🐱‍👤", "🕸️", "🎀"];
+        const frases = [
+          "Você é meu lugar favorito 🏡", "Meu coração te pertence ❤️", "Amor sem limites ♾️", "Conexão de alma 🔗",
+          "Minha felicidade tem teu nome 💗", "Meu presente e meu futuro ⏳", "Você é tudo 💘", "Meu refúgio perfeito 🕊️",
+          "Brilha mais que qualquer estrela ⭐", "Para toda a eternidade 🌙", "Contigo tudo é melhor ✨", "Minha razão de ser 💖",
+          "Meu sonho se tornou realidade 🌙", "Magia em cada instante ✨", "Você e eu contra o mundo 🌎", "Um universo juntos 🌌",
+          "Você é meu sol ☀️", "Meu porto seguro ⚓", "Te amo infinito 🚀", "Meu doce lar 🍬"
+        ];
         
         const openingScreen = document.getElementById('opening-screen');
         const mainExperience = document.getElementById('main-experience');
+        const tooltip = document.getElementById('photo-tooltip');
         
         let scene, camera, renderer, heartGroup, galaxyGroup, bgStars, planets, infallGroup;
         let galaxyData = [];
@@ -85,17 +104,48 @@
         let initialPinchDistance = 0;
         let initialCameraZ = 38;
         
-        // Variáveis de física
-        let mouse3D = new THREE.Vector3(0, 0, 0); // Toque global
-        let mouse3DLocal = new THREE.Vector3(0, 0, 0); // Toque relativo à galáxia (correção do bug)
-        let touchVelocity = new THREE.Vector3(0, 0, 0); 
+        // Variáveis para toque e cores
+        let mouse3D = new THREE.Vector3(0, 0, 0);
         let isTouching = false;
         let raycaster = new THREE.Raycaster();
         let mouse2D = new THREE.Vector2();
         let plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); 
-
-        // Matrizes para cálculo de posição local
         let inverseMatrix = new THREE.Matrix4();
+        
+        let touchStartTime = 0;
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        // Textura de Estrela Realista
+        function createStarTexture() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 64;
+          canvas.height = 64;
+          const ctx = canvas.getContext('2d');
+          
+          // Halo externo suave
+          const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+          gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+          gradient.addColorStop(0.2, 'rgba(255, 255, 255, 0.8)');
+          gradient.addColorStop(0.5, 'rgba(255, 200, 255, 0.2)');
+          gradient.addColorStop(1, 'rgba(255, 100, 200, 0)');
+          
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, 0, 64, 64);
+          
+          // Cruz de brilho (difração de telescópio)
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(32, 0);
+          ctx.lineTo(32, 64);
+          ctx.moveTo(0, 32);
+          ctx.lineTo(64, 32);
+          ctx.stroke();
+          
+          return new THREE.CanvasTexture(canvas);
+        }
+        const starTexture = createStarTexture();
 
         openingScreen.addEventListener('click', () => {
           openingScreen.classList.add('hidden');
@@ -131,9 +181,11 @@
           loadPhotos();
 
           canvas.addEventListener('touchstart', (e) => {
+            touchStartTime = Date.now();
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
             isTouching = true;
             updateMouse3D(e.touches[0].clientX, e.touches[0].clientY);
-            touchVelocity.set(0, 0, 0);
             
             if (e.touches.length === 1) {
               isDragging = true;
@@ -151,12 +203,7 @@
 
           canvas.addEventListener('touchmove', (e) => {
             e.preventDefault();
-            
-            const prevMouse3D = mouse3D.clone();
             updateMouse3D(e.touches[0].clientX, e.touches[0].clientY);
-            
-            // Calcula a velocidade do dedo no espaço global
-            touchVelocity.subVectors(mouse3D, prevMouse3D).multiplyScalar(0.3);
             
             if (e.touches.length === 1 && isDragging) {
               const dx = e.touches[0].clientX - prevMouse.x;
@@ -179,8 +226,19 @@
 
           canvas.addEventListener('touchend', (e) => {
             isTouching = false;
-            touchVelocity.set(0, 0, 0);
-            if (e.touches.length === 0) isDragging = false;
+            if (e.touches.length === 0) {
+              isDragging = false;
+              // Verifica se foi um clique rápido para mostrar a frase
+              const touchEndTime = Date.now();
+              if (touchEndTime - touchStartTime < 300) {
+                const touchEndX = e.changedTouches[0].clientX;
+                const touchEndY = e.changedTouches[0].clientY;
+                const distance = Math.sqrt(Math.pow(touchEndX - touchStartX, 2) + Math.pow(touchEndY - touchStartY, 2));
+                if (distance < 10) {
+                  checkPhotoClick(touchEndX, touchEndY);
+                }
+              }
+            }
           });
 
           window.addEventListener('resize', () => {
@@ -197,6 +255,34 @@
           mouse2D.y = -(clientY / window.innerHeight) * 2 + 1;
           raycaster.setFromCamera(mouse2D, camera);
           raycaster.ray.intersectPlane(plane, mouse3D);
+        }
+
+        function checkPhotoClick(clientX, clientY) {
+          const mouse = new THREE.Vector2();
+          mouse.x = (clientX / window.innerWidth) * 2 - 1;
+          mouse.y = -(clientY / window.innerHeight) * 2 + 1;
+          raycaster.setFromCamera(mouse, camera);
+          
+          const intersects = raycaster.intersectObjects(photoMeshes);
+          
+          if (intersects.length > 0) {
+            const clickedMesh = intersects[0].object;
+            const vector = new THREE.Vector3();
+            clickedMesh.getWorldPosition(vector);
+            vector.project(camera);
+            
+            const x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+            const y = (-(vector.y * 0.5) + 0.5) * window.innerHeight;
+            
+            tooltip.textContent = clickedMesh.userData.phrase;
+            tooltip.style.left = x + 'px';
+            tooltip.style.top = y + 'px';
+            tooltip.classList.add('show');
+            
+            setTimeout(() => {
+              tooltip.classList.remove('show');
+            }, 3000);
+          }
         }
 
         function createBackground() {
@@ -219,7 +305,16 @@
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-          const mat = new THREE.PointsMaterial({ size: 0.4, vertexColors: true, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending });
+          // Estrelas de fundo usando a textura
+          const mat = new THREE.PointsMaterial({ 
+            size: 0.5, 
+            map: starTexture,
+            vertexColors: true, 
+            transparent: true, 
+            opacity: 1.0, 
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
           bgStars.add(new THREE.Points(geo, mat));
 
           planets = new THREE.Group();
@@ -241,6 +336,10 @@
           const geo = new THREE.BufferGeometry();
           const pos = new Float32Array(count * 3);
           const col = new Float32Array(count * 3);
+          
+          // CORAÇÃO 5% MAIOR (escala de 1.2 para 1.26)
+          const scale = 1.26; 
+          
           for (let i = 0; i < count; i++) {
             let x, y, valid = false;
             while (!valid) {
@@ -248,7 +347,6 @@
               y = (Math.random() - 0.5) * 2;
               if (Math.pow(x*x + y*y - 0.6, 3) - x*x * y*y*y <= 0) valid = true;
             }
-            const scale = 1.2;
             pos[i*3] = x * scale + (Math.random()-0.5)*0.2;
             pos[i*3+1] = (y + 0.2) * scale + (Math.random()-0.5)*0.2;
             pos[i*3+2] = (Math.random()-0.5)*1.0;
@@ -258,7 +356,15 @@
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-          const mat = new THREE.PointsMaterial({ size: 0.15, vertexColors: true, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending });
+          const mat = new THREE.PointsMaterial({ 
+            size: 0.18, 
+            map: starTexture,
+            vertexColors: true, 
+            transparent: true, 
+            opacity: 1.0, 
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
           heartGroup.add(new THREE.Points(geo, mat));
         }
 
@@ -269,6 +375,7 @@
           const geo = new THREE.BufferGeometry();
           const pos = new Float32Array(count * 3);
           const col = new Float32Array(count * 3);
+          const originalCol = new Float32Array(count * 3); // Para restaurar a cor
           const arms = 3;
           
           for (let i = 0; i < count; i++) {
@@ -304,22 +411,33 @@
             col[i*3+1] = g;
             col[i*3+2] = b;
             
+            // Salva a cor original para podermos voltar
+            originalCol[i*3] = r;
+            originalCol[i*3+1] = g;
+            originalCol[i*3+2] = b;
+            
             galaxyData.push({ 
               r: radius, 
               baseAngle: angle, 
               z: z, 
               speed: 1 / Math.sqrt(radius + 1),
-              offsetX: 0, 
-              offsetY: 0,
-              velX: 0, 
-              velY: 0
+              origX: x, origY: y, origZ: z
             });
           }
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-          const mat = new THREE.PointsMaterial({ size: 0.1, vertexColors: true, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending });
+          const mat = new THREE.PointsMaterial({ 
+            size: 0.15, 
+            map: starTexture,
+            vertexColors: true, 
+            transparent: true, 
+            opacity: 1.0, 
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
           galaxyGroup.add(new THREE.Points(geo, mat));
           galaxyGroup.userData.geo = geo;
+          galaxyGroup.userData.originalCol = originalCol;
         }
 
         function createInfallStars() {
@@ -342,7 +460,15 @@
 
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-          const mat = new THREE.PointsMaterial({ size: 0.15, vertexColors: true, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending });
+          const mat = new THREE.PointsMaterial({ 
+            size: 0.15, 
+            map: starTexture,
+            vertexColors: true, 
+            transparent: true, 
+            opacity: 1.0, 
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
           const points = new THREE.Points(geo, mat);
           infallGroup.add(points);
           infallGroup.userData.geo = geo;
@@ -366,7 +492,14 @@
             mesh.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, (Math.random()-0.5));
             const scale = 0.8 + (radius / 20) * 0.5;
             mesh.scale.set(scale, scale, 1);
-            mesh.userData = { r: radius, baseAngle: angle, z: mesh.position.z, scale: scale, speed: 1 / Math.sqrt(radius + 1), offsetX: 0, offsetY: 0 };
+            mesh.userData = { 
+              r: radius, 
+              baseAngle: angle, 
+              z: mesh.position.z, 
+              scale: scale, 
+              speed: 1 / Math.sqrt(radius + 1),
+              phrase: frases[i % frases.length]
+            };
             photoMeshes.push(mesh);
             galaxyGroup.add(mesh);
           });
@@ -392,14 +525,14 @@
             galaxyGroup.rotation.x = currentRot.x;
             galaxyGroup.rotation.y = currentRot.y;
             
-            // CORREÇÃO DO BUG: Atualiza a matriz inversa da galáxia a cada frame
+            // Matriz inversa para converter o toque global para o local
             galaxyGroup.updateMatrixWorld();
             inverseMatrix.copy(galaxyGroup.matrixWorld).invert();
-            
-            // Converte a posição do toque (global) para o espaço local da galáxia
-            mouse3DLocal.copy(mouse3D).applyMatrix4(inverseMatrix);
+            const mouse3DLocal = mouse3D.clone().applyMatrix4(inverseMatrix);
 
             const posArr = galaxyGroup.userData.geo.attributes.position.array;
+            const colArr = galaxyGroup.userData.geo.attributes.color.array;
+            const origCol = galaxyGroup.userData.originalCol;
             
             for (let i = 0; i < galaxyData.length; i++) {
               const p = galaxyData[i];
@@ -408,44 +541,46 @@
               const baseX = Math.cos(newAngle) * p.r;
               const baseY = Math.sin(newAngle) * p.r;
               
+              posArr[i*3] = baseX;
+              posArr[i*3+1] = baseY;
+              posArr[i*3+2] = p.z;
+              
+              // --- INTERAÇÃO DE CORES AO TOQUE ---
               if (isTouching) {
-                // Usa a posição local corrigida
                 const distToCenter = Math.sqrt(mouse3DLocal.x * mouse3DLocal.x + mouse3DLocal.y * mouse3DLocal.y);
                 
                 if (distToCenter < 22) {
-                  const dx = mouse3DLocal.x - (baseX + p.offsetX);
-                  const dy = mouse3DLocal.y - (baseY + p.offsetY);
+                  const dx = mouse3DLocal.x - baseX;
+                  const dy = mouse3DLocal.y - baseY;
                   const dist = Math.sqrt(dx*dx + dy*dy);
                   
-                  const influenceRadius = 12; 
-                  
-                  if (dist < influenceRadius) {
-                    // FORÇA MUITO MAIS PESADA
-                    const force = (1 - (dist / influenceRadius)) * 0.05; 
-                    p.offsetX += dx * force;
-                    p.offsetY += dy * force;
+                  // Se a estrela estiver perto do dedo, muda a cor para Azul/Ciano Místico
+                  if (dist < 10) {
+                    const intensity = 1 - (dist / 10); // 1 perto do dedo, 0 longe
+                    colArr[i*3] = origCol[i*3] * (1 - intensity) + 0.0 * intensity; 
+                    colArr[i*3+1] = origCol[i*3+1] * (1 - intensity) + 0.8 * intensity;
+                    colArr[i*3+2] = origCol[i*3+2] * (1 - intensity) + 1.0 * intensity;
+                  } else {
+                    // Se não está tão perto, volta suavemente para a original
+                    colArr[i*3] += (origCol[i*3] - colArr[i*3]) * 0.1;
+                    colArr[i*3+1] += (origCol[i*3+1] - colArr[i*3+1]) * 0.1;
+                    colArr[i*3+2] += (origCol[i*3+2] - colArr[i*3+2]) * 0.1;
                   }
+                } else {
+                  // Fora da galáxia, volta ao normal
+                  colArr[i*3] += (origCol[i*3] - colArr[i*3]) * 0.1;
+                  colArr[i*3+1] += (origCol[i*3+1] - colArr[i*3+1]) * 0.1;
+                  colArr[i*3+2] += (origCol[i*3+2] - colArr[i*3+2]) * 0.1;
                 }
+              } else {
+                // Se não está tocando, volta ao normal lentamente
+                colArr[i*3] += (origCol[i*3] - colArr[i*3]) * 0.05;
+                colArr[i*3+1] += (origCol[i*3+1] - colArr[i*3+1]) * 0.05;
+                colArr[i*3+2] += (origCol[i*3+2] - colArr[i*3+2]) * 0.05;
               }
-              
-              // RETORNO LENTO (MUITO PESADO)
-              const springStrength = 0.001; 
-              const damping = 0.98; 
-              
-              p.velX += -p.offsetX * springStrength;
-              p.velY += -p.offsetY * springStrength;
-              
-              p.velX *= damping;
-              p.velY *= damping;
-              
-              p.offsetX += p.velX;
-              p.offsetY += p.velY;
-
-              posArr[i*3] = baseX + p.offsetX;
-              posArr[i*3+1] = baseY + p.offsetY;
-              posArr[i*3+2] = p.z;
             }
             galaxyGroup.userData.geo.attributes.position.needsUpdate = true;
+            galaxyGroup.userData.geo.attributes.color.needsUpdate = true;
           }
 
           if (infallGroup) {
@@ -467,28 +602,8 @@
             const p = mesh.userData;
             const newAngle = p.baseAngle + time * p.speed * 0.3;
             
-            if (isTouching) {
-              const distToCenter = Math.sqrt(mouse3DLocal.x * mouse3DLocal.x + mouse3DLocal.y * mouse3DLocal.y);
-              if (distToCenter < 22) {
-                const baseX = Math.cos(newAngle) * p.r;
-                const baseY = Math.sin(newAngle) * p.r;
-                const dx = mouse3DLocal.x - (baseX + p.offsetX);
-                const dy = mouse3DLocal.y - (baseY + p.offsetY);
-                const dist = Math.sqrt(dx*dx + dy*dy);
-                
-                if (dist < 12) {
-                  const force = (1 - (dist / 12)) * 0.03; 
-                  p.offsetX += dx * force;
-                  p.offsetY += dy * force;
-                }
-              }
-            }
-            
-            p.offsetX *= 0.99;
-            p.offsetY *= 0.99;
-
-            mesh.position.x = Math.cos(newAngle) * p.r + p.offsetX;
-            mesh.position.y = Math.sin(newAngle) * p.r + p.offsetY;
+            mesh.position.x = Math.cos(newAngle) * p.r;
+            mesh.position.y = Math.sin(newAngle) * p.r;
             mesh.position.z = p.z + Math.sin(time + p.r) * 0.5;
             mesh.lookAt(camera.position);
           });
