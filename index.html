@@ -82,7 +82,7 @@ const canvas=$('webgl-canvas'),opening=$('opening-screen'),main=$('main-experien
 const photoFiles=Array.from({length:20},(_,i)=>`foto${i+1}.jpg`);
 const phrases=['Você é meu lugar favorito 🏡','Meu coração te pertence ❤️','Amor sem limites ♾️','Conexão de alma 🔗','Minha felicidade tem teu nome 💗','Meu presente e meu futuro ⏳','Você é tudo 💘','Meu refúgio perfeito 🕊️','Brilha mais que qualquer estrela ⭐','Para toda a eternidade 🌙','Contigo tudo é melhor ✨','Minha razão de ser 💖','Meu sonho se tornou realidade 🌙','Magia em cada instante ✨','Você e eu contra o mundo 🌎','Um universo juntos 🌌','Você é meu sol ☀️','Meu porto seguro ⚓','Te amo infinito 🚀','Meu doce lar 🍬'];
 let scene,camera,renderer,galaxyGroup,heartGroup,deepField,nebulaGroup,distantGroup,twinkleField,photoMeshes=[];
-let farGalaxies=[],nebulaSprites=[],twinkleStars=[];
+let farGalaxies=[],nebulaSprites=[],twinkleStars=[],pulseStreams=[];
 let cameraYaw=0,cameraPitch=.12,targetCameraYaw=0,targetCameraPitch=.12,cameraDistance=43,targetCameraDistance=43;
 // A galáxia permanece fixa; somente a câmera orbita ao redor dela.
 const clock=new THREE.Clock(),pointers=new Map(),raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
@@ -233,6 +233,30 @@ function createGalaxy(){
   addSprite(galaxyGroup,x,y,z,sz*1.55,sz,col,random(.12,.24),cloudTex);
   addSprite(galaxyGroup,x,y,z+.08,sz*.72,sz*.72,col,random(.16,.3),glow);
  }
+ // Quatro correntes de energia saem do núcleo como batimentos luminosos.
+ const streamPalette=[0xffc247,0xff168f,0x9a38ff,0x168cff]; // dourado, rosa, violeta, azul
+ for(let arm=0;arm<4;arm++){
+  const count=900,pos=new Float32Array(count*3),cols=new Float32Array(count*3),radii=new Float32Array(count),base=new Float32Array(count*3);
+  const color=new THREE.Color(streamPalette[arm]);
+  for(let i=0;i<count;i++){
+   const r=random(1.1,25.8),a=r*.385+arm*TAU/4+randn()*(.035+r*.004),side=randn()*(.22+r*.025);
+   const x=Math.cos(a)*r+Math.cos(a+Math.PI/2)*side;
+   const y=Math.sin(a)*r+Math.sin(a+Math.PI/2)*side;
+   const z=randn()*(.18+r*.035)+Math.sin(a*1.8+r*.28)*(.12+r*.014);
+   pos.set([x,y,z],i*3);radii[i]=r;
+   const variation=random(.62,1.35);base.set([color.r*variation,color.g*variation,color.b*variation],i*3);
+   cols.set([base[i*3]*.08,base[i*3+1]*.08,base[i*3+2]*.08],i*3);
+  }
+  const stream=addPoints(galaxyGroup,pos,cols,.72,glow,.98);
+  stream.material.size= .78;
+  pulseStreams.push({stream,radii,base,count,arm});
+  // Um fio de luz mais suave acompanha cada braço até sua extremidade.
+  for(let j=0;j<7;j++){
+   const r=5+j*3.1,a=r*.385+arm*TAU/4;
+   const x=Math.cos(a)*r,y=Math.sin(a)*r;
+   addSprite(galaxyGroup,x,y,.1,random(1.8,3.2),random(1.8,3.2),streamPalette[arm],.12,glow);
+  }
+ }
  // Pequenos aglomerados de estrelas acima e abaixo do disco para leitura 360°.
  const cloudN=9500,qp=new Float32Array(cloudN*3),qc=new Float32Array(cloudN*3);
  for(let i=0;i<cloudN;i++){
@@ -275,7 +299,7 @@ function createHeart(){
  for(let i=0;i<10500;i++){
   let x,y,tries=0;do{x=random(-1.38,1.38);y=random(-1.28,1.28);tries++}while(!heartInside(x,y)&&tries<100);
   if(tries>=100)continue;const edge=Math.random()<.34,b=edge?random(1.08,1.2):random(.82,1.04);
-  pts.push(x*2.02*b,y*1.92*b,randn()*.12);const k=random(.55,1.5);cols.push(1.8*k,1.16*k,.32*k);
+  pts.push(x*2.02*b,y*1.92*b,randn()*.12);const k=random(.55,1.5);cols.push(2.35*k,1.62*k,.48*k);
  }
  addPoints(heartGroup,new Float32Array(pts),new Float32Array(cols),.095,starTex,1);
  const twinkles=new THREE.Group();
@@ -285,7 +309,7 @@ function createHeart(){
   m.position.set(x*2.02,y*1.92,random(.12,.32));const s=random(.12,.34);m.scale.set(s,s,1);m.userData={phase:random(0,TAU),base:s};twinkles.add(m);
  }
  heartGroup.add(twinkles);heartGroup.userData.twinkles=twinkles;
- addSprite(heartGroup,0,0,-.32,7.4,7.4,0xffc04b,.55);heartGroup.position.set(0,0,1.35);scene.add(heartGroup);
+ addSprite(heartGroup,0,0,-.42,10.5,10.5,0xff9f16,.34);addSprite(heartGroup,0,0,-.36,8.4,8.4,0xffc247,.66);addSprite(heartGroup,0,0,-.30,5.8,5.8,0xffe6a0,.48);heartGroup.position.set(0,0,1.35);scene.add(heartGroup);
 }
 function createPhotos(){
  const loader=new THREE.TextureLoader(),fallback=['🐱','🕷️','🐱‍👤','🕸️','🎀'];
@@ -319,6 +343,19 @@ function animate(){
  nebulaSprites.forEach(g=>{g.rotation.z=g.userData.baseRotation||g.rotation.z});
  twinkleStars.forEach(s=>{const v=.5+.5*Math.sin(t*s.userData.speed+s.userData.phase),k=s.userData.size*(.78+v*.42);s.material.opacity=s.userData.base*(.22+v*.95);s.scale.set(k,k,1)});
  farGalaxies.forEach(g=>{const pulse=.91+.09*(.5+.5*Math.sin(t*g.userData.speed+g.userData.phase));g.scale.setScalar(g.userData.baseScale*pulse)});
+ // Cada batida lança uma onda de luz do coração até a ponta dos quatro braços.
+ const wave=(t*9.4)%26.2;
+ pulseStreams.forEach((entry)=>{
+  const attr=entry.stream.geometry.attributes.color;
+  for(let i=0;i<entry.count;i++){
+   const r=entry.radii[i],front=Math.exp(-Math.pow((r-wave)/.88,2));
+   const tail=.42*Math.exp(-Math.pow((r-(wave-1.45))/2.15,2));
+   const glowLevel=.055+front*1.75+tail;
+   const k=i*3;attr.array[k]=entry.base[k]*glowLevel;attr.array[k+1]=entry.base[k+1]*glowLevel;attr.array[k+2]=entry.base[k+2]*glowLevel;
+  }
+  attr.needsUpdate=true;
+  entry.stream.material.opacity=.82+.18*(.5+.5*Math.sin(t*2.4));
+ });
  const beat=1+Math.pow(Math.max(0,Math.sin(t*2.4)),8)*.045;heartGroup.scale.setScalar(beat);heartGroup.quaternion.copy(camera.quaternion);
  heartGroup.userData.twinkles.children.forEach(s=>{const v=.5+.5*Math.sin(t*1.7+s.userData.phase);s.material.opacity=.34+v*.58;const k=s.userData.base*(.8+v*.55);s.scale.set(k,k,1)});
  const heartGlow=heartGroup.children[heartGroup.children.length-1];if(heartGlow&&heartGlow.material)heartGlow.material.opacity=.46+Math.sin(t*1.65)*.07;
