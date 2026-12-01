@@ -97,16 +97,17 @@ const phrases=[
 ];
 
 let scene,camera,renderer,galaxyGroup,heartGroup,bgStars,nebulaGroup,planets;
+let distantGalaxyGroup,distantGalaxyPoints;
 let galaxyPoints=[],photoMeshes=[],nebulaMeshes=[];
 let galaxyGeometry=null,galaxyDust=null;
+let galaxyBaseColors=null,galaxyColorPhases=[];
+let backgroundStarLayers=[];
 
 let clock=new THREE.Clock();
 
-// Rotação independente da galáxia
 let rotX=0,rotY=0;
 let targetX=0,targetY=0;
 
-// Controles independentes da câmera
 let cameraYaw=0;
 let cameraPitch=0;
 let targetCameraYaw=0;
@@ -114,7 +115,6 @@ let targetCameraPitch=0;
 let cameraDistance=38;
 let targetCameraDistance=38;
 
-// Sistema de gestos multitouch
 const pointers=new Map();
 let lastGestureCenter=null;
 let lastPinchDistance=0;
@@ -142,9 +142,46 @@ function makeGlowTexture(){
  x.fillRect(0,0,128,128);
  return new THREE.CanvasTexture(c);
 }
-const glow=makeGlowTexture();
 
-function addStars(parent,count,inner,outer,size,colorFn){
+function makeStarTexture(){
+ const c=document.createElement('canvas');
+ c.width=c.height=128;
+ const x=c.getContext('2d');
+
+ const glow=x.createRadialGradient(64,64,0,64,64,48);
+ glow.addColorStop(0,'rgba(255,255,255,1)');
+ glow.addColorStop(.06,'rgba(255,255,255,.98)');
+ glow.addColorStop(.16,'rgba(220,235,255,.62)');
+ glow.addColorStop(.38,'rgba(170,195,255,.18)');
+ glow.addColorStop(1,'rgba(100,130,255,0)');
+
+ x.fillStyle=glow;
+ x.fillRect(0,0,128,128);
+
+ // Raios finos para dar aparência de estrelas luminosas
+ const ray=x.createLinearGradient(64,7,64,121);
+ ray.addColorStop(0,'rgba(255,255,255,0)');
+ ray.addColorStop(.5,'rgba(255,255,255,.72)');
+ ray.addColorStop(1,'rgba(255,255,255,0)');
+
+ x.fillStyle=ray;
+ x.fillRect(61.5,5,3,118);
+
+ const ray2=x.createLinearGradient(7,64,121,64);
+ ray2.addColorStop(0,'rgba(255,255,255,0)');
+ ray2.addColorStop(.5,'rgba(255,255,255,.62)');
+ ray2.addColorStop(1,'rgba(255,255,255,0)');
+
+ x.fillStyle=ray2;
+ x.fillRect(5,62.5,118,3);
+
+ return new THREE.CanvasTexture(c);
+}
+
+const glow=makeGlowTexture();
+const starTexture=makeStarTexture();
+
+function addStars(parent,count,inner,outer,size,colorFn,texture=glow){
  const positions=new Float32Array(count*3);
  const colors=new Float32Array(count*3);
 
@@ -168,7 +205,7 @@ function addStars(parent,count,inner,outer,size,colorFn){
 
  const mat=new THREE.PointsMaterial({
   size,
-  map:glow,
+  map:texture,
   vertexColors:true,
   transparent:true,
   opacity:.95,
@@ -179,6 +216,11 @@ function addStars(parent,count,inner,outer,size,colorFn){
 
  const points=new THREE.Points(geo,mat);
  parent.add(points);
+
+ points.userData.baseColors=colors.slice();
+ points.userData.phases=Array.from({length:count},()=>Math.random()*Math.PI*2);
+ points.userData.baseOpacity=.82+Math.random()*.18;
+
  return points;
 }
 
@@ -215,6 +257,25 @@ function updateDust(points,t){
  }
 
  points.geometry.attributes.position.needsUpdate=true;
+}
+
+function pulsePointColors(points,t,speed=2.5,amount=.32){
+ if(!points||!points.userData.baseColors)return;
+
+ const colors=points.geometry.attributes.color.array;
+ const base=points.userData.baseColors;
+ const phases=points.userData.phases;
+
+ for(let i=0;i<phases.length;i++){
+  const beat=.5+.5*Math.sin(t*speed+phases[i]);
+  const pulse=1-amount+amount*beat;
+
+  colors[i*3]=base[i*3]*pulse;
+  colors[i*3+1]=base[i*3+1]*pulse;
+  colors[i*3+2]=base[i*3+2]*pulse;
+ }
+
+ points.geometry.attributes.color.needsUpdate=true;
 }
 
 function makeNebulaTexture(hue){
@@ -313,7 +374,7 @@ function init(){
   55,
   innerWidth/innerHeight,
   .1,
-  260
+  300
  );
 
  camera.position.set(0,0,38);
@@ -334,6 +395,7 @@ function init(){
 
  createBackground();
  createNebulae();
+ createDistantGalaxy();
  createGalaxy();
  createHeart();
  createPhotos();
@@ -345,17 +407,58 @@ function createBackground(){
  bgStars=new THREE.Group();
  scene.add(bgStars);
 
- addStars(
+ // Camada principal de estrelas distantes
+ const farStars=addStars(
   bgStars,
-  2100,
+  6200,
   75,
-  155,
-  1.25,
+  190,
+  .9,
   ()=>{
-   const v=.65+Math.random()*.35;
-   return[v*.85,v*.9,v];
-  }
+   const v=.72+Math.random()*.45;
+   const tint=Math.random();
+   if(tint<.12)return[.65,.78,1.15*v];
+   if(tint<.22)return[1,.72,.82*v];
+   return[v*.88,v*.94,v];
+  },
+  starTexture
  );
+
+ backgroundStarLayers.push(farStars);
+
+ // Pequenos pontos luminosos em outra profundidade
+ const tinyStars=addStars(
+  bgStars,
+  2600,
+  65,
+  175,
+  .48,
+  ()=>{
+   const v=.55+Math.random()*.55;
+   return[v*.82,v*.9,v];
+  },
+  starTexture
+ );
+
+ backgroundStarLayers.push(tinyStars);
+
+ // Estrelas mais brilhantes, espalhadas pelo fundo
+ const brightStars=addStars(
+  bgStars,
+  420,
+  85,
+  185,
+  1.9,
+  ()=>{
+   const n=Math.random();
+   if(n<.33)return[1,.78,.72];
+   if(n<.66)return[.7,.82,1];
+   return[1,.94,.78];
+  },
+  starTexture
+ );
+
+ backgroundStarLayers.push(brightStars);
 
  planets=new THREE.Group();
  scene.add(planets);
@@ -455,6 +558,92 @@ function createNebulae(){
  });
 }
 
+// Segunda galáxia: distante, brilhante e independente
+function createDistantGalaxy(){
+ distantGalaxyGroup=new THREE.Group();
+ scene.add(distantGalaxyGroup);
+
+ distantGalaxyGroup.position.set(23,15,-72);
+ distantGalaxyGroup.rotation.set(.35,-.45,.2);
+ distantGalaxyGroup.scale.setScalar(1.35);
+
+ const count=8500;
+ const positions=new Float32Array(count*3);
+ const colors=new Float32Array(count*3);
+ const arms=3;
+
+ for(let i=0;i<count;i++){
+  const arm=i%arms;
+  const r=1+Math.pow(Math.random(),1.35)*8.5;
+  const a=r*.62+arm*Math.PI*2/arms+(Math.random()-.5)*(.18+r*.035);
+  const spread=(Math.random()-.5)*(.18+r*.025);
+
+  positions[3*i]=Math.cos(a)*r+Math.cos(a+Math.PI/2)*spread;
+  positions[3*i+1]=Math.sin(a)*r+Math.sin(a+Math.PI/2)*spread;
+  positions[3*i+2]=(Math.random()-.5)*(.2+r*.035);
+
+  const mix=r/10;
+  let c;
+
+  if(mix<.25)c=[1,.9,.72];
+  else if(mix<.55)c=[.45,.85,1];
+  else if(mix<.8)c=[.55,.35,1];
+  else c=[1,.35,.78];
+
+  const brightness=.75+Math.random()*.65;
+  colors[3*i]=c[0]*brightness;
+  colors[3*i+1]=c[1]*brightness;
+  colors[3*i+2]=c[2]*brightness;
+ }
+
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+ geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+
+ distantGalaxyPoints=new THREE.Points(
+  geo,
+  new THREE.PointsMaterial({
+   size:.24,
+   map:glow,
+   vertexColors:true,
+   transparent:true,
+   opacity:1,
+   blending:THREE.AdditiveBlending,
+   depthWrite:false
+  })
+ );
+
+ distantGalaxyGroup.add(distantGalaxyPoints);
+
+ const distantCore=new THREE.Sprite(
+  new THREE.SpriteMaterial({
+   map:glow,
+   color:0xb9e8ff,
+   transparent:true,
+   opacity:1,
+   blending:THREE.AdditiveBlending,
+   depthWrite:false
+  })
+ );
+
+ distantCore.scale.set(5.5,5.5,1);
+ distantGalaxyGroup.add(distantCore);
+
+ const distantHalo=new THREE.Sprite(
+  new THREE.SpriteMaterial({
+   map:glow,
+   color:0x9b59ff,
+   transparent:true,
+   opacity:.55,
+   blending:THREE.AdditiveBlending,
+   depthWrite:false
+  })
+ );
+
+ distantHalo.scale.set(12,12,1);
+ distantGalaxyGroup.add(distantHalo);
+}
+
 function createGalaxy(){
  galaxyGroup=new THREE.Group();
  scene.add(galaxyGroup);
@@ -484,26 +673,31 @@ function createGalaxy(){
   const t=r/20;
   let col;
 
-  if(t<.16)col=[1,.78+.18*Math.random(),.28+.22*Math.random()];
-  else if(t<.31)col=[1,.56+.25*Math.random(),.12+.25*Math.random()];
-  else if(t<.52)col=[1,.28+.28*Math.random(),.58+.28*Math.random()];
-  else if(t<.72)col=[.82+.15*Math.random(),.12,.78+.2*Math.random()];
-  else if(t<.87)col=[.48,.22,.95];
-  else col=[.22,.42,.98];
+  // Cores mais intensas e saturadas
+  if(t<.16)col=[1.8,1.45,.38];
+  else if(t<.31)col=[1.9,.72,.12];
+  else if(t<.52)col=[1.8,.22,1.05];
+  else if(t<.72)col=[1.05,.12,1.85];
+  else if(t<.87)col=[.38,.42,1.9];
+  else col=[.12,.9,1.8];
 
-  colors[3*i]=col[0];
-  colors[3*i+1]=col[1];
-  colors[3*i+2]=col[2];
+  const brightness=.72+Math.random()*.65;
+
+  colors[3*i]=col[0]*brightness;
+  colors[3*i+1]=col[1]*brightness;
+  colors[3*i+2]=col[2]*brightness;
 
   galaxyPoints.push({
    r,a,z:positions[3*i+2],thickness,arm,
-   speed:.10/Math.sqrt(r+1),
+   speed:.12/Math.sqrt(r+1),
    phase:Math.random()*Math.PI*2,
    phase2:Math.random()*Math.PI*2,
    phase3:Math.random()*Math.PI*2,
    wave:.12+Math.random()*.22,
    waveSpeed:.35+Math.random()*.8
   });
+
+  galaxyColorPhases.push(Math.random()*Math.PI*2);
  }
 
  galaxyGeometry=new THREE.BufferGeometry();
@@ -517,6 +711,8 @@ function createGalaxy(){
   'color',
   new THREE.BufferAttribute(colors,3)
  );
+
+ galaxyBaseColors=colors.slice();
 
  const stars=new THREE.Points(
   galaxyGeometry,
@@ -539,7 +735,7 @@ function createGalaxy(){
    map:glow,
    color:0xffb52e,
    transparent:true,
-   opacity:.82,
+   opacity:.95,
    blending:THREE.AdditiveBlending,
    depthWrite:false
   })
@@ -554,7 +750,7 @@ function createGalaxy(){
    map:glow,
    color:0xffedb0,
    transparent:true,
-   opacity:.65,
+   opacity:.85,
    blending:THREE.AdditiveBlending,
    depthWrite:false
   })
@@ -566,11 +762,11 @@ function createGalaxy(){
 
  galaxyDust=addStars(
   galaxyGroup,
-  7000,
+  12500,
   2.5,
   18,
   .22,
-  t=>t<.35?[1,.72,.35]:t<.7?[1,.42,.72]:[.55,.55,1]
+  t=>t<.35?[1.5,.95,.42]:t<.7?[1.5,.35,1.15]:[.65,.7,1.6]
  );
 
  galaxyDust.name='galaxyDust';
@@ -578,11 +774,11 @@ function createGalaxy(){
 
  const outerDust=addStars(
   galaxyGroup,
-  3500,
+  5500,
   12,
   24,
   .15,
-  t=>t<.5?[.8,.45,1]:[.4,.55,1]
+  t=>t<.5?[1.1,.5,1.6]:[.4,.8,1.6]
  );
 
  outerDust.name='outerDust';
@@ -611,7 +807,7 @@ function createHeart(){
   pos[3*i+2]=(Math.random()-.5)*.65;
 
   const d=Math.hypot(x,y);
-  const c=d<.34?[1,.88,.34]:d<.65?[1,.58,.25]:[1,.18,.62];
+  const c=d<.34?[1.8,1.5,.55]:d<.65?[1.8,.8,.35]:[1.8,.2,.9];
 
   col[3*i]=c[0];
   col[3*i+1]=c[1];
@@ -643,7 +839,7 @@ function createHeart(){
    map:glow,
    color:0xff3d91,
    transparent:true,
-   opacity:.18,
+   opacity:.28,
    blending:THREE.AdditiveBlending,
    depthWrite:false
   })
@@ -651,6 +847,9 @@ function createHeart(){
 
  halo.scale.set(5.5,5.5,1);
  heartGroup.add(halo);
+
+ // O coração permanece na origem; não recebe rotação própria.
+ heartGroup.position.set(0,0,0);
 }
 
 function createPhotos(){
@@ -701,9 +900,11 @@ function createPhotos(){
    r,a,z:mesh.position.z,
    speed:.7/Math.sqrt(r+1),
    phrase:phrases[i],
-   phase:Math.random()*Math.PI*2
+   phase:Math.random()*Math.PI*2,
+   baseScale:s
   };
 
+  // As fotos são filhas da galáxia: acompanham sua rotação.
   galaxyGroup.add(mesh);
   photoMeshes.push(mesh);
  });
@@ -736,10 +937,6 @@ function hitPhoto(e){
   tooltip.classList.remove('show');
  },3000);
 }
-
-// ======================================
-// NOVO SISTEMA DE CONTROLE 360°
-// ======================================
 
 function getGestureData(){
  const pts=Array.from(pointers.values()).slice(0,2);
@@ -802,36 +999,23 @@ canvas.addEventListener('pointermove',e=>{
  p.x=e.clientX;
  p.y=e.clientY;
 
- // UM DEDO: CONTROLE DA GALÁXIA
  if(pointers.size===1){
-
   dragDistance+=Math.abs(dx)+Math.abs(dy);
 
   if(dragDistance>9)tapCandidate=false;
 
-  // Movimento horizontal: sentido horário ou anti-horário
   targetY+=dx*.008;
-
-  // Movimento vertical: inclinação da galáxia
   targetX+=dy*.008;
-
  }
-
- // DOIS DEDOS: CÂMERA E ZOOM
  else if(pointers.size>=2){
-
   const data=getGestureData();
   if(!data)return;
 
   if(lastGestureCenter){
-
    const moveX=data.cx-lastGestureCenter.x;
    const moveY=data.cy-lastGestureCenter.y;
 
-   // Órbita horizontal completa da câmera
    targetCameraYaw-=moveX*.006;
-
-   // Órbita vertical da câmera
    targetCameraPitch+=moveY*.006;
 
    targetCameraPitch=clamp(
@@ -840,7 +1024,6 @@ canvas.addEventListener('pointermove',e=>{
     Math.PI/2-.03
    );
 
-   // Zoom por pinça
    targetCameraDistance=clamp(
     targetCameraDistance-
     (data.distance-lastPinchDistance)*.045,
@@ -866,7 +1049,6 @@ function finishPointer(e){
  }
 
  pointers.delete(e.pointerId);
-
  tapCandidate=false;
  resetGesture();
 }
@@ -875,7 +1057,6 @@ canvas.addEventListener('pointerup',finishPointer);
 canvas.addEventListener('pointercancel',finishPointer);
 canvas.addEventListener('lostpointercapture',finishPointer);
 
-// Zoom pelo mouse ou trackpad
 canvas.addEventListener('wheel',e=>{
  e.preventDefault();
 
@@ -885,10 +1066,6 @@ canvas.addEventListener('wheel',e=>{
   100
  );
 },{passive:false});
-
-// ======================================
-// BOTÕES E INTERAÇÕES ORIGINAIS
-// ======================================
 
 $('envelope-btn').addEventListener('click',()=>{
  $('letter-modal').classList.add('open');
@@ -949,10 +1126,6 @@ $('music-toggle').addEventListener('click',async function(){
  this.textContent='🔊';
 });
 
-// ======================================
-// ANIMAÇÃO PRINCIPAL
-// ======================================
-
 function animate(){
  requestAnimationFrame(animate);
 
@@ -995,31 +1168,59 @@ function animate(){
   }
 
   galaxyGeometry.attributes.position.needsUpdate=true;
+
+  // Pulsação individual das cores das estrelas da galáxia
+  const colors=galaxyGeometry.attributes.color.array;
+
+  const globalBeat=.86+
+   .14*(.5+.5*Math.sin(t*2.5));
+
+  for(let i=0;i<galaxyPoints.length;i++){
+   const phase=galaxyColorPhases[i];
+   const individual=.78+
+    .22*(.5+.5*Math.sin(t*2.5+phase));
+
+   const pulse=globalBeat*individual;
+
+   colors[3*i]=galaxyBaseColors[3*i]*pulse;
+   colors[3*i+1]=galaxyBaseColors[3*i+1]*pulse;
+   colors[3*i+2]=galaxyBaseColors[3*i+2]*pulse;
+  }
+
+  galaxyGeometry.attributes.color.needsUpdate=true;
  }
 
- // Poeira individual em três dimensões
  updateDust(galaxyDust,t);
  updateDust(galaxyGroup.getObjectByName('outerDust'),t);
 
- // Suavização da rotação da galáxia
+ // Rotação um pouco mais rápida, mantendo o controle manual
  rotX+=(targetX-rotX)*Math.min(delta*4,1);
  rotY+=(targetY-rotY)*Math.min(delta*4,1);
 
- // Rotação independente do conjunto
  galaxyGroup.rotation.x=rotX+Math.sin(t*.12)*.012;
- galaxyGroup.rotation.y=rotY+Math.sin(t*.08)*.008;
+ galaxyGroup.rotation.y=rotY+t*.014+Math.sin(t*.08)*.008;
  galaxyGroup.rotation.z=Math.sin(t*.08)*.004;
 
- // Fundo estrelado
+ // Estrelas do fundo: cintilação de brilho e cor
+ backgroundStarLayers.forEach((layer,index)=>{
+  const colors=layer.geometry.attributes.color.array;
+  const base=layer.userData.baseColors;
+  const phases=layer.userData.phases;
+
+  for(let i=0;i<phases.length;i++){
+   const pulse=.62+
+    .38*(.5+.5*Math.sin(t*(1.1+index*.25)+phases[i]));
+
+   colors[i*3]=base[i*3]*pulse;
+   colors[i*3+1]=base[i*3+1]*pulse;
+   colors[i*3+2]=base[i*3+2]*pulse;
+  }
+
+  layer.geometry.attributes.color.needsUpdate=true;
+ });
+
  bgStars.rotation.y=t*.003;
  bgStars.rotation.x=Math.sin(t*.08)*.018;
-
- bgStars.children.forEach((star,i)=>{
-  if(star.material){
-   star.material.opacity=.76+
-    Math.sin(t*1.2+i*.7)*.19;
-  }
- });
 
  // Nebulosas
  nebulaMeshes.forEach(n=>{
@@ -1043,46 +1244,72 @@ function animate(){
   p.rotation.x+=delta*.008;
  });
 
- // Núcleo dourado
+ // Núcleo dourado pulsando
  const core=galaxyGroup.children.find(o=>
   o.isSprite&&
   o.material.color.getHex()===0xffb52e
  );
 
  if(core){
-  const pulse=1+Math.sin(t*1.1)*.045;
+  const pulse=1+Math.sin(t*2.5)*.065;
 
   core.scale.set(9*pulse,9*pulse,1);
-  core.material.opacity=.72+
-   Math.sin(t*1.1)*.10;
+  core.material.opacity=.78+
+   Math.sin(t*2.5)*.17;
  }
 
- // Coração pulsante
+ // Segunda galáxia distante com rotação própria lenta
+ if(distantGalaxyGroup){
+  distantGalaxyGroup.rotation.y+=delta*.012;
+  distantGalaxyGroup.rotation.z+=delta*.003;
+
+  const distantCore=distantGalaxyGroup.children[1];
+  const distantHalo=distantGalaxyGroup.children[2];
+
+  if(distantCore){
+   const p=1+Math.sin(t*1.8)*.09;
+   distantCore.scale.set(5.5*p,5.5*p,1);
+   distantCore.material.opacity=.8+
+    Math.sin(t*1.8)*.2;
+  }
+
+  if(distantHalo){
+   const p=1+Math.sin(t*1.2)*.07;
+   distantHalo.scale.set(12*p,12*p,1);
+  }
+ }
+
+ // Coração: pulsa, mas não gira.
  const heartbeat=1+
   Math.pow(Math.max(0,Math.sin(t*2.5)),8)*.065;
 
  heartGroup.scale.setScalar(heartbeat);
- heartGroup.rotation.y=Math.sin(t*.3)*.07;
- heartGroup.rotation.z=Math.sin(t*.2)*.012;
 
- // Fotografias orbitando
+ // Fotografias: pequenas oscilações, sem perder suas posições.
+ // Como são filhas da galaxyGroup, giram junto com a galáxia.
  photoMeshes.forEach(m=>{
   const p=m.userData;
-  const a=p.a+t*p.speed*.055;
+
+  const radialWave=Math.sin(t*.72+p.phase)*.16;
+  const sideWave=Math.cos(t*.58+p.phase)*.10;
+  const verticalWave=Math.sin(t*.9+p.phase)*.24;
+
+  const radius=p.r+radialWave;
+  const angle=p.a+sideWave/(p.r+1);
 
   m.position.set(
-   Math.cos(a)*p.r,
-   Math.sin(a)*p.r,
-   p.z+Math.sin(t*.65+p.phase)*.22
+   Math.cos(angle)*radius,
+   Math.sin(angle)*radius,
+   p.z+verticalWave
   );
 
-  m.lookAt(camera.position);
+  const gentleScale=p.baseScale*
+   (1+Math.sin(t*.8+p.phase)*.018);
+
+  m.scale.setScalar(gentleScale);
  });
 
- // ======================================
- // CÂMERA COM CONTROLE ORBITAL 360°
- // ======================================
-
+ // Câmera com controle orbital independente
  cameraYaw+=(targetCameraYaw-cameraYaw)*
   Math.min(delta*5,1);
 
@@ -1094,7 +1321,6 @@ function animate(){
 
  const cp=Math.cos(cameraPitch);
 
- // Posição orbital independente
  camera.position.x=
   Math.sin(cameraYaw)*cp*cameraDistance;
 
@@ -1104,16 +1330,20 @@ function animate(){
  camera.position.z=
   Math.cos(cameraYaw)*cp*cameraDistance;
 
- // A câmera observa o centro da galáxia
  camera.lookAt(0,0,0);
+
+ // Mantém o coração voltado para a câmera, sem girar sobre si.
+ heartGroup.quaternion.copy(camera.quaternion);
+
+ // Fotos voltadas para a câmera depois da atualização orbital.
+ photoMeshes.forEach(m=>{
+  m.lookAt(camera.position);
+ });
 
  renderer.render(scene,camera);
 }
 
-// ======================================
-// ABERTURA
-// ======================================
-
+// Abertura
 opening.addEventListener('click',()=>{
  opening.classList.add('hidden');
  main.classList.add('active');
@@ -1128,10 +1358,7 @@ opening.addEventListener('touchstart',e=>{
  opening.click();
 },{passive:false});
 
-// ======================================
-// RESPONSIVIDADE
-// ======================================
-
+// Responsividade
 addEventListener('resize',()=>{
  if(!renderer)return;
 
