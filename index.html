@@ -6,63 +6,71 @@
 <meta name="theme-color" content="#03040b">
 <title>Nosso Universo 360° ❤️</title>
 <style>
+:root{--ink:#03040b;--pink:#ff9bc9;--gold:#ffd18a}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body,#app{width:100%;height:100%;overflow:hidden;background:#03040b}
+html,body,#app{width:100%;height:100%;overflow:hidden;background:var(--ink)}
 body{font-family:Georgia,serif;touch-action:none}
 #app{position:relative;isolation:isolate}
-#deep-field-bg{position:absolute;inset:0;z-index:0;overflow:hidden;background:#02030a;pointer-events:none}
-#deep-field-bg::before{content:'';position:absolute;inset:-3%;background-image:linear-gradient(180deg,rgba(2,3,10,.22),rgba(2,3,10,.08)),url('https://science.nasa.gov/wp-content/uploads/2023/06/hubble-deep-field-jpeg.webp');background-size:cover;background-position:center;background-repeat:no-repeat;filter:saturate(1.12) contrast(1.12) brightness(.68);opacity:.72;transform:scale(1.04);animation:deepFieldPulse 9.5s ease-in-out infinite alternate}
-#deep-field-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 18%,rgba(1,2,9,.25) 66%,rgba(1,2,9,.76) 100%),linear-gradient(90deg,rgba(2,3,10,.22),transparent 30%,transparent 70%,rgba(2,3,10,.22))}
-@keyframes deepFieldPulse{0%{opacity:.56;filter:saturate(1.05) contrast(1.08) brightness(.62);transform:scale(1.035)}100%{opacity:.82;filter:saturate(1.2) contrast(1.16) brightness(.82);transform:scale(1.075)}}
-.hero-galaxy{position:absolute;z-index:0;pointer-events:none;background-size:contain;background-repeat:no-repeat;background-position:center;mix-blend-mode:screen;filter:saturate(1.18) brightness(.82);opacity:.34;will-change:transform,opacity}
-#hero-galaxy-m51{width:min(42vw,470px);aspect-ratio:1.25/1;left:2vw;top:12vh;background-image:url('https://science.nasa.gov/wp-content/uploads/2023/04/hubble_the_whirlpool_galaxy_and_companion_galaxy_m51_apr_2005.png?w=900');animation:farGalaxyA 13s ease-in-out infinite alternate}
-#hero-galaxy-m104{width:min(44vw,500px);aspect-ratio:1.8/1;right:1vw;bottom:9vh;background-image:url('https://science.nasa.gov/wp-content/uploads/2023/04/sombrero-galaxy-hubble-jpg.webp');animation:farGalaxyB 16s ease-in-out infinite alternate}
-@keyframes farGalaxyA{0%{transform:translate3d(-1.5%,1%,0) rotate(-7deg) scale(.96);opacity:.22}100%{transform:translate3d(2%,-1%,0) rotate(-3deg) scale(1.04);opacity:.4}}
-@keyframes farGalaxyB{0%{transform:translate3d(1%,1%,0) rotate(5deg) scale(.94);opacity:.18}100%{transform:translate3d(-2%,-1%,0) rotate(1deg) scale(1.05);opacity:.36}}
+#space-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 48%,#10142b 0%,#080916 38%,#03040b 78%,#010208 100%)}
+#space-bg:before,#space-bg:after{content:"";position:absolute;inset:-25%;pointer-events:none}
+#space-bg:before{background:
+ radial-gradient(ellipse at 18% 28%,rgba(61,36,110,.23),transparent 35%),
+ radial-gradient(ellipse at 82% 70%,rgba(16,83,116,.17),transparent 38%),
+ radial-gradient(ellipse at 65% 18%,rgba(116,34,91,.13),transparent 30%);
+ filter:blur(28px);animation:backgroundDrift 38s ease-in-out infinite alternate}
+#space-bg:after{background:radial-gradient(ellipse at center,transparent 28%,rgba(0,0,0,.25) 72%,rgba(0,0,0,.7) 120%)}
+@keyframes backgroundDrift{to{transform:translate3d(2%,-1%,0) scale(1.08)}}
 #webgl-canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;touch-action:none}
-#opening-screen{position:absolute;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#35102e 0%,#100615 48%,#020108 100%);cursor:pointer;transition:opacity 1.5s,visibility 1.5s}
+#opening-screen{position:absolute;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(ellipse at 50% 42%,#35102e 0%,#100615 48%,#020108 100%);cursor:pointer;transition:opacity 1.5s,visibility 1.5s}
 #opening-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
-.opening-title{font-size:clamp(2rem,8vw,4rem);color:#ffe0ed;text-shadow:0 0 20px #ff398c,0 0 55px #a60054;margin-bottom:2rem;text-align:center;animation:pulse 2.5s infinite alternate}
-.heart-big{font-size:clamp(5rem,20vw,9rem);filter:drop-shadow(0 0 35px #ffc34d);animation:beat 1.5s infinite}
-@keyframes beat{50%{transform:scale(1.12)}}
-@keyframes pulse{to{opacity:1;text-shadow:0 0 35px #ff4d9b,0 0 80px #ff0066}}
+.opening-title{font-size:clamp(2rem,8vw,4rem);color:#ffe0ed;text-shadow:0 0 20px #ff398c,0 0 55px #a60054;margin-bottom:2rem;text-align:center;animation:titlePulse 2.5s infinite alternate}
+.heart-big{font-size:clamp(5rem,20vw,9rem);filter:drop-shadow(0 0 35px #ffc34d);animation:heartBeat 1.5s infinite}
+@keyframes heartBeat{50%{transform:scale(1.12)}}
+@keyframes titlePulse{to{opacity:1;text-shadow:0 0 35px #ff4d9b,0 0 80px #ff0066}}
 #main-experience{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 1.8s}
 #main-experience.active{opacity:1;pointer-events:auto}
-.top-title{position:absolute;z-index:20;top:3vh;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(2rem,9vw,4.5rem);font-weight:400;color:#ffe6b0;text-shadow:0 0 15px #ffbd45,0 0 42px #b77a16;pointer-events:none}
-.photo-tooltip{position:absolute;z-index:100;transform:translate(-50%,-130%);padding:10px 16px;border:1px solid #ffd17b;border-radius:12px;background:rgba(18,2,16,.94);color:#ffe7f2;font-size:.95rem;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:0 0 25px #ffbd4577}
+.top-title{position:absolute;z-index:20;top:3vh;left:50%;transform:translateX(-50%);white-space:nowrap;
+ font-size:clamp(2rem,9vw,4.5rem);font-weight:400;color:#ffe6b0;text-shadow:0 0 15px #ffbd45,0 0 42px #b77a16;pointer-events:none}
+#hint{position:absolute;bottom:12vh;left:50%;transform:translateX(-50%);z-index:15;color:#ffd9e9a8;font:11px Arial;letter-spacing:.7px;pointer-events:none;white-space:nowrap;text-align:center}
+#loading{position:absolute;inset:auto 0 18vh;text-align:center;color:#ffe5c4aa;font:11px Arial;letter-spacing:2px;pointer-events:none;z-index:10;transition:opacity 1s}
+.photo-tooltip{position:absolute;z-index:100;transform:translate(-50%,-130%);padding:10px 16px;border:1px solid #ffd17b;border-radius:12px;
+ background:rgba(18,2,16,.94);color:#ffe7f2;font-size:.95rem;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:0 0 25px #ffbd4577}
 .photo-tooltip.show{opacity:1}
-.envelope-btn,.music-control{position:absolute;z-index:100;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;backdrop-filter:blur(8px);touch-action:manipulation;user-select:none}
+.envelope-btn,.music-control{position:absolute;z-index:100;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;
+ backdrop-filter:blur(8px);touch-action:manipulation;user-select:none}
 .envelope-btn{right:6vw;bottom:4vh;width:72px;height:72px;font-size:2.35rem;border:2px solid #ffc1dc;background:radial-gradient(circle at 35% 25%,#ff83bf,#a90050);box-shadow:0 0 28px #ff2788}
 .music-control{left:6vw;bottom:4vh;width:56px;height:56px;font-size:1.45rem;color:#ffd6e9;border:1.5px solid #ff68a8;background:#180715bb;box-shadow:0 0 20px #ff2a7a77}
-.letter-modal{position:absolute;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;background:#000d;backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:.4s}
+.letter-modal{position:absolute;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;background:#000d;backdrop-filter:blur(10px);
+ opacity:0;visibility:hidden;transition:.4s}
 .letter-modal.open{opacity:1;visibility:visible}
-.letter-card{width:100%;max-width:500px;padding:2.2rem 1.8rem;border:1px solid #ff70aa;border-radius:24px;background:linear-gradient(145deg,#321027,#130711);box-shadow:0 0 65px #e00067aa;transform:scale(.88);transition:.4s}
+.letter-card{width:100%;max-width:500px;padding:2.2rem 1.8rem;border:1px solid #ff70aa;border-radius:24px;
+ background:linear-gradient(145deg,#321027,#130711);box-shadow:0 0 65px #e00067aa;transform:scale(.88);transition:.4s}
 .letter-modal.open .letter-card{transform:scale(1)}
 .letter-card h2{text-align:center;color:#ffc5df;font-size:2rem;margin-bottom:1.4rem;text-shadow:0 0 18px #ff2a7a}
 .letter-card p{color:#ffe0ed;font-size:1.08rem;line-height:1.8;text-align:justify;font-style:italic;margin-bottom:1.7rem}
 .close-letter{display:block;margin:auto;padding:11px 27px;border:1px solid #ff80b7;border-radius:30px;background:transparent;color:#ffd8e9;font:1rem Georgia;cursor:pointer}
-#hint{position:absolute;bottom:12vh;left:50%;transform:translateX(-50%);z-index:15;color:#ffd9e9a8;font:11px Arial;letter-spacing:.7px;pointer-events:none;white-space:nowrap;text-align:center}
-#loading{position:absolute;inset:auto 0 18vh;text-align:center;color:#ffe5c4aa;font:11px Arial;letter-spacing:2px;pointer-events:none;z-index:10;transition:opacity 1s}
-@media(max-width:600px){#hero-galaxy-m51{width:64vw;left:-10vw;top:17vh;opacity:.25}#hero-galaxy-m104{width:67vw;right:-14vw;bottom:14vh;opacity:.24}}
-@media(max-height:500px){.top-title{top:1vh}.envelope-btn,.music-control{bottom:2vh}}
+@media(max-width:600px){.top-title{top:2.5vh}.envelope-btn{width:64px;height:64px}.music-control{width:52px;height:52px}}
+@media(max-height:500px){.top-title{top:1vh}.envelope-btn,.music-control{bottom:2vh}#hint{bottom:14vh}}
 </style>
 </head>
 <body>
 <div id="app">
+ <div id="space-bg" aria-hidden="true"></div>
  <div id="opening-screen"><div class="opening-title">Toque para começar</div><div class="heart-big">❤️</div></div>
  <div id="main-experience">
-  <div id="deep-field-bg" aria-hidden="true"></div>
-  <div id="hero-galaxy-m51" class="hero-galaxy" aria-hidden="true"></div>
-  <div id="hero-galaxy-m104" class="hero-galaxy" aria-hidden="true"></div>
   <canvas id="webgl-canvas"></canvas>
   <div class="top-title">Para Você ❤️</div>
-  <div id="loading">ABRINDO NOSSO UNIVERSO EM 360°</div>
-  <div id="hint">1 DEDO: GIRAR · 2 DEDOS: ÓRBITA 360° E ZOOM</div>
-  <div class="music-control" id="music-toggle">🔇</div>
-  <div class="envelope-btn" id="envelope-btn">💌</div>
+  <div id="loading">CONSTRUINDO NOSSO UNIVERSO</div>
+  <div id="hint">1 DEDO: GIRAR · 2 DEDOS: ÓRBITA E ZOOM · ARRASTE PARA EXPLORAR</div>
+  <div class="music-control" id="music-toggle" aria-label="Ativar música">🔇</div>
+  <div class="envelope-btn" id="envelope-btn" aria-label="Abrir carta">💌</div>
   <div id="photo-tooltip" class="photo-tooltip"></div>
  </div>
- <div class="letter-modal" id="letter-modal"><div class="letter-card"><h2>Meu amor,</h2><p>Você é uma das coisas mais lindas que aconteceram na minha vida. Quero ser motivo dos seus sorrisos, cuidar de você e te lembrar todos os dias do quanto é especial pra mim. Que a gente nunca perca esse carinho e que ainda possamos viver muitos momentos lindos juntos. Eu gosto muito de você! ❤️</p><button class="close-letter" id="close-letter">Fechar com carinho</button></div></div>
+ <div class="letter-modal" id="letter-modal"><div class="letter-card"><h2>Meu amor,</h2>
+  <p>Você é uma das coisas mais lindas que aconteceram na minha vida. Quero ser motivo dos seus sorrisos, cuidar de você e te lembrar todos os dias do quanto é especial pra mim. Que a gente nunca perca esse carinho e que ainda possamos viver muitos momentos lindos juntos. Eu gosto muito de você! ❤️</p>
+  <button class="close-letter" id="close-letter">Fechar com carinho</button></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -72,19 +80,19 @@ const $=id=>document.getElementById(id);
 const canvas=$('webgl-canvas'),opening=$('opening-screen'),main=$('main-experience'),tooltip=$('photo-tooltip'),loading=$('loading');
 const photoFiles=Array.from({length:20},(_,i)=>`foto${i+1}.jpg`);
 const phrases=['Você é meu lugar favorito 🏡','Meu coração te pertence ❤️','Amor sem limites ♾️','Conexão de alma 🔗','Minha felicidade tem teu nome 💗','Meu presente e meu futuro ⏳','Você é tudo 💘','Meu refúgio perfeito 🕊️','Brilha mais que qualquer estrela ⭐','Para toda a eternidade 🌙','Contigo tudo é melhor ✨','Minha razão de ser 💖','Meu sonho se tornou realidade 🌙','Magia em cada instante ✨','Você e eu contra o mundo 🌎','Um universo juntos 🌌','Você é meu sol ☀️','Meu porto seguro ⚓','Te amo infinito 🚀','Meu doce lar 🍬'];
-let scene,camera,renderer,galaxyGroup,heartGroup,bgStars,deepField,nebulaGroup,distantGroup,twinkleField;
-let photoMeshes=[],nebulaMeshes=[],farGalaxies=[];
-let cameraYaw=0,cameraPitch=0,targetCameraYaw=0,targetCameraPitch=0,cameraDistance=39,targetCameraDistance=39;
-let targetX=0,targetY=0,targetZ=0,rotX=0,rotY=0,rotZ=0;
+let scene,camera,renderer,galaxyGroup,heartGroup,deepField,nebulaGroup,distantGroup,twinkleField,photoMeshes=[];
+let farGalaxies=[],nebulaSprites=[],twinkleStars=[];
+let cameraYaw=0,cameraPitch=.12,targetCameraYaw=0,targetCameraPitch=.12,cameraDistance=43,targetCameraDistance=43;
+// A galáxia permanece fixa; somente a câmera orbita ao redor dela.
 const clock=new THREE.Clock(),pointers=new Map(),raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
-let lastGestureCenter=null,lastPinchDistance=0,dragDistance=0,tapCandidate=false,audioCtx=null,oscillators=[],playing=false,started=false;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),random=(a,b)=>a+Math.random()*(b-a);
-const TAU=Math.PI*2;
+let lastPinchDistance=0,dragDistance=0,tapCandidate=false,audioCtx=null,oscillators=[],playing=false,started=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),random=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2;
+const randn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};
 function canvasTexture(draw,size=256){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;return t}
 function radialTexture(stops){return canvasTexture((x,s)=>{const g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);stops.forEach(v=>g.addColorStop(v[0],v[1]));x.fillStyle=g;x.fillRect(0,0,s,s)})}
-const glow=radialTexture([[0,'rgba(255,255,255,1)'],[.035,'rgba(255,255,245,1)'],[.12,'rgba(255,235,195,.8)'],[.3,'rgba(255,175,105,.25)'],[.62,'rgba(255,110,160,.07)'],[1,'rgba(0,0,0,0)']]);
 const starTex=radialTexture([[0,'rgba(255,255,255,1)'],[.08,'rgba(255,255,255,.95)'],[.22,'rgba(220,235,255,.48)'],[.5,'rgba(150,185,255,.12)'],[1,'rgba(0,0,0,0)']]);
-const dustTex=radialTexture([[0,'rgba(255,255,255,.22)'],[.2,'rgba(210,190,180,.12)'],[.55,'rgba(100,110,145,.06)'],[1,'rgba(0,0,0,0)']]);
+const glow=radialTexture([[0,'rgba(255,255,255,1)'],[.035,'rgba(255,255,245,1)'],[.12,'rgba(255,235,195,.8)'],[.3,'rgba(255,175,105,.25)'],[.62,'rgba(255,110,160,.07)'],[1,'rgba(0,0,0,0)']]);
+const cloudTex=radialTexture([[0,'rgba(255,255,255,.26)'],[.18,'rgba(205,175,255,.17)'],[.48,'rgba(95,120,210,.07)'],[1,'rgba(0,0,0,0)']]);
 function addPoints(parent,positions,colors,size,texture=starTex,opacity=1){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
  const mat=new THREE.PointsMaterial({size,map:texture,vertexColors:true,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true});
@@ -94,260 +102,221 @@ function addSprite(parent,x,y,z,sx,sy,color,opacity=1,texture=glow){
  const m=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,color,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false}));
  m.position.set(x,y,z);m.scale.set(sx,sy,1);parent.add(m);return m;
 }
-function makeCloudTexture(hue,seed){
- let seedVal=seed+1;const rnd=()=>{seedVal=(seedVal*1664525+1013904223)>>>0;return seedVal/4294967296};
- return canvasTexture((x,s)=>{
-  x.clearRect(0,0,s,s);
-  // camadas irregulares de gás, sem círculos uniformes
-  for(let i=0;i<115;i++){
-   const px=rnd()*s,py=rnd()*s,rx=12+rnd()*75,ry=5+rnd()*37,rot=rnd()*TAU,h=hue+(rnd()-.5)*48,alpha=.018+rnd()*.045;
-   x.save();x.translate(px,py);x.rotate(rot);
-   const g=x.createRadialGradient(0,0,1,0,0,rx);
-   g.addColorStop(0,`hsla(${h},95%,70%,${alpha})`);g.addColorStop(.42,`hsla(${h+12},90%,52%,${alpha*.65})`);g.addColorStop(1,'rgba(0,0,0,0)');
-   x.fillStyle=g;x.scale(1,ry/rx);x.beginPath();x.arc(0,0,rx,0,TAU);x.fill();x.restore();
-  }
-  // filamentos finos e ramificados
-  x.globalCompositeOperation='lighter';
-  for(let i=0;i<65;i++){
-   let px=rnd()*s,py=rnd()*s;x.beginPath();x.moveTo(px,py);
-   for(let j=0;j<4;j++){px+=(rnd()-.5)*55;py+=(rnd()-.5)*30;x.quadraticCurveTo(px+(rnd()-.5)*20,py+(rnd()-.5)*20,px,py)}
-   x.strokeStyle=`hsla(${hue+(rnd()-.5)*35},100%,72%,${.025+rnd()*.045})`;x.lineWidth=.5+rnd()*2;x.stroke();
-  }
- },256);
+function colorForArm(t,roll){
+ const palette=[
+  [1.25,.78,.46],[1.12,.55,.72],[.58,.72,1.28],[.48,.82,1.3],[.78,.57,1.25]
+ ];
+ let index=t<.14?0:t<.34?1:t<.58?2:t<.82?3:4;
+ const base=palette[index],v=random(.48,1.28)*roll;
+ return base.map(x=>x*v);
 }
-function createDeepStarfield(){
- deepField=new THREE.Group();scene.add(deepField);
- // esfera celeste com estrelas pontuais, distribuídas em profundidade aparente
- const n=14500,p=new Float32Array(n*3),c=new Float32Array(n*3),sizes=[];
- for(let i=0;i<n;i++){
-  const u=random(-1,1),a=random(0,TAU),q=Math.sqrt(1-u*u),r=random(125,225);
+function createStarSphere(parent,count,rMin,rMax,size,opacity){
+ const p=new Float32Array(count*3),c=new Float32Array(count*3);
+ for(let i=0;i<count;i++){
+  const u=random(-1,1),a=random(0,TAU),q=Math.sqrt(1-u*u),r=random(rMin,rMax);
   p.set([Math.cos(a)*q*r,u*r,Math.sin(a)*q*r],i*3);
-  const v=Math.random(),col=v<.12?[1,.72,.52]:v<.29?[.62,.76,1]:v<.36?[1,.9,.72]:[.76,.84,1],b=random(.45,1.35);
+  const pick=Math.random(),col=pick<.12?[1,.68,.48]:pick<.28?[.65,.76,1]:pick<.35?[1,.88,.68]:[.78,.86,1],b=random(.45,1.25);
   c.set(col.map(k=>k*b),i*3);
  }
- addPoints(deepField,p,c,.66,starTex,.9);
- // poucas estrelas brilhantes com difração subtil
- const sn=115,sp=new Float32Array(sn*3),sc=new Float32Array(sn*3);
- for(let i=0;i<sn;i++){const u=random(-1,1),a=random(0,TAU),q=Math.sqrt(1-u*u),r=random(145,210);sp.set([Math.cos(a)*q*r,u*r,Math.sin(a)*q*r],i*3);sc.set([1,random(.82,1.1),random(.65,.95)],i*3)}
- addPoints(deepField,sp,sc,1.45,glow,.72);
- // Estrelas de primeiro plano com cintilação individual, espalhadas em uma esfera completa.
- twinkleField=new THREE.Group();scene.add(twinkleField);
- for(let i=0;i<260;i++){
-  const u=random(-1,1),a=random(0,TAU),q=Math.sqrt(1-u*u),r=random(105,190);
-  const star=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:i%7===0?0xffd8a0:(i%5===0?0xaecbff:0xffffff),transparent:true,opacity:random(.25,.8),blending:THREE.AdditiveBlending,depthWrite:false}));
-  star.position.set(Math.cos(a)*q*r,u*r,Math.sin(a)*q*r);
-  const size=random(.22,.78);star.scale.set(size,size,1);
-  star.userData={phase:random(0,TAU),speed:random(.65,2.2),baseOpacity:random(.24,.76),baseSize:size};twinkleField.add(star);
- }
+ return addPoints(parent,p,c,size,starTex,opacity);
 }
 function createBackground(){
- createDeepStarfield();
- // Galáxias de fundo minúsculas e muito afastadas: cada uma é um disco de estrelas,
- // com inclinação e perfil próprios. Não são manchas ou sprites nebulosos.
+ deepField=new THREE.Group();scene.add(deepField);
+ createStarSphere(deepField,19000,125,250,.72,.92);
+ // Galáxias muito distantes: cada uma é um pequeno sistema de estrelas em 3D.
  distantGroup=new THREE.Group();scene.add(distantGroup);
  const configs=[
-  {x:-68,y:34,z:-155,s:.42,tilt:.24,arms:3,tint:[.72,.82,1]},
-  {x:74,y:-28,z:-190,s:.34,tilt:1.02,arms:4,tint:[1,.78,.61]},
-  {x:-92,y:-48,z:-215,s:.29,tilt:.62,arms:2,tint:[.78,.7,1]},
-  {x:45,y:66,z:-230,s:.25,tilt:1.28,arms:3,tint:[.7,.88,1]},
-  {x:105,y:48,z:-245,s:.22,tilt:.42,arms:4,tint:[1,.84,.7]},
-  {x:-28,y:82,z:-265,s:.2,tilt:1.1,arms:3,tint:[.8,.83,1]},
-  {x:8,y:-75,z:-280,s:.18,tilt:.18,arms:2,tint:[1,.72,.63]},
-  {x:-125,y:12,z:-295,s:.17,tilt:.8,arms:3,tint:[.72,.8,1]},
-  {x:125,y:-70,z:-315,s:.15,tilt:1.3,arms:4,tint:[.85,.78,1]},
-  {x:80,y:95,z:-335,s:.14,tilt:.55,arms:3,tint:[1,.85,.7]}
+  [-72,38,-165,.52,.3,4,[.72,.82,1]], [82,-30,-195,.43,1.1,3,[1,.77,.62]],
+  [-105,-55,-225,.36,.7,2,[.8,.7,1]], [45,76,-245,.31,1.4,4,[.7,.88,1]],
+  [120,48,-270,.27,.5,3,[1,.84,.7]],[-30,95,-290,.25,1.2,3,[.82,.83,1]],
+  [8,-92,-315,.22,.2,2,[1,.72,.63]],[-145,15,-340,.2,.9,4,[.72,.8,1]],
+  [145,-85,-365,.18,1.3,3,[.85,.78,1]],[85,112,-390,.16,.6,4,[1,.85,.72]],
+  [-45,-118,-410,.14,.4,3,[.72,.84,1]],[165,12,-430,.13,1,2,[.95,.72,1]]
  ];
- configs.forEach((cfg,i)=>farGalaxies.push(makeDistantGalaxy(cfg,i)));
- // pequenas estrelas de primeiro plano dão escala sem competir com a galáxia
- const foreground=new THREE.Group();scene.add(foreground);foreground.name='foregroundStars';
- const fn=450,fp=new Float32Array(fn*3),fc=new Float32Array(fn*3);
- for(let i=0;i<fn;i++){const u=random(-1,1),a=random(0,TAU),q=Math.sqrt(1-u*u),r=random(85,130);fp.set([Math.cos(a)*q*r,u*r,Math.sin(a)*q*r],i*3);fc.set([random(.6,1),random(.65,.95),1],i*3)}
- addPoints(foreground,fp,fc,.8,starTex,.7);
-}
-function makeDistantGalaxy(cfg,index){
- const g=new THREE.Group();g.position.set(cfg.x,cfg.y,cfg.z);g.rotation.set(cfg.tilt*.35,cfg.tilt,cfg.tilt*.2);g.scale.setScalar(cfg.s);g.userData={baseScale:cfg.s,phase:random(0,TAU),pulseSpeed:random(.35,.8)};distantGroup.add(g);
- const n=620,p=new Float32Array(n*3),c=new Float32Array(n*3);
- for(let i=0;i<n;i++){
-  const arm=i%cfg.arms,r=.12+Math.pow(Math.random(),1.35)*5.2,a=r*.78+arm*TAU/cfg.arms+random(-.25,.25);
-  const thickness=random(-.13,.13)*(1+r*.13);
-  p.set([Math.cos(a)*r,Math.sin(a)*r+thickness,random(-.045,.045)],i*3);
-  const b=random(.45,1.25);c.set(cfg.tint.map(v=>v*b),i*3);
+ configs.forEach((v,i)=>farGalaxies.push(makeDistantGalaxy(v,i)));
+ // estrelas próximas em uma esfera completa, cada uma com fase de cintilação própria
+ twinkleField=new THREE.Group();scene.add(twinkleField);
+ for(let i=0;i<360;i++){
+  const u=random(-1,1),a=random(0,TAU),q=Math.sqrt(1-u*u),r=random(95,190);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:i%9===0?glow:starTex,color:i%8===0?0xffd7a0:(i%5===0?0xaecbff:0xffffff),transparent:true,opacity:random(.2,.78),blending:THREE.AdditiveBlending,depthWrite:false}));
+  s.position.set(Math.cos(a)*q*r,u*r,Math.sin(a)*q*r);const size=random(.18,.75);s.scale.set(size,size,1);
+  s.userData={phase:random(0,TAU),speed:random(.55,2.5),base:random(.22,.78),size};twinkleField.add(s);twinkleStars.push(s);
  }
- addPoints(g,p,c,.12,starTex,.95);
- // núcleo é apenas um aglomerado estelar concentrado
- const cn=160,cp=new Float32Array(cn*3),cc=new Float32Array(cn*3);
- for(let i=0;i<cn;i++){const a=random(0,TAU),r=Math.pow(Math.random(),2)*.75;cp.set([Math.cos(a)*r,Math.sin(a)*r,random(-.05,.05)],i*3);cc.set([1,random(.75,1),random(.58,.85)],i*3)}
- addPoints(g,cp,cc,.17,glow,.85);
- return g;
 }
-function createNebulae(){
- nebulaGroup=new THREE.Group();scene.add(nebulaGroup);
- // gás sutil no plano galáctico, atrás do disco de estrelas
- const specs=[
-  {h:205,x:-15,y:9,z:-5,w:25,hg:11,o:.24},
-  {h:285,x:13,y:13,z:-6,w:24,hg:12,o:.2},
-  {h:345,x:8,y:-13,z:-5,w:28,hg:12,o:.2},
-  {h:28,x:-18,y:-9,z:-7,w:22,hg:10,o:.19},
-  {h:195,x:1,y:20,z:-10,w:34,hg:13,o:.14},
-  {h:265,x:-23,y:2,z:-9,w:20,hg:11,o:.13}
- ];
- specs.forEach((s,i)=>{
-  const tex=makeCloudTexture(s.h,i);
-  // Cada nuvem ganha camadas à frente e atrás do disco, com inclinações diferentes.
-  [-1,0,1].forEach((layer)=>{
-   const opacity=s.o*(layer===0?1:.62),mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(s.w*(layer===0?1:.82),s.hg*(layer===0?1:.9)),mat);
-   mesh.position.set(s.x+random(-1.2,1.2),s.y+random(-1.2,1.2),s.z+layer*random(.55,1.35));
-   mesh.rotation.set(random(-.48,.48),random(-.42,.42),random(-.8,.8));nebulaGroup.add(mesh);
-   nebulaMeshes.push({mesh,base:mesh.rotation.z,phase:random(0,TAU),opacity});
-  });
- });
+function makeDistantGalaxy(v,index){
+ const [x,y,z,scale,tilt,arms,tint]=v,g=new THREE.Group();g.position.set(x,y,z);g.rotation.set(tilt*.38,tilt,tilt*.23);g.scale.setScalar(scale);
+ g.userData={baseScale:scale,phase:random(0,TAU),speed:random(.35,.8)};distantGroup.add(g);
+ const n=1000,p=new Float32Array(n*3),c=new Float32Array(n*3);
+ for(let i=0;i<n;i++){
+  const arm=i%arms,r=.08+Math.pow(Math.random(),1.25)*5.5,a=r*.78+arm*TAU/arms+randn()*(.045+r*.014);
+  const zoff=randn()*(.035+r*.025);p.set([Math.cos(a)*r,Math.sin(a)*r+randn()*(.07+r*.025),zoff],i*3);
+  const b=random(.45,1.35);c.set(tint.map(k=>k*b),i*3);
+ }
+ addPoints(g,p,c,.105,starTex,.9);
+ const coreN=220,cp=new Float32Array(coreN*3),cc=new Float32Array(coreN*3);
+ for(let i=0;i<coreN;i++){const a=random(0,TAU),r=Math.pow(Math.random(),2)*.7;cp.set([Math.cos(a)*r,Math.sin(a)*r,randn()*.04],i*3);cc.set([1,random(.75,1),random(.58,.9)],i*3)}
+ addPoints(g,cp,cc,.15,glow,.85);
+ addSprite(g,0,0,0,.9,.9,0xc8d9ff,.18);
+ return g;
 }
 function createGalaxy(){
  galaxyGroup=new THREE.Group();scene.add(galaxyGroup);
- // Disco principal: braços logarítmicos irregulares, variação de densidade e espessura.
- const count=76000,p=new Float32Array(count*3),c=new Float32Array(count*3);
- for(let i=0;i<count;i++){
-  const arm=i%4;
-  const r=1.05+Math.pow(Math.random(),1.58)*21.5;
-  const base=r*.405+arm*TAU/4;
-  const spread=(.055+r*.013)*(Math.random()<.72?1:2.2);
-  const a=base+random(-spread,spread);
-  const width=(.14+Math.pow(r/22,1.2)*1.55);
-  const off=random(-width,width);
-  const x=Math.cos(a)*r+Math.cos(a+Math.PI/2)*off;
-  const y=Math.sin(a)*r+Math.sin(a+Math.PI/2)*off;
-  const z=random(-1,1)*(0.18+r*.052)+Math.sin(a*2.1+r*.22)*.12;
-  p.set([x,y,z],i*3);
-  const t=r/22,v=Math.random(),color=t<.12?[1.75,1.55,1.08]:t<.3?(v<.6?[1.65,1.05,.55]:[1.35,.82,.62]):t<.56?(v<.52?[.68,.8,1.65]:[1.45,.55,1.05]):t<.82?(v<.55?[.48,.7,1.55]:[.85,.65,1.3]):[.38,.72,1.45];
-  const brightness=random(.38,1.42);c.set(color.map(k=>k*brightness),i*3);
+ // Volume central: bulge spheroidal, warm-white stars, not a flat disc.
+ const bulgeN=22000,bp=new Float32Array(bulgeN*3),bc=new Float32Array(bulgeN*3);
+ for(let i=0;i<bulgeN;i++){
+  const a=random(0,TAU),u=random(-1,1),q=Math.sqrt(1-u*u),r=Math.pow(Math.random(),1.65)*7.2;
+  bp.set([Math.cos(a)*q*r,Math.sin(a)*q*r, u*r*.58+randn()*.18],i*3);
+  const b=random(.45,1.25);bc.set([1.45*b,1.12*b,.76*b],i*3);
  }
- addPoints(galaxyGroup,p,c,.255,starTex,.98);
- // Halo estelar difuso, concentrado em direção ao centro e nos braços.
- const haloN=30000,hp=new Float32Array(haloN*3),hc=new Float32Array(haloN*3);
+ addPoints(galaxyGroup,bp,bc,.24,starTex,.96);
+ // Quatro braços espirais com espessura real e leve deformação vertical.
+ const armN=98000,ap=new Float32Array(armN*3),ac=new Float32Array(armN*3);
+ for(let i=0;i<armN;i++){
+  const arm=i%4,t=Math.pow(Math.random(),.78),r=2.6+t*23.5;
+  const base=r*.385+arm*TAU/4;
+  const angularWidth=.035+r*.009+(Math.random()<.12?.11:0);
+  const a=base+randn()*angularWidth;
+  const radial=randn()*(.22+r*.055);
+  const x=Math.cos(a)*r+Math.cos(a+Math.PI/2)*radial;
+  const y=Math.sin(a)*r+Math.sin(a+Math.PI/2)*radial;
+  const thickness=(.26+r*.075)*(1.0+Math.sin(a*2.3+r*.17)*.16);
+  const z=randn()*thickness+Math.sin(a*1.8+r*.28)*(.18+r*.025);
+  ap.set([x,y,z],i*3);ac.set(colorForArm(t,random(.55,1.35)),i*3);
+ }
+ addPoints(galaxyGroup,ap,ac,.24,starTex,1);
+ // Halo amplo e tridimensional, com estrelas velhas azuladas e brancas.
+ const haloN=36000,hp=new Float32Array(haloN*3),hc=new Float32Array(haloN*3);
  for(let i=0;i<haloN;i++){
-  const a=random(0,TAU),r=2+Math.pow(Math.random(),1.8)*23,spread=random(-.7,.7)*(r/22);
-  hp.set([Math.cos(a)*r,Math.sin(a)*r,random(-1.15,1.15)*(0.35+r*.025)],i*3);
-  const b=random(.08,.34)*(1-r/32);hc.set([.45*b,.52*b,.85*b],i*3);
+  const u=random(-1,1),a=random(0,TAU),q=Math.sqrt(1-u*u),r=5+Math.pow(Math.random(),.72)*29;
+  hp.set([Math.cos(a)*q*r,Math.sin(a)*q*r,u*r*.34],i*3);
+  const b=random(.08,.35)*(1-r/42);hc.set([.48*b,.61*b,.98*b],i*3);
  }
- addPoints(galaxyGroup,hp,hc,.19,glow,.38);
- // Poeira interestelar: filamentos escuros em corredores espirais, criados como vazios de estrelas
- // com nuvens de grãos muito discretos nas bordas.
- const dustN=42000,dp=new Float32Array(dustN*3),dc=new Float32Array(dustN*3);
+ addPoints(galaxyGroup,hp,hc,.19,glow,.5);
+ // Coroa de estrelas em órbitas inclinadas: revela a galáxia por cima e por baixo.
+ const crownN=12000,cp=new Float32Array(crownN*3),cc=new Float32Array(crownN*3);
+ for(let i=0;i<crownN;i++){
+  const a=random(0,TAU),r=random(8,27),z=randn()*(1.5+r*.12);
+  cp.set([Math.cos(a)*r,Math.sin(a)*r,z],i*3);
+  const b=random(.18,.58);cc.set([.48*b,.62*b,1.12*b],i*3);
+ }
+ addPoints(galaxyGroup,cp,cc,.15,starTex,.62);
+ // Filamentos escuros de poeira: partículas 3D, sem placas planas.
+ const dustN=52000,dp=new Float32Array(dustN*3),dc=new Float32Array(dustN*3);
  for(let i=0;i<dustN;i++){
-  const arm=i%4,r=random(4.5,21),a=r*.405+arm*TAU/4+random(-.17,.17);
-  const lane=random(-1,1),off=lane*(.34+r*.028);
-  dp.set([Math.cos(a)*r+Math.cos(a+Math.PI/2)*off,Math.sin(a)*r+Math.sin(a+Math.PI/2)*off,random(-1,1)*(0.24+r*.043)],i*3);
-  const b=random(.12,.38);dc.set([.22*b,.3*b,.48*b],i*3);
+  const arm=i%4,r=random(4.5,24),a=r*.385+arm*TAU/4+randn()*(.065+r*.006);
+  const lane=(Math.random()<.72?random(-.48,.48):random(-1.8,1.8))*(.45+r*.045);
+  const x=Math.cos(a)*r+Math.cos(a+Math.PI/2)*lane,y=Math.sin(a)*r+Math.sin(a+Math.PI/2)*lane;
+  const z=randn()*(.35+r*.075)+Math.sin(a*1.8+r*.28)*(.18+r*.025);
+  dp.set([x,y,z],i*3);const b=random(.12,.38);dc.set([.24*b,.31*b,.52*b],i*3);
  }
- addPoints(galaxyGroup,dp,dc,.19,dustTex,.4);
- // Nós de formação estelar: agrupamentos pequenos e irregulares, não pontos uniformes.
- const knots=2600,kp=new Float32Array(knots*3),kc=new Float32Array(knots*3);
- for(let i=0;i<knots;i++){
-  const arm=i%4,r=random(5,20),a=r*.405+arm*TAU/4+random(-.28,.28),off=random(-.8,.8);
-  kp.set([Math.cos(a)*r+Math.cos(a+Math.PI/2)*off,Math.sin(a)*r+Math.sin(a+Math.PI/2)*off,random(-1,1)*(0.28+r*.035)],i*3);
-  const warm=Math.random()<.58;kc.set(warm?[1.6,random(.35,.85),random(.25,.65)]:[.45,random(.65,1),1.65],i*3);
+ addPoints(galaxyGroup,dp,dc,.2,cloudTex,.38);
+ // Regiões HII: aglomerados quentes rosa, rubi, ciano e âmbar ao longo dos braços.
+ const knotN=4200,kp=new Float32Array(knotN*3),kc=new Float32Array(knotN*3);
+ for(let i=0;i<knotN;i++){
+  const arm=i%4,r=random(5,23),a=r*.385+arm*TAU/4+randn()*(.1+r*.008),off=randn()*(.45+r*.025);
+  kp.set([Math.cos(a)*r+Math.cos(a+Math.PI/2)*off,Math.sin(a)*r+Math.sin(a+Math.PI/2)*off,randn()*(.4+r*.06)],i*3);
+  const pick=Math.random(),col=pick<.36?[1.55,.38,.72]:pick<.68?[.38,.85,1.5]:[1.5,.78,.36],b=random(.35,1.15);kc.set(col.map(k=>k*b),i*3);
  }
- addPoints(galaxyGroup,kp,kc,.42,glow,.78);
- // Filamentos de poeira em placas texturizadas, discretas e alinhadas aos braços.
- for(let arm=0;arm<4;arm++){
-  for(let layer=0;layer<3;layer++){
-   const texture=makeDustLaneTexture(arm*7+layer);
-   const lane=new THREE.Mesh(new THREE.PlaneGeometry(25,3.1+layer*.55),new THREE.MeshBasicMaterial({map:texture,transparent:true,opacity:layer===1?.24:.15,depthWrite:false,side:THREE.DoubleSide}));
-   lane.rotation.set((layer-1)*.12,(layer-1)*.19,arm*TAU/4+.7+random(-.07,.07));
-   lane.position.set(random(-.18,.18),random(-.18,.18),(layer-1)*.72);galaxyGroup.add(lane);
-  }
+ addPoints(galaxyGroup,kp,kc,.38,glow,.82);
+ // Núcleo luminoso em volumes concêntricos.
+ addSprite(galaxyGroup,0,0,0,15,15,0xff9c58,.24);
+ addSprite(galaxyGroup,0,0,.12,9,9,0xffc77c,.28);
+ addSprite(galaxyGroup,0,0,.25,4.8,4.8,0xfff0ce,.42);
+ // Pequenos aglomerados de estrelas acima e abaixo do disco para leitura 360°.
+ const cloudN=9500,qp=new Float32Array(cloudN*3),qc=new Float32Array(cloudN*3);
+ for(let i=0;i<cloudN;i++){
+  const a=random(0,TAU),r=random(5,25),side=Math.random()<.5?-1:1,z=side*random(1.2,5.8);
+  qp.set([Math.cos(a)*r,Math.sin(a)*r,z],i*3);const b=random(.12,.42);qc.set([.55*b,.68*b,1.1*b],i*3);
  }
- // Núcleo quente em camadas; coração continua sendo o elemento central.
- addSprite(galaxyGroup,0,0,-.65,13.5,13.5,0xffa83d,.43);
- addSprite(galaxyGroup,0,0,-.4,8.5,8.5,0xffd17b,.36);
- addSprite(galaxyGroup,0,0,-.2,4.8,4.8,0xfff0c2,.26);
+ addPoints(galaxyGroup,qp,qc,.17,starTex,.55);
 }
-function makeDustLaneTexture(seed){
- let sv=seed+77;const rnd=()=>{sv=(sv*1103515245+12345)&0x7fffffff;return sv/0x7fffffff};
- return canvasTexture((x,s)=>{
-  x.clearRect(0,0,s,s);
-  for(let i=0;i<220;i++){
-   const px=rnd()*s,py=s*.5+(rnd()-.5)*s*.55,rx=8+rnd()*70,ry=2+rnd()*10;
-   const g=x.createRadialGradient(px,py,0,px,py,rx);g.addColorStop(0,`rgba(2,4,12,${.12+rnd()*.2})`);g.addColorStop(1,'rgba(2,4,12,0)');
-   x.fillStyle=g;x.save();x.translate(px,py);x.scale(1,ry/rx);x.beginPath();x.arc(0,0,rx,0,TAU);x.fill();x.restore();
+function createNebulae(){
+ nebulaGroup=new THREE.Group();scene.add(nebulaGroup);
+ const palettes=[
+  {color:0x6f65ff,x:-13,y:8,z:2,scale:11},{color:0x25a9e8,x:9,y:13,z:-2,scale:13},
+  {color:0xd64caa,x:13,y:-10,z:3,scale:12},{color:0xff874d,x:-17,y:-8,z:-3,scale:10},
+  {color:0x7652c9,x:-2,y:20,z:1,scale:14},{color:0x26a9b7,x:21,y:2,z:-2,scale:9},
+  {color:0xb84f86,x:-22,y:-1,z:4,scale:10}
+ ];
+ palettes.forEach((spec,index)=>{
+  const group=new THREE.Group();group.position.set(spec.x,spec.y,spec.z);group.userData={phase:random(0,TAU),speed:random(.08,.2)};nebulaGroup.add(group);
+  const n=1150,p=new Float32Array(n*3),c=new Float32Array(n*3);
+  const base=new THREE.Color(spec.color);
+  for(let i=0;i<n;i++){
+   const a=random(0,TAU),r=Math.pow(Math.random(),.62)*spec.scale;
+   p.set([Math.cos(a)*r,Math.sin(a)*r*.62,randn()*spec.scale*.28],i*3);
+   const col=base.clone().multiplyScalar(random(.35,1.2));c.set([col.r,col.g,col.b],i*3);
   }
- },256);
+  addPoints(group,p,c,.9,cloudTex,.17);
+  // Brumas suaves sobrepostas, cada sprite em plano com orientação diferente.
+  for(let j=0;j<7;j++){
+   const s=addSprite(group,randn()*spec.scale*.28,randn()*spec.scale*.2,randn()*spec.scale*.18,
+    spec.scale*random(1.1,2.1),spec.scale*random(.5,1.15),spec.color,random(.025,.075),cloudTex);
+   s.material.depthWrite=false;
+  }
+  group.rotation.set(random(-.7,.7),random(-.7,.7),random(0,TAU));nebulaSprites.push(group);
+ });
 }
 function heartInside(x,y){return Math.pow(x*x+y*y-1,3)-x*x*y*y*y<=0}
 function createHeart(){
- heartGroup=new THREE.Group();
- const pts=[],cols=[];
- // Distribuição uniforme por rejeição dentro da silhueta matemática do coração.
- for(let i=0;i<9800;i++){
+ heartGroup=new THREE.Group();const pts=[],cols=[];
+ for(let i=0;i<10500;i++){
   let x,y,tries=0;do{x=random(-1.38,1.38);y=random(-1.28,1.28);tries++}while(!heartInside(x,y)&&tries<100);
-  if(tries>=100)continue;
-  const edge=Math.random()<.34,b=edge?random(1.08,1.2):random(.82,1.04),z=random(-.14,.14);
-  pts.push(x*2.02*b,y*1.92*b,z);
-  const brightness=random(.55,1.5);cols.push(1.8*brightness,1.16*brightness,.32*brightness);
+  if(tries>=100)continue;const edge=Math.random()<.34,b=edge?random(1.08,1.2):random(.82,1.04);
+  pts.push(x*2.02*b,y*1.92*b,randn()*.12);const k=random(.55,1.5);cols.push(1.8*k,1.16*k,.32*k);
  }
  addPoints(heartGroup,new Float32Array(pts),new Float32Array(cols),.095,starTex,1);
- // Estrelas individuais mais brilhantes, espalhadas pela forma.
  const twinkles=new THREE.Group();
- for(let i=0;i<72;i++){
+ for(let i=0;i<86;i++){
   let x,y,tries=0;do{x=random(-1.3,1.3);y=random(-1.2,1.2);tries++}while(!heartInside(x,y)&&tries<100);
   const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:i%5===0?0xfff6d7:0xffc34d,transparent:true,opacity:random(.45,.95),blending:THREE.AdditiveBlending,depthWrite:false}));
-  m.position.set(x*2.02,y*1.92,random(.12,.28));const s=random(.12,.34);m.scale.set(s,s,1);m.userData={phase:random(0,TAU),base:s};twinkles.add(m);
+  m.position.set(x*2.02,y*1.92,random(.12,.32));const s=random(.12,.34);m.scale.set(s,s,1);m.userData={phase:random(0,TAU),base:s};twinkles.add(m);
  }
  heartGroup.add(twinkles);heartGroup.userData.twinkles=twinkles;
- addSprite(heartGroup,0,0,-.32,7.4,7.4,0xffc04b,.55);
- heartGroup.position.set(0,0,1.35);scene.add(heartGroup);
+ addSprite(heartGroup,0,0,-.32,7.4,7.4,0xffc04b,.55);heartGroup.position.set(0,0,1.35);scene.add(heartGroup);
 }
 function createPhotos(){
- const loader=new THREE.TextureLoader(),emojis=['🐱','🕷️','🐱‍👤','🕸️','🎀'];
+ const loader=new THREE.TextureLoader(),fallback=['🐱','🕷️','🐱‍👤','🕸️','🎀'];
  photoFiles.forEach((file,i)=>{
-  const mat=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,transparent:true,opacity:1});
+  const mat=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,transparent:true});
   loader.load(file,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),4);mat.map=t;mat.needsUpdate=true},undefined,()=>{
-   const tex=canvasTexture(x=>{x.fillStyle='#351027';x.fillRect(0,0,256,256);x.font='120px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(emojis[i%emojis.length],128,128)});
-   mat.map=tex;mat.needsUpdate=true;
+   mat.map=canvasTexture(x=>{x.fillStyle='#351027';x.fillRect(0,0,256,256);x.font='120px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(fallback[i%fallback.length],128,128)});mat.needsUpdate=true;
   });
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.45,1.45),mat),arm=i%4,r=random(9,18.5),angle=arm*TAU/4+r*.405+random(-.62,.62),size=random(.82,1.12);
-  mesh.position.set(Math.cos(angle)*r,Math.sin(angle)*r,random(-.7,.7));mesh.scale.setScalar(size);
-  mesh.userData={r,a:angle,z:mesh.position.z,phase:random(0,TAU),orbitSpeed:random(-.028,.028),floatSpeed:random(.32,.72),floatAmplitude:random(.12,.35),radialAmplitude:random(.1,.26),tilt:random(-.2,.2),baseScale:size,phrase:phrases[i]};
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),mat),arm=i%4,r=random(10,20),angle=arm*TAU/4+r*.385+random(-.58,.58),size=random(.82,1.12);
+  mesh.position.set(Math.cos(angle)*r,Math.sin(angle)*r,random(-1.2,1.2));mesh.scale.setScalar(size);
+  mesh.userData={r,a:angle,z:mesh.position.z,phase:random(0,TAU),orbitSpeed:random(-.018,.018),floatSpeed:random(.32,.72),floatAmplitude:random(.2,.5),radialAmplitude:random(.1,.3),tilt:random(-.2,.2),baseScale:size,phrase:phrases[i]};
   galaxyGroup.add(mesh);photoMeshes.push(mesh);
  });
 }
 function init(){
  if(!window.THREE)throw new Error('A biblioteca 3D não carregou. Verifique sua conexão com a internet.');
  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
- renderer.setClearColor(0x03040b,0);
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);
- renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
- scene=new THREE.Scene();scene.background=null;scene.fog=new THREE.FogExp2(0x03040b,.00022);
- camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);camera.position.set(0,0,39);
- scene.add(new THREE.AmbientLight(0x777baf,.52));
- const gold=new THREE.PointLight(0xffc36b,19,60);gold.position.set(0,0,4);scene.add(gold);
- const blue=new THREE.PointLight(0x347bff,5,85);blue.position.set(-15,8,-12);scene.add(blue);
+ renderer.setClearColor(0x03040b,0);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);
+ renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+ scene=new THREE.Scene();scene.background=null;scene.fog=new THREE.FogExp2(0x03040b,.00019);
+ camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,650);
+ scene.add(new THREE.AmbientLight(0x777baf,.45));
+ const gold=new THREE.PointLight(0xffc36b,15,70);gold.position.set(0,0,4);scene.add(gold);
+ const blue=new THREE.PointLight(0x347bff,5,90);blue.position.set(-15,8,-12);scene.add(blue);
  createBackground();createNebulae();createGalaxy();createHeart();createPhotos();animate();
- setTimeout(()=>{loading.style.opacity='0'},1800);
+ setTimeout(()=>loading.style.opacity='0',2200);
 }
 function animate(){
- requestAnimationFrame(animate);
- const delta=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
- rotX+=(targetX-rotX)*Math.min(delta*3.5,1);rotY+=(targetY-rotY)*Math.min(delta*3.5,1);rotZ+=(targetZ-rotZ)*Math.min(delta*3.5,1);
- galaxyGroup.rotation.x=rotX+Math.sin(t*.09)*.009;galaxyGroup.rotation.y=rotY;galaxyGroup.rotation.z=rotZ-t*.0065;
- nebulaMeshes.forEach(n=>{n.mesh.rotation.z=n.base+Math.sin(t*.1+n.phase)*.012;n.mesh.material.opacity=n.opacity*(.92+Math.sin(t*.22+n.phase)*.08)});
- deepField.rotation.y=t*.00016;deepField.rotation.x=Math.sin(t*.035)*.0015;
- if(twinkleField)twinkleField.children.forEach(s=>{const v=.5+.5*Math.sin(t*s.userData.speed+s.userData.phase);s.material.opacity=s.userData.baseOpacity*(.28+v*.95);const k=s.userData.baseSize*(.78+v*.42);s.scale.set(k,k,1)});
- distantGroup.rotation.y=Math.sin(t*.018)*.003;
- farGalaxies.forEach(g=>{const pulse=.975+.025*Math.sin(t*g.userData.pulseSpeed+g.userData.phase);g.scale.setScalar(g.userData.baseScale*pulse);g.children.forEach(o=>{if(o.material&&'opacity'in o.material)o.material.opacity*=1})});
- const pulse=1+Math.sin(t*1.65)*.028,beat=1+Math.pow(Math.max(0,Math.sin(t*2.4)),8)*.045;
- heartGroup.scale.setScalar(beat);heartGroup.quaternion.copy(camera.quaternion);
+ requestAnimationFrame(animate);const delta=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ // Estrutura galáctica e fundo permanecem estáveis: não há rotação automática.
+ nebulaSprites.forEach(g=>{g.rotation.z=g.userData.baseRotation||g.rotation.z});
+ twinkleStars.forEach(s=>{const v=.5+.5*Math.sin(t*s.userData.speed+s.userData.phase),k=s.userData.size*(.78+v*.42);s.material.opacity=s.userData.base*(.22+v*.95);s.scale.set(k,k,1)});
+ farGalaxies.forEach(g=>{const pulse=.91+.09*(.5+.5*Math.sin(t*g.userData.speed+g.userData.phase));g.scale.setScalar(g.userData.baseScale*pulse)});
+ const beat=1+Math.pow(Math.max(0,Math.sin(t*2.4)),8)*.045;heartGroup.scale.setScalar(beat);heartGroup.quaternion.copy(camera.quaternion);
  heartGroup.userData.twinkles.children.forEach(s=>{const v=.5+.5*Math.sin(t*1.7+s.userData.phase);s.material.opacity=.34+v*.58;const k=s.userData.base*(.8+v*.55);s.scale.set(k,k,1)});
  const heartGlow=heartGroup.children[heartGroup.children.length-1];if(heartGlow&&heartGlow.material)heartGlow.material.opacity=.46+Math.sin(t*1.65)*.07;
- farGalaxies.forEach((g,i)=>{g.rotation.z+=delta*(i%2?.00035:-.00025)});
  photoMeshes.forEach(m=>{
   const p=m.userData,a=p.a+Math.sin(t*p.floatSpeed+p.phase)*.13+t*p.orbitSpeed,r=p.r+Math.sin(t*.5+p.phase)*p.radialAmplitude,side=Math.cos(t*.4+p.phase)*.2;
   m.position.set(Math.cos(a)*r+Math.cos(a+Math.PI/2)*side,Math.sin(a)*r+Math.sin(a+Math.PI/2)*side,p.z+Math.sin(t*p.floatSpeed*1.2+p.phase)*p.floatAmplitude);
-  m.lookAt(camera.position);m.rotateZ(Math.sin(t*.52+p.phase)*p.tilt+Math.sin(t*.4+p.phase)*.025);m.scale.setScalar(p.baseScale*(1+Math.sin(t*.75+p.phase)*.018));
+  m.lookAt(camera.position);m.rotateZ(Math.sin(t*.52+p.phase)*p.tilt);m.scale.setScalar(p.baseScale*(1+Math.sin(t*.75+p.phase)*.018));
  });
- cameraYaw+=(targetCameraYaw-cameraYaw)*Math.min(delta*4,1);cameraPitch+=(targetCameraPitch-cameraPitch)*Math.min(delta*4,1);cameraDistance+=(targetCameraDistance-cameraDistance)*Math.min(delta*4,1);
- const cp=Math.cos(cameraPitch);camera.position.set(Math.sin(cameraYaw)*cp*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*cp*cameraDistance);camera.lookAt(0,0,0);heartGroup.quaternion.copy(camera.quaternion);
+ cameraYaw+=(targetCameraYaw-cameraYaw)*Math.min(delta*5,1);cameraPitch+=(targetCameraPitch-cameraPitch)*Math.min(delta*5,1);cameraDistance+=(targetCameraDistance-cameraDistance)*Math.min(delta*5,1);
+ const cp=Math.cos(cameraPitch);camera.position.set(Math.sin(cameraYaw)*cp*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*cp*cameraDistance);camera.lookAt(0,0,0);
  renderer.render(scene,camera);
 }
 function updatePointer(e){mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1}
@@ -357,13 +326,24 @@ function hitPhoto(e){
  tooltip.textContent=obj.userData.phrase;tooltip.style.left=((point.x*.5+.5)*innerWidth)+'px';tooltip.style.top=((-point.y*.5+.5)*innerHeight)+'px';tooltip.classList.add('show');
  clearTimeout(hitPhoto.timer);hitPhoto.timer=setTimeout(()=>tooltip.classList.remove('show'),3000);
 }
-function gesture(){const pts=Array.from(pointers.values()).slice(0,2);if(pts.length<2)return null;return{cx:(pts[0].x+pts[1].x)/2,cy:(pts[0].y+pts[1].y)/2,distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)}}
-function resetGesture(){const d=gesture();if(d){lastGestureCenter={x:d.cx,y:d.cy};lastPinchDistance=d.distance}else{lastGestureCenter=null;lastPinchDistance=0}}
-canvas.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}if(pointers.size===1){dragDistance=0;tapCandidate=true}if(pointers.size>=2){tapCandidate=false;resetGesture()}});
-canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const p=pointers.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(pointers.size===1){dragDistance+=Math.abs(dx)+Math.abs(dy);if(dragDistance>9)tapCandidate=false;targetZ+=dx*.0065;targetX+=dy*.0065}else if(pointers.size>=2){const d=gesture();if(!d)return;if(lastGestureCenter){targetCameraYaw-=(d.cx-lastGestureCenter.x)*.0045;targetCameraPitch+=(d.cy-lastGestureCenter.y)*.0045;targetCameraPitch=clamp(targetCameraPitch,-Math.PI*.94,Math.PI*.94);targetCameraDistance=clamp(targetCameraDistance-(d.distance-lastPinchDistance)*.035,22,105)}lastGestureCenter={x:d.cx,y:d.cy};lastPinchDistance=d.distance}});
+function gesture(){const pts=Array.from(pointers.values()).slice(0,2);if(pts.length<2)return null;return{distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)}}
+function resetGesture(){const d=gesture();lastPinchDistance=d?d.distance:0}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button!==undefined&&e.button!==0)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+ if(pointers.size===1){dragDistance=0;tapCandidate=true}if(pointers.size>=2){tapCandidate=false;resetGesture()}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;const p=pointers.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(pointers.size===1){dragDistance+=Math.abs(dx)+Math.abs(dy);if(dragDistance>9)tapCandidate=false;targetCameraYaw-=dx*.006;targetCameraPitch+=dy*.006;targetCameraPitch=clamp(targetCameraPitch,-1.52,1.52)}
+ else if(pointers.size>=2){const d=gesture();if(!d)return;
+  targetCameraDistance=clamp(targetCameraDistance-(d.distance-lastPinchDistance)*.045,18,145);
+  lastPinchDistance=d.distance;
+ }
+});
 function finishPointer(e){if(!pointers.has(e.pointerId))return;if(pointers.size===1&&tapCandidate&&dragDistance<9)hitPhoto(e);pointers.delete(e.pointerId);tapCandidate=false;resetGesture()}
 canvas.addEventListener('pointerup',finishPointer);canvas.addEventListener('pointercancel',finishPointer);canvas.addEventListener('lostpointercapture',finishPointer);
-canvas.addEventListener('wheel',e=>{e.preventDefault();targetCameraDistance=clamp(targetCameraDistance+e.deltaY*.03,22,105)},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();targetCameraDistance=clamp(targetCameraDistance+e.deltaY*.035,18,145)},{passive:false});
 $('envelope-btn').addEventListener('click',()=>$('letter-modal').classList.add('open'));
 $('close-letter').addEventListener('click',()=>$('letter-modal').classList.remove('open'));
 $('letter-modal').addEventListener('click',e=>{if(e.target===$('letter-modal'))$('letter-modal').classList.remove('open')});
@@ -371,7 +351,8 @@ $('music-toggle').addEventListener('click',async function(){
  try{
   if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();
   if(playing){oscillators.forEach(o=>{try{o.stop()}catch(_){}});oscillators=[];playing=false;this.textContent='🔇';return}
-  [261.63,329.63,392,523.25].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,audioCtx.currentTime);g.gain.linearRampToValueAtTime(.016/(i+1),audioCtx.currentTime+2);o.connect(g);g.connect(audioCtx.destination);o.start();oscillators.push(o)});playing=true;this.textContent='🔊';
+  [261.63,329.63,392,523.25].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,audioCtx.currentTime);g.gain.linearRampToValueAtTime(.016/(i+1),audioCtx.currentTime+2);o.connect(g);g.connect(audioCtx.destination);o.start();oscillators.push(o)});
+  playing=true;this.textContent='🔊';
  }catch(err){this.textContent='⚠️';console.warn('Áudio indisponível:',err)}
 });
 function startExperience(){
@@ -380,7 +361,7 @@ function startExperience(){
 }
 opening.addEventListener('click',startExperience,{once:true});
 opening.addEventListener('touchstart',e=>{e.preventDefault();startExperience()},{passive:false,once:true});
-addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))});
+addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,2))});
 });
 </script>
 </body>
