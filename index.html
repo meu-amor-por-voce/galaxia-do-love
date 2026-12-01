@@ -1,1427 +1,647 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
 <meta charset="UTF-8">
-
-<meta
-    name="viewport"
-    content="width=device-width,
-             initial-scale=1.0,
-             maximum-scale=1.0,
-             user-scalable=no,
-             viewport-fit=cover"
->
-
-<meta name="theme-color" content="#020107">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#020108">
 <title>Para Você ❤️</title>
 
 <style>
-
-/* =========================================================
-   RESET
-========================================================= */
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  -webkit-tap-highlight-color:transparent;
 }
 
-html,
-body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#020108;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
 }
 
-body {
-    position: fixed;
-    inset: 0;
-
-    background:
-        radial-gradient(
-            circle at center,
-            #0b0617 0%,
-            #04020b 48%,
-            #010107 100%
-        );
-
-    color: #fff;
-
-    font-family:
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        Roboto,
-        Arial,
-        sans-serif;
-
-    user-select: none;
-    -webkit-user-select: none;
-
-    touch-action: none;
-
-    overscroll-behavior: none;
+body{
+  position:fixed;
+  inset:0;
+  color:#fff;
 }
 
-
-/* =========================================================
-   CANVAS
-========================================================= */
-
-#galaxyCanvas {
-    position: fixed;
-    inset: 0;
-
-    width: 100vw;
-    height: 100vh;
-
-    display: block;
-
-    z-index: 1;
-
-    cursor: grab;
+button{
+  font-family:inherit;
 }
 
-#galaxyCanvas:active {
-    cursor: grabbing;
+#app{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 48%,rgba(77,28,91,.18) 0%,rgba(12,4,20,.08) 38%,rgba(2,1,8,1) 78%);
 }
 
-
-/* =========================================================
-   TELA DE ABERTURA
-========================================================= */
-
-#openingScreen {
-    position: fixed;
-    inset: 0;
-
-    z-index: 1000;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background:
-        radial-gradient(
-            circle at 50% 48%,
-            rgba(120, 45, 120, .18) 0%,
-            rgba(18, 6, 30, .45) 32%,
-            rgba(1, 1, 7, .98) 78%
-        );
-
-    transition:
-        opacity .9s ease,
-        visibility .9s ease;
+#galaxyCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  touch-action:none;
 }
 
-#openingScreen.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
+/* =========================
+   ABERTURA
+========================= */
+
+#openingScreen{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 46%,rgba(62,18,78,.34) 0%,rgba(10,3,16,.72) 40%,#020108 82%);
+  opacity:1;
+  visibility:visible;
+  transition:opacity .9s ease,visibility .9s ease;
 }
 
-
-/* =========================================================
-   ESTRELAS DA ABERTURA
-========================================================= */
-
-.opening-stars {
-    position: absolute;
-    inset: 0;
-
-    background-image:
-        radial-gradient(
-            circle at 10% 20%,
-            rgba(255,255,255,.85) 0 1px,
-            transparent 2px
-        ),
-
-        radial-gradient(
-            circle at 23% 72%,
-            rgba(255,220,245,.8) 0 1px,
-            transparent 2px
-        ),
-
-        radial-gradient(
-            circle at 38% 28%,
-            rgba(255,255,255,.7) 0 1px,
-            transparent 2px
-        ),
-
-        radial-gradient(
-            circle at 51% 81%,
-            rgba(255,255,255,.8) 0 1px,
-            transparent 2px
-        ),
-
-        radial-gradient(
-            circle at 69% 23%,
-            rgba(255,225,245,.85) 0 1px,
-            transparent 2px
-        ),
-
-        radial-gradient(
-            circle at 81% 64%,
-            rgba(255,255,255,.75) 0 1px,
-            transparent 2px
-        ),
-
-        radial-gradient(
-            circle at 92% 32%,
-            rgba(255,225,245,.7) 0 1px,
-            transparent 2px
-        );
-
-    opacity: .55;
-
-    animation:
-        starsPulse 4s ease-in-out infinite alternate;
+#openingScreen.hidden{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
 }
 
-@keyframes starsPulse {
-
-    from {
-        opacity: .30;
-    }
-
-    to {
-        opacity: .72;
-    }
-
+.opening-stars{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
 }
 
-
-/* =========================================================
-   HALO
-========================================================= */
-
-.opening-halo {
-    position: absolute;
-
-    width: min(80vw, 460px);
-    height: min(80vw, 460px);
-
-    border-radius: 50%;
-
-    background:
-        radial-gradient(
-            circle,
-            rgba(255, 85, 175, .13) 0%,
-            rgba(190, 60, 145, .07) 35%,
-            transparent 72%
-        );
-
-    filter: blur(12px);
-
-    animation:
-        haloPulse 4s ease-in-out infinite;
+.opening-star{
+  position:absolute;
+  width:2px;
+  height:2px;
+  border-radius:50%;
+  background:#fff;
+  opacity:.35;
+  animation:twinkle 3s ease-in-out infinite;
 }
 
-@keyframes haloPulse {
+.opening-star:nth-child(1){left:10%;top:18%;animation-delay:.2s}
+.opening-star:nth-child(2){left:24%;top:42%;animation-delay:1.2s}
+.opening-star:nth-child(3){left:71%;top:23%;animation-delay:1.7s}
+.opening-star:nth-child(4){left:84%;top:45%;animation-delay:.8s}
+.opening-star:nth-child(5){left:17%;top:76%;animation-delay:2s}
+.opening-star:nth-child(6){left:76%;top:78%;animation-delay:1.3s}
+.opening-star:nth-child(7){left:52%;top:12%;animation-delay:2.4s}
+.opening-star:nth-child(8){left:91%;top:61%;animation-delay:.5s}
+.opening-star:nth-child(9){left:43%;top:84%;animation-delay:1.5s}
+.opening-star:nth-child(10){left:7%;top:54%;animation-delay:2.2s}
+.opening-star:nth-child(11){left:61%;top:67%;animation-delay:.9s}
+.opening-star:nth-child(12){left:33%;top:28%;animation-delay:1.9s}
 
-    0%,
-    100% {
-        transform: scale(.92);
-        opacity: .60;
-    }
-
-    50% {
-        transform: scale(1.08);
-        opacity: 1;
-    }
-
+@keyframes twinkle{
+  0%,100%{opacity:.12;transform:scale(.7)}
+  50%{opacity:.9;transform:scale(1.5)}
 }
 
-
-/* =========================================================
-   CONTEÚDO
-========================================================= */
-
-.opening-content {
-    position: relative;
-    z-index: 5;
-
-    width: 100%;
-
-    display: flex;
-    flex-direction: column;
-
-    align-items: center;
-    justify-content: center;
-
-    text-align: center;
-
-    padding: 30px;
+.opening-content{
+  position:relative;
+  z-index:2;
+  width:min(90vw,520px);
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
 }
 
-
-/* =========================================================
-   CORAÇÃO
-========================================================= */
-
-.opening-heart {
-    width: 120px;
-    height: 120px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    margin-bottom: 25px;
-
-    font-size: 76px;
-
-    color: #ff8bc8;
-
-    text-shadow:
-        0 0 12px rgba(255,90,175,.95),
-        0 0 30px rgba(255,65,160,.75),
-        0 0 70px rgba(255,50,150,.45);
-
-    animation:
-        heartBeat 1.7s ease-in-out infinite;
+.opening-heart{
+  width:88px;
+  height:88px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:60px;
+  margin-bottom:22px;
+  animation:heartPulse 2.2s ease-in-out infinite;
+  filter:
+    drop-shadow(0 0 8px rgba(255,60,120,.95))
+    drop-shadow(0 0 28px rgba(255,40,100,.65))
+    drop-shadow(0 0 58px rgba(255,20,100,.30));
 }
 
-@keyframes heartBeat {
-
-    0%,
-    100% {
-        transform: scale(1);
-    }
-
-    14% {
-        transform: scale(1.12);
-    }
-
-    28% {
-        transform: scale(1);
-    }
-
-    42% {
-        transform: scale(1.08);
-    }
-
-    70% {
-        transform: scale(1);
-    }
-
+@keyframes heartPulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.08)}
 }
 
-
-/* =========================================================
-   TÍTULO
-========================================================= */
-
-.opening-title {
-    font-size:
-        clamp(
-            30px,
-            9vw,
-            60px
-        );
-
-    font-weight: 300;
-
-    letter-spacing: 3px;
-
-    color: #fff;
-
-    text-shadow:
-        0 0 15px rgba(255,255,255,.22),
-        0 0 35px rgba(255,100,180,.22);
-
-    margin-bottom: 10px;
+.opening-title{
+  color:#fff;
+  font-size:clamp(40px,11vw,72px);
+  line-height:1;
+  font-weight:750;
+  letter-spacing:-1.5px;
+  text-shadow:0 0 30px rgba(255,80,150,.22);
+  margin-bottom:12px;
 }
 
-.opening-subtitle {
-    font-size: 10px;
-
-    letter-spacing: 3px;
-
-    text-transform: uppercase;
-
-    color: rgba(255,255,255,.52);
-
-    margin-bottom: 34px;
+.opening-subtitle{
+  color:rgba(255,255,255,.58);
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:3.5px;
+  text-transform:uppercase;
+  margin-bottom:31px;
 }
 
-
-/* =========================================================
-   BOTÃO INICIAL
-========================================================= */
-
-#startButton {
-    position: relative;
-    z-index: 20;
-
-    appearance: none;
-    -webkit-appearance: none;
-
-    border: 1px solid rgba(255,160,215,.38);
-
-    background:
-        linear-gradient(
-            135deg,
-            rgba(255,255,255,.08),
-            rgba(255,80,170,.10)
-        );
-
-    color: #fff;
-
-    padding: 15px 27px;
-
-    border-radius: 999px;
-
-    font-size: 11px;
-
-    font-weight: 500;
-
-    letter-spacing: 2px;
-
-    text-transform: uppercase;
-
-    cursor: pointer;
-
-    touch-action: manipulation;
-
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-
-    box-shadow:
-        0 0 22px rgba(255,80,170,.12),
-        inset 0 0 15px rgba(255,255,255,.025);
-
-    transition:
-        transform .2s ease,
-        box-shadow .2s ease,
-        background .2s ease;
+#startButton{
+  min-width:180px;
+  min-height:50px;
+  padding:14px 25px;
+  border:1px solid rgba(255,150,200,.34);
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,75,145,.18),rgba(125,55,170,.18));
+  color:#fff;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+  box-shadow:
+    0 0 22px rgba(255,50,130,.15),
+    inset 0 0 18px rgba(255,255,255,.025);
+  cursor:pointer;
+  touch-action:manipulation;
+  user-select:none;
 }
 
-#startButton:hover {
-
-    background:
-        rgba(255,100,180,.13);
-
-    box-shadow:
-        0 0 35px rgba(255,80,170,.22);
-
+#startButton:active{
+  transform:scale(.94);
 }
 
-#startButton:active {
-
-    transform: scale(.94);
-
+#startButton:disabled{
+  opacity:.65;
 }
 
-
-/* =========================================================
+/* =========================
    INTERFACE
-========================================================= */
+========================= */
 
-#ui {
-    position: fixed;
-    inset: 0;
-
-    z-index: 10;
-
-    pointer-events: none;
-
-    opacity: 0;
-
-    transition:
-        opacity 1s ease;
+#mainInterface{
+  position:absolute;
+  inset:0;
+  z-index:10;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 1s ease;
 }
 
-#ui.visible {
-    opacity: 1;
+#mainInterface.visible{
+  opacity:1;
 }
 
-
-/* =========================================================
-   TÍTULO PRINCIPAL
-========================================================= */
-
-#mainTitle {
-    position: absolute;
-
-    top:
-        max(
-            28px,
-            env(safe-area-inset-top)
-        );
-
-    left: 50%;
-
-    transform: translateX(-50%);
-
-    width: 100%;
-
-    text-align: center;
-
-    pointer-events: none;
-
-    padding: 0 15px;
+.top-title{
+  position:absolute;
+  top:max(22px,env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  font-size:clamp(25px,7vw,44px);
+  font-weight:750;
+  letter-spacing:-.5px;
+  text-shadow:
+    0 0 12px rgba(255,255,255,.15),
+    0 0 35px rgba(255,70,150,.24);
 }
 
-.title-main {
-
-    font-size:
-        clamp(
-            28px,
-            8vw,
-            58px
-        );
-
-    font-weight: 300;
-
-    letter-spacing: 4px;
-
-    text-shadow:
-        0 0 15px rgba(255,255,255,.25),
-        0 0 35px rgba(255,90,170,.20);
+.top-title span{
+  color:#ff8bb9;
+  text-shadow:
+    0 0 9px rgba(255,70,140,.8),
+    0 0 28px rgba(255,40,120,.5);
 }
 
-.title-heart {
-
-    display: inline-block;
-
-    color: #ff8bc8;
-
-    text-shadow:
-        0 0 10px rgba(255,80,170,.9),
-        0 0 30px rgba(255,70,160,.55);
-
-    animation:
-        miniHeart 1.8s ease-in-out infinite;
+.control{
+  position:absolute;
+  z-index:20;
+  width:48px;
+  height:48px;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:50%;
+  background:rgba(12,7,20,.55);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:19px;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  box-shadow:0 0 20px rgba(255,50,130,.08);
+  cursor:pointer;
+  pointer-events:auto;
+  touch-action:manipulation;
 }
 
-@keyframes miniHeart {
-
-    0%,
-    100% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.13);
-    }
-
+.control:active{
+  transform:scale(.9);
 }
 
-.title-sub {
-
-    margin-top: 7px;
-
-    font-size: 9px;
-
-    letter-spacing: 4px;
-
-    color: rgba(255,255,255,.34);
-
-    text-transform: uppercase;
+#musicButton{
+  right:18px;
+  top:max(18px,env(safe-area-inset-top));
 }
 
-
-/* =========================================================
-   DICA
-========================================================= */
-
-#gestureHint {
-
-    position: absolute;
-
-    left: 50%;
-
-    bottom:
-        max(
-            20px,
-            env(safe-area-inset-bottom)
-        );
-
-    transform: translateX(-50%);
-
-    width: calc(100% - 40px);
-
-    max-width: 420px;
-
-    text-align: center;
-
-    color: rgba(255,255,255,.43);
-
-    font-size: 10px;
-
-    letter-spacing: 1px;
-
-    transition:
-        opacity .5s ease,
-        transform .5s ease;
+#letterButton{
+  left:18px;
+  top:max(18px,env(safe-area-inset-top));
 }
 
-#gestureHint.hide {
-
-    opacity: 0;
-
-    transform:
-        translateX(-50%)
-        translateY(12px);
-
+.hint{
+  position:absolute;
+  left:50%;
+  bottom:max(24px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:92%;
+  text-align:center;
+  color:rgba(255,255,255,.48);
+  font-size:8px;
+  font-weight:650;
+  letter-spacing:2px;
+  text-transform:uppercase;
 }
 
-.hint-line {
-
-    display: inline-block;
-
-    padding: 9px 14px;
-
-    border-radius: 999px;
-
-    background: rgba(0,0,0,.18);
-
-    border:
-        1px solid
-        rgba(255,255,255,.05);
-
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+#photoTooltip{
+  position:fixed;
+  left:50%;
+  bottom:74px;
+  transform:translate(-50%,12px);
+  z-index:100;
+  max-width:82vw;
+  padding:10px 16px;
+  border:1px solid rgba(255,150,200,.18);
+  border-radius:999px;
+  background:rgba(8,3,14,.76);
+  color:rgba(255,255,255,.88);
+  font-size:10px;
+  font-weight:600;
+  text-align:center;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;
 }
 
-
-/* =========================================================
-   BOTÕES
-========================================================= */
-
-.control-buttons {
-
-    position: absolute;
-
-    right:
-        max(
-            16px,
-            env(safe-area-inset-right)
-        );
-
-    bottom:
-        max(
-            16px,
-            env(safe-area-inset-bottom)
-        );
-
-    display: flex;
-
-    gap: 9px;
-
-    pointer-events: auto;
+#photoTooltip.show{
+  opacity:1;
+  transform:translate(-50%,0);
 }
 
-.control-button {
-
-    width: 46px;
-    height: 46px;
-
-    border-radius: 50%;
-
-    border:
-        1px solid
-        rgba(255,255,255,.12);
-
-    background:
-        rgba(8,4,16,.62);
-
-    color: #fff;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    font-size: 19px;
-
-    cursor: pointer;
-
-    touch-action: manipulation;
-
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-
-    transition:
-        transform .2s ease,
-        background .2s ease;
-}
-
-.control-button:active {
-
-    transform: scale(.90);
-
-}
-
-
-/* =========================================================
-   TOOLTIP
-========================================================= */
-
-#photoTooltip {
-
-    position: fixed;
-
-    left: 50%;
-
-    bottom: 82px;
-
-    transform:
-        translateX(-50%)
-        translateY(10px);
-
-    max-width: 85vw;
-
-    padding: 10px 15px;
-
-    border-radius: 14px;
-
-    background:
-        rgba(8,3,15,.82);
-
-    border:
-        1px solid
-        rgba(255,150,210,.18);
-
-    color: rgba(255,255,255,.92);
-
-    font-size: 12px;
-
-    text-align: center;
-
-    opacity: 0;
-
-    pointer-events: none;
-
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-
-    transition:
-        opacity .3s ease,
-        transform .3s ease;
-
-    z-index: 30;
-}
-
-#photoTooltip.show {
-
-    opacity: 1;
-
-    transform:
-        translateX(-50%)
-        translateY(0);
-
-}
-
-
-/* =========================================================
+/* =========================
    CARTA
-========================================================= */
+========================= */
 
-#letterModal {
-
-    position: fixed;
-
-    inset: 0;
-
-    z-index: 200;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    padding: 24px;
-
-    background:
-        rgba(1,0,7,.70);
-
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-
-    opacity: 0;
-
-    visibility: hidden;
-
-    pointer-events: none;
-
-    transition:
-        opacity .35s ease,
-        visibility .35s ease;
+#letterModal{
+  position:fixed;
+  inset:0;
+  z-index:500;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:rgba(0,0,0,.68);
+  backdrop-filter:blur(9px);
+  -webkit-backdrop-filter:blur(9px);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .3s ease,visibility .3s ease;
 }
 
-#letterModal.open {
-
-    opacity: 1;
-
-    visibility: visible;
-
-    pointer-events: auto;
-
+#letterModal.open{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
 }
 
-.letter-card {
-
-    position: relative;
-
-    width: min(92vw, 590px);
-
-    max-height: 82vh;
-
-    overflow-y: auto;
-
-    padding:
-        38px 28px 32px;
-
-    border-radius: 26px;
-
-    border:
-        1px solid
-        rgba(255,160,215,.20);
-
-    background:
-        linear-gradient(
-            145deg,
-            rgba(25,9,33,.96),
-            rgba(6,3,13,.98)
-        );
-
-    box-shadow:
-        0 30px 100px rgba(0,0,0,.58),
-        0 0 70px rgba(255,70,170,.10);
-
-    transform:
-        translateY(20px)
-        scale(.96);
-
-    transition:
-        transform .4s ease;
+.letter{
+  width:min(92vw,460px);
+  max-height:82vh;
+  overflow:auto;
+  padding:32px 26px 28px;
+  border:1px solid rgba(255,150,200,.24);
+  border-radius:24px;
+  background:
+    linear-gradient(145deg,rgba(24,8,30,.96),rgba(8,4,15,.97));
+  box-shadow:
+    0 0 70px rgba(255,40,130,.16),
+    inset 0 0 45px rgba(255,90,160,.025);
+  transform:translateY(18px) scale(.97);
+  transition:transform .35s ease;
+  position:relative;
 }
 
-#letterModal.open .letter-card {
-
-    transform:
-        translateY(0)
-        scale(1);
-
+#letterModal.open .letter{
+  transform:translateY(0) scale(1);
 }
 
-.close-letter {
-
-    position: absolute;
-
-    top: 13px;
-    right: 14px;
-
-    width: 38px;
-    height: 38px;
-
-    border-radius: 50%;
-
-    border:
-        1px solid
-        rgba(255,255,255,.10);
-
-    background:
-        rgba(255,255,255,.04);
-
-    color: rgba(255,255,255,.75);
-
-    font-size: 22px;
-
-    cursor: pointer;
-
+.letter-close{
+  position:absolute;
+  right:15px;
+  top:13px;
+  width:38px;
+  height:38px;
+  border:0;
+  border-radius:50%;
+  background:rgba(255,255,255,.06);
+  color:rgba(255,255,255,.8);
+  font-size:23px;
+  cursor:pointer;
 }
 
-.letter-symbol {
-
-    text-align: center;
-
-    font-size: 35px;
-
-    color: #ff99ce;
-
-    text-shadow:
-        0 0 25px rgba(255,80,170,.55);
-
+.letter-heart{
+  text-align:center;
+  font-size:38px;
+  margin-bottom:10px;
+  filter:drop-shadow(0 0 14px rgba(255,50,120,.6));
 }
 
-.letter-title {
-
-    text-align: center;
-
-    font-size:
-        clamp(
-            26px,
-            7vw,
-            38px
-        );
-
-    font-weight: 300;
-
-    letter-spacing: 2px;
-
-    margin-top: 8px;
-
+.letter h2{
+  text-align:center;
+  color:#fff;
+  font-size:25px;
+  margin-bottom:20px;
 }
 
-.letter-divider {
-
-    width: 80px;
-    height: 1px;
-
-    margin:
-        23px auto;
-
-    background:
-        linear-gradient(
-            90deg,
-            transparent,
-            rgba(255,145,205,.65),
-            transparent
-        );
-
+.letter p{
+  color:rgba(255,255,255,.78);
+  font-size:15px;
+  line-height:1.85;
+  text-align:center;
 }
 
-.letter-text {
-
-    color:
-        rgba(255,255,255,.78);
-
-    font-size: 15px;
-
-    line-height: 1.9;
-
-    font-weight: 300;
-
+.letter-sign{
+  margin-top:22px;
+  text-align:center;
+  color:#ff91bc;
+  font-weight:700;
 }
 
-.letter-text p {
+/* =========================
+   AVISO DE ERRO
+========================= */
 
-    margin-bottom: 17px;
-
+#errorBox{
+  position:fixed;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:2000;
+  width:min(88vw,430px);
+  padding:22px;
+  border:1px solid rgba(255,100,130,.35);
+  border-radius:18px;
+  background:rgba(10,2,10,.95);
+  color:#fff;
+  text-align:center;
+  display:none;
 }
 
-.letter-signature {
-
-    text-align: right;
-
-    margin-top: 25px;
-
-    color:
-        rgba(255,255,255,.62);
-
-    font-style: italic;
-
+#errorBox.show{
+  display:block;
 }
 
-.letter-final-heart {
-
-    text-align: center;
-
-    font-size: 27px;
-
-    margin-top: 18px;
-
-    color: #ff8fc9;
-
+#errorBox h3{
+  margin-bottom:10px;
+  color:#ff9bbb;
 }
 
-
-/* =========================================================
-   ERRO
-========================================================= */
-
-#errorMessage {
-
-    position: fixed;
-
-    inset: 0;
-
-    z-index: 3000;
-
-    display: none;
-
-    align-items: center;
-    justify-content: center;
-
-    padding: 30px;
-
-    background:
-        #020107;
-
-    text-align: center;
-
+#errorBox p{
+  color:rgba(255,255,255,.7);
+  font-size:13px;
+  line-height:1.6;
 }
 
-#errorMessage.show {
+/* =========================
+   REDUÇÃO DE MOVIMENTO
+========================= */
 
-    display: flex;
+@media (prefers-reduced-motion:reduce){
+  .opening-heart,
+  .opening-star{
+    animation:none;
+  }
 
+  *{
+    scroll-behavior:auto!important;
+  }
 }
 
-.error-box {
+@media (max-width:420px){
+  .opening-title{
+    font-size:44px;
+  }
 
-    width: min(90vw, 430px);
+  .opening-subtitle{
+    letter-spacing:3px;
+  }
 
-    padding: 30px 24px;
+  .letter{
+    padding:30px 20px 24px;
+  }
 
-    border-radius: 22px;
-
-    border:
-        1px solid
-        rgba(255,120,180,.18);
-
-    background:
-        rgba(20,7,25,.8);
-
+  .letter p{
+    font-size:14px;
+  }
 }
-
-.error-icon {
-
-    font-size: 42px;
-
-    margin-bottom: 15px;
-
-}
-
-.error-title {
-
-    font-size: 21px;
-
-    font-weight: 400;
-
-    margin-bottom: 12px;
-
-}
-
-.error-text {
-
-    font-size: 13px;
-
-    line-height: 1.7;
-
-    color:
-        rgba(255,255,255,.60);
-
-}
-
-
-/* =========================================================
-   RESPONSIVO
-========================================================= */
-
-@media (max-width: 600px) {
-
-    .opening-heart {
-
-        width: 100px;
-        height: 100px;
-
-        font-size: 67px;
-
-    }
-
-    .opening-subtitle {
-
-        font-size: 9px;
-
-        letter-spacing: 2.5px;
-
-    }
-
-    #startButton {
-
-        padding:
-            14px 24px;
-
-    }
-
-    .letter-card {
-
-        padding:
-            36px 22px 28px;
-
-    }
-
-    .letter-text {
-
-        font-size: 15px;
-
-    }
-
-}
-
 </style>
 </head>
 
-
 <body>
 
+<div id="app">
 
-<!-- =======================================================
-     TELA DE ABERTURA
-======================================================= -->
+  <canvas id="galaxyCanvas"></canvas>
 
-<div id="openingScreen">
+  <!-- =========================
+       TELA DE ABERTURA
+  ========================== -->
 
-    <div class="opening-stars"></div>
+  <section id="openingScreen">
 
-    <div class="opening-halo"></div>
+    <div class="opening-stars" aria-hidden="true">
+      <i class="opening-star"></i>
+      <i class="opening-star"></i>
+      <i class="opening-star"></i>
+      <i class="opening-star"></i>
+      <i class="opening-star"></i>
+      <i class="opening-star"></i>
+      <i class="opening-star"></i>
+      <i class="opening-star"></i>
+      <i class="opening-star"></i>
+      <i class="opening-star"></i>
+      <i class="opening-star"></i>
+      <i class="opening-star"></i>
+    </div>
 
     <div class="opening-content">
 
-        <div class="opening-heart">
-            ❤️
-        </div>
+      <div class="opening-heart">❤️</div>
 
-        <div class="opening-title">
-            Para Você
-        </div>
+      <h1 class="opening-title">
+        Para Você
+      </h1>
 
-        <div class="opening-subtitle">
-            um pequeno universo feito com carinho
-        </div>
+      <div class="opening-subtitle">
+        Um pequeno universo feito com carinho
+      </div>
 
-        <button
-            id="startButton"
-            type="button"
-        >
-            Toque para começar
-        </button>
+      <button
+        id="startButton"
+        type="button"
+        aria-label="Começar experiência"
+      >
+        TOQUE PARA COMEÇAR
+      </button>
 
     </div>
+
+  </section>
+
+  <!-- =========================
+       INTERFACE
+  ========================== -->
+
+  <div id="mainInterface">
+
+    <div class="top-title">
+      Para Você <span>❤️</span>
+    </div>
+
+    <button
+      id="letterButton"
+      class="control"
+      type="button"
+      aria-label="Abrir carta"
+      title="Abrir carta"
+    >
+      ✉
+    </button>
+
+    <button
+      id="musicButton"
+      class="control"
+      type="button"
+      aria-label="Ativar música"
+      title="Música"
+    >
+      🔇
+    </button>
+
+    <div class="hint">
+      Arraste para explorar • Use dois dedos para aproximar • Toque nas fotos
+    </div>
+
+  </div>
+
+  <div id="photoTooltip"></div>
+
+  <!-- =========================
+       CARTA
+  ========================== -->
+
+  <div id="letterModal" aria-hidden="true">
+
+    <div class="letter">
+
+      <button
+        id="letterClose"
+        class="letter-close"
+        type="button"
+        aria-label="Fechar carta"
+      >
+        ×
+      </button>
+
+      <div class="letter-heart">💗</div>
+
+      <h2>Para você</h2>
+
+      <p>
+        Meu amor,
+        <br><br>
+
+        Você é uma das coisas mais lindas que aconteceram na minha vida.
+        Quero ser motivo dos seus sorrisos, cuidar de você e te lembrar
+        todos os dias do quanto é especial pra mim.
+        <br><br>
+
+        Que a gente nunca perca esse carinho e que ainda possamos viver
+        muitos momentos lindos juntos.
+        <br><br>
+
+        Eu gosto muito de você! ❤️
+      </p>
+
+      <div class="letter-sign">
+        Com carinho, sempre. ❤️
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================
+       ERRO
+  ========================== -->
+
+  <div id="errorBox">
+    <h3>Ops... 🌙</h3>
+    <p id="errorText">
+      Não foi possível carregar o universo.
+    </p>
+  </div>
 
 </div>
 
-
-<!-- =======================================================
-     CANVAS
-======================================================= -->
-
-<canvas id="galaxyCanvas"></canvas>
-
-
-<!-- =======================================================
-     INTERFACE
-======================================================= -->
-
-<div id="ui">
-
-    <div id="mainTitle">
-
-        <div class="title-main">
-            Para Você
-            <span class="title-heart">❤️</span>
-        </div>
-
-        <div class="title-sub">
-            nosso pequeno universo
-        </div>
-
-    </div>
-
-
-    <div id="gestureHint">
-
-        <span class="hint-line">
-            Arraste para explorar • dois dedos para aproximar
-        </span>
-
-    </div>
-
-
-    <div id="photoTooltip"></div>
-
-
-    <div class="control-buttons">
-
-        <button
-            id="musicButton"
-            class="control-button"
-            type="button"
-            aria-label="Música"
-        >
-            🔇
-        </button>
-
-        <button
-            id="letterButton"
-            class="control-button"
-            type="button"
-            aria-label="Carta"
-        >
-            💌
-        </button>
-
-    </div>
-
-</div>
-
-
-<!-- =======================================================
-     CARTA
-======================================================= -->
-
-<div
-    id="letterModal"
-    aria-hidden="true"
->
-
-    <div class="letter-card">
-
-        <button
-            id="closeLetter"
-            class="close-letter"
-            type="button"
-            aria-label="Fechar"
-        >
-            ×
-        </button>
-
-
-        <div class="letter-symbol">
-            ♡
-        </div>
-
-
-        <div class="letter-title">
-            Para você
-        </div>
-
-
-        <div class="letter-divider"></div>
-
-
-        <div class="letter-text">
-
-            <p>
-                Meu amor,
-            </p>
-
-            <p>
-                Você é uma das coisas mais lindas que
-                aconteceram na minha vida.
-            </p>
-
-            <p>
-                Quero ser motivo dos seus sorrisos,
-                cuidar de você e te lembrar todos os dias
-                do quanto é especial pra mim.
-            </p>
-
-            <p>
-                Que a gente nunca perca esse carinho
-                e que ainda possamos viver muitos
-                momentos lindos juntos.
-            </p>
-
-            <p>
-                Eu gosto muito de você! ❤️
-            </p>
-
-        </div>
-
-
-        <div class="letter-signature">
-            Com todo meu carinho...
-        </div>
-
-
-        <div class="letter-final-heart">
-            ❤️
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- =======================================================
-     MENSAGEM DE ERRO
-======================================================= -->
-
-<div id="errorMessage">
-
-    <div class="error-box">
-
-        <div class="error-icon">
-            🌌
-        </div>
-
-        <div class="error-title">
-            O universo não conseguiu carregar
-        </div>
-
-        <div
-            id="errorText"
-            class="error-text"
-        >
-            Houve um problema ao iniciar a experiência.
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- =======================================================
-     CARREGAMENTO DO THREE.JS
-======================================================= -->
+<!--
+  IMPORTANTE:
+  O Three.js só é carregado aqui.
+  O botão de iniciar NÃO depende dele para funcionar.
+-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
-
-(function () {
-
-    /*
-     * Primeiro tenta carregar pelo cdnjs.
-     * Se falhar, tenta jsDelivr.
-     *
-     * Isso evita que a página fique simplesmente
-     * travada na tela inicial caso uma CDN não responda.
-     */
-
-    const sources = [
-        "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-        "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
-    ];
-
-    let currentSource = 0;
-
-
-    function loadThree() {
-
-        if (
-            window.THREE
-        ) {
-
-            window.dispatchEvent(
-                new Event("three-ready")
-            );
-
-            return;
-
-        }
-
-
-        if (
-            currentSource >=
-            sources.length
-        ) {
-
-            showFatalError(
-                "Não foi possível carregar o motor 3D. Verifique sua conexão com a internet e tente abrir a página novamente."
-            );
-
-            return;
-
-        }
-
-
-        const script =
-            document.createElement(
-                "script"
-            );
-
-        script.src =
-            sources[currentSource];
-
-        script.async = false;
-
-
-        script.onload =
-            function () {
-
-                if (
-                    window.THREE
-                ) {
-
-                    window.dispatchEvent(
-                        new Event("three-ready")
-                    );
-
-                }
-                else {
-
-                    currentSource++;
-
-                    loadThree();
-
-                }
-
-            };
-
-
-        script.onerror =
-            function () {
-
-                currentSource++;
-
-                loadThree();
-
-            };
-
-
-        document.head.appendChild(
-            script
-        );
-
-    }
-
-
-    window.showFatalError =
-        function (message) {
-
-            const error =
-                document.getElementById(
-                    "errorMessage"
-                );
-
-            const text =
-                document.getElementById(
-                    "errorText"
-                );
-
-            if (
-                error
-            ) {
-
-                text.textContent =
-                    message;
-
-                error.classList.add(
-                    "show"
-                );
-
-            }
-
-        };
-
-
-    loadThree();
-
-})();
-
-</script>
-
-
-<!-- =======================================================
-     APLICAÇÃO
-======================================================= -->
-
-<script>
-
 "use strict";
 
+/* =========================================================
+   ELEMENTOS
+========================================================= */
+
+const openingScreen = document.getElementById("openingScreen");
+const startButton = document.getElementById("startButton");
+const mainInterface = document.getElementById("mainInterface");
+const canvas = document.getElementById("galaxyCanvas");
+
+const musicButton = document.getElementById("musicButton");
+
+const letterButton = document.getElementById("letterButton");
+const letterModal = document.getElementById("letterModal");
+const letterClose = document.getElementById("letterClose");
+
+const photoTooltip = document.getElementById("photoTooltip");
+
+const errorBox = document.getElementById("errorBox");
+const errorText = document.getElementById("errorText");
 
 /* =========================================================
-   VARIÁVEIS
+   ESTADO
 ========================================================= */
+
+let started = false;
+let galaxyReady = false;
+let animationFrame = 0;
 
 let renderer = null;
 let scene = null;
@@ -1429,4060 +649,1731 @@ let camera = null;
 
 let galaxyGroup = null;
 let starsGroup = null;
-let dustGroup = null;
-let backgroundGroup = null;
-let planetGroup = null;
-let photoGroup = null;
+let photosGroup = null;
 let heartGroup = null;
-let nebulaGroup = null;
 
 let raycaster = null;
-let pointer = null;
+let pointer = new THREE.Vector2();
 
-let clock = null;
-
-let initialized = false;
-let experienceStarted = false;
-
-let cameraDistance = 38;
-
-let rotationTargetX = 0;
-let rotationTargetY = 0;
-
-let rotationX = 0;
-let rotationY = 0;
-
-let pointerMap = new Map();
-
-let dragState = {
-
-    active: false,
-
-    pointerId: null,
-
-    startX: 0,
-    startY: 0,
-
-    lastX: 0,
-    lastY: 0,
-
-    moved: false,
-
-    startedAt: 0
-
-};
-
-let pinchState = {
-
-    active: false,
-
-    startDistance: 0,
-
-    startCameraDistance: 38
-
-};
-
-let lastInteractionTime =
-    performance.now();
-
-let tooltipTimeout = null;
-
+let musicStarted = false;
 let audioContext = null;
 let masterGain = null;
-
-let musicRunning = false;
-let musicTimer = null;
-
 let musicNodes = [];
 
-
-/* =========================================================
-   CONFIGURAÇÃO
-========================================================= */
-
-const CONFIG = {
-
-    stars: 24000,
-
-    dust: 9000,
-
-    backgroundStars: 3500,
-
-    arms: 4,
-
-    galaxyRadius: 27,
-
-    minCameraDistance: 18,
-
-    maxCameraDistance: 65,
-
-    autoRotationSpeed: 0.00011
-
-};
-
-
-/* =========================================================
-   ELEMENTOS
-========================================================= */
-
-const canvas =
-    document.getElementById(
-        "galaxyCanvas"
-    );
-
-const openingScreen =
-    document.getElementById(
-        "openingScreen"
-    );
-
-const startButton =
-    document.getElementById(
-        "startButton"
-    );
-
-const ui =
-    document.getElementById(
-        "ui"
-    );
-
-const musicButton =
-    document.getElementById(
-        "musicButton"
-    );
-
-const letterButton =
-    document.getElementById(
-        "letterButton"
-    );
-
-const letterModal =
-    document.getElementById(
-        "letterModal"
-    );
-
-const closeLetter =
-    document.getElementById(
-        "closeLetter"
-    );
-
-const photoTooltip =
-    document.getElementById(
-        "photoTooltip"
-    );
-
-const gestureHint =
-    document.getElementById(
-        "gestureHint"
-    );
-
-
-/* =========================================================
-   FOTOS
-========================================================= */
-
-const photoFiles =
-    Array.from(
-        {
-            length: 20
-        },
-        function (_, i) {
-
-            return (
-                "foto" +
-                (
-                    i + 1
-                ) +
-                ".jpg"
-            );
-
-        }
-    );
-
+let lastPhotoTooltip = 0;
 
 /* =========================================================
    FRASES
 ========================================================= */
 
 const romanticPhrases = [
-
-    "Você deixa meus dias mais bonitos. ❤️",
-
-    "Meu lugar favorito é perto de você.",
-
-    "Você é uma parte linda da minha história.",
-
-    "Que sorte a minha ter você na minha vida.",
-
-    "Seu sorriso consegue iluminar qualquer dia.",
-
-    "Você faz meu coração ficar em paz.",
-
-    "Gosto de todos os pequenos momentos com você.",
-
-    "Você é meu pedacinho favorito do universo.",
-
-    "Com você, até os dias comuns ficam especiais.",
-
-    "Espero guardar muitos momentos nossos para sempre.",
-
-    "Você faz tudo parecer um pouco mais bonito.",
-
-    "Meu carinho por você mora nos pequenos detalhes.",
-
-    "Você é uma das minhas melhores lembranças presentes.",
-
-    "Que nunca falte carinho entre nós.",
-
-    "Eu adoro o jeito que você faz parte da minha vida.",
-
-    "Se existe um universo bonito, quero explorá-lo com você.",
-
-    "Você é especial de um jeito que palavras não explicam.",
-
-    "Cada momento nosso tem um lugar especial em mim.",
-
-    "Ainda quero viver muitas histórias ao seu lado.",
-
-    "Você é meu detalhe favorito em meio a tanta coisa."
-
+  "Você ilumina meu universo.",
+  "Meu lugar favorito é ao seu lado.",
+  "Você faz tudo ficar mais bonito.",
+  "Gosto de viver momentos com você.",
+  "Seu sorriso é meu pequeno sol.",
+  "Você é muito especial para mim.",
+  "Nosso carinho é meu lugar seguro.",
+  "Eu escolheria você de novo.",
+  "Você deixa meus dias mais leves.",
+  "Meu universo ficou mais bonito depois de você.",
+  "Você é uma parte linda da minha vida.",
+  "Que nunca falte carinho entre nós.",
+  "Eu gosto muito de você.",
+  "Você mora em um cantinho especial do meu coração.",
+  "Cada momento com você vale a pena.",
+  "Você faz meu mundo sorrir.",
+  "Ainda quero viver muitos momentos com você.",
+  "Seu jeito é uma das minhas coisas favoritas.",
+  "Você é meu pedacinho de paz.",
+  "Que nosso universo continue crescendo juntos."
 ];
 
+const photoFiles = Array.from(
+  {length:20},
+  (_,i) => `foto${i + 1}.jpg`
+);
+
+const fallbackEmojis = [
+  "🐱",
+  "🕷️",
+  "🐱‍👤",
+  "🕸️",
+  "🎀"
+];
 
 /* =========================================================
    FUNÇÕES UTILITÁRIAS
 ========================================================= */
 
-function clamp(
-    value,
-    min,
-    max
-) {
-
-    return Math.max(
-        min,
-        Math.min(
-            max,
-            value
-        )
-    );
-
+function showError(message){
+  errorText.textContent = message;
+  errorBox.classList.add("show");
 }
 
-
-function lerp(
-    a,
-    b,
-    t
-) {
-
-    return (
-        a +
-        (
-            b - a
-        ) *
-        t
-    );
-
+function hideError(){
+  errorBox.classList.remove("show");
 }
 
-
-function randomRange(
-    min,
-    max
-) {
-
-    return (
-        min +
-        Math.random() *
-        (
-            max - min
-        )
-    );
-
+function clamp(value,min,max){
+  return Math.max(min,Math.min(max,value));
 }
 
-
-function randomNormal() {
-
-    let u = 0;
-    let v = 0;
-
-    while (
-        u === 0
-    ) {
-
-        u =
-            Math.random();
-
-    }
-
-    while (
-        v === 0
-    ) {
-
-        v =
-            Math.random();
-
-    }
-
-    return Math.sqrt(
-        -2 *
-        Math.log(u)
-    ) *
-    Math.cos(
-        2 *
-        Math.PI *
-        v
-    );
-
+function randomRange(min,max){
+  return min + Math.random() * (max - min);
 }
 
+function gaussian(){
+  let u = 0;
+  let v = 0;
 
-/* =========================================================
-   TEXTURA DE BRILHO
-========================================================= */
+  while(u === 0) u = Math.random();
+  while(v === 0) v = Math.random();
 
-function createGlowTexture() {
-
-    const size = 128;
-
-    const c =
-        document.createElement(
-            "canvas"
-        );
-
-    c.width = size;
-    c.height = size;
-
-    const ctx =
-        c.getContext(
-            "2d"
-        );
-
-    const gradient =
-        ctx.createRadialGradient(
-            64,
-            64,
-            0,
-            64,
-            64,
-            64
-        );
-
-    gradient.addColorStop(
-        0,
-        "rgba(255,255,255,1)"
-    );
-
-    gradient.addColorStop(
-        .10,
-        "rgba(255,255,255,.95)"
-    );
-
-    gradient.addColorStop(
-        .28,
-        "rgba(255,220,245,.60)"
-    );
-
-    gradient.addColorStop(
-        .60,
-        "rgba(255,150,215,.16)"
-    );
-
-    gradient.addColorStop(
-        1,
-        "rgba(255,100,200,0)"
-    );
-
-    ctx.fillStyle =
-        gradient;
-
-    ctx.fillRect(
-        0,
-        0,
-        size,
-        size
-    );
-
-    return new THREE.CanvasTexture(
-        c
-    );
-
+  return Math.sqrt(-2 * Math.log(u)) *
+         Math.cos(2 * Math.PI * v);
 }
-
-
-/* =========================================================
-   TEXTURA DE NEBULOSA
-========================================================= */
-
-function createNebulaTexture(
-    colorA,
-    colorB
-) {
-
-    const size = 256;
-
-    const c =
-        document.createElement(
-            "canvas"
-        );
-
-    c.width = size;
-    c.height = size;
-
-    const ctx =
-        c.getContext(
-            "2d"
-        );
-
-    const gradient =
-        ctx.createRadialGradient(
-            128,
-            128,
-            5,
-            128,
-            128,
-            128
-        );
-
-    gradient.addColorStop(
-        0,
-        colorA
-    );
-
-    gradient.addColorStop(
-        .28,
-        colorB
-    );
-
-    gradient.addColorStop(
-        .65,
-        "rgba(255,255,255,.025)"
-    );
-
-    gradient.addColorStop(
-        1,
-        "rgba(0,0,0,0)"
-    );
-
-    ctx.fillStyle =
-        gradient;
-
-    ctx.fillRect(
-        0,
-        0,
-        size,
-        size
-    );
-
-    return new THREE.CanvasTexture(
-        c
-    );
-
-}
-
 
 /* =========================================================
    INICIALIZAÇÃO
 ========================================================= */
 
-function init() {
+async function startExperience(){
 
-    if (
-        initialized
-    ) {
+  if(started){
+    return;
+  }
 
-        return true;
+  started = true;
 
+  startButton.disabled = true;
+  startButton.textContent = "CARREGANDO...";
+
+  /*
+    A tela muda primeiro.
+    Assim, mesmo que o WebGL demore alguns segundos,
+    o botão não fica aparentemente travado.
+  */
+  openingScreen.classList.add("hidden");
+  mainInterface.classList.add("visible");
+
+  try{
+
+    if(typeof THREE === "undefined"){
+      throw new Error(
+        "A biblioteca 3D não foi carregada. Verifique sua conexão com a internet."
+      );
     }
 
+    initThree();
+    createGalaxy();
+    createHeart();
+    createPhotos();
+    createNebula();
+    createBackgroundStars();
 
-    if (
-        !window.THREE
-    ) {
+    galaxyReady = true;
 
-        showFatalError(
-            "O motor 3D não foi carregado. Tente novamente com internet ativa."
-        );
+    startButton.textContent = "PRONTO";
 
-        return false;
+    startAnimation();
 
+    /*
+      Música só começa após gesto do usuário.
+      O próprio toque no botão serve como autorização.
+    */
+    try{
+      startMusic();
+    }catch(audioError){
+      console.log("Áudio não iniciado:",audioError);
     }
 
-
-    try {
-
-        clock =
-            new THREE.Clock();
-
-
-        scene =
-            new THREE.Scene();
-
-
-        scene.background =
-            new THREE.Color(
-                0x020108
-            );
-
-
-        camera =
-            new THREE.PerspectiveCamera(
-                55,
-                window.innerWidth /
-                window.innerHeight,
-                .1,
-                200
-            );
-
-
-        camera.position.set(
-            0,
-            2.5,
-            cameraDistance
-        );
-
-
-        renderer =
-            new THREE.WebGLRenderer({
-
-                canvas:
-                    canvas,
-
-                antialias:
-                    true,
-
-                alpha:
-                    false,
-
-                powerPreference:
-                    "high-performance"
-
-            });
-
-
-        renderer.setPixelRatio(
-            Math.min(
-                window.devicePixelRatio ||
-                1,
-                1.7
-            )
-        );
-
-
-        renderer.setSize(
-            window.innerWidth,
-            window.innerHeight,
-            false
-        );
-
-
-        renderer.outputEncoding =
-            THREE.sRGBEncoding;
-
-
-        renderer.toneMapping =
-            THREE.ACESFilmicToneMapping;
-
-
-        renderer.toneMappingExposure =
-            1.05;
-
-
-        raycaster =
-            new THREE.Raycaster();
-
-
-        pointer =
-            new THREE.Vector2();
-
-
-        galaxyGroup =
-            new THREE.Group();
-
-        starsGroup =
-            new THREE.Group();
-
-        dustGroup =
-            new THREE.Group();
-
-        backgroundGroup =
-            new THREE.Group();
-
-        planetGroup =
-            new THREE.Group();
-
-        photoGroup =
-            new THREE.Group();
-
-        heartGroup =
-            new THREE.Group();
-
-        nebulaGroup =
-            new THREE.Group();
-
-
-        galaxyGroup.add(
-            starsGroup
-        );
-
-        galaxyGroup.add(
-            dustGroup
-        );
-
-        galaxyGroup.add(
-            planetGroup
-        );
-
-        galaxyGroup.add(
-            photoGroup
-        );
-
-        galaxyGroup.add(
-            heartGroup
-        );
-
-        galaxyGroup.add(
-            nebulaGroup
-        );
-
-
-        scene.add(
-            galaxyGroup
-        );
-
-        scene.add(
-            backgroundGroup
-        );
-
-
-        createBackgroundStars();
-
-        createGalaxyStars();
-
-        createDust();
-
-        createNebulae();
-
-        createCore();
-
-        createHeart();
-
-        createPhotos();
-
-
-        setupEvents();
-
-
-        initialized =
-            true;
-
-
-        animate();
-
-
-        return true;
-
-    }
-    catch (
-        error
-    ) {
-
-        console.error(
-            "Erro ao iniciar a galáxia:",
-            error
-        );
-
-
-        showFatalError(
-            "A galáxia encontrou um erro ao iniciar. Atualize a página e tente novamente."
-        );
-
-
-        return false;
-
-    }
+  }catch(error){
+
+    console.error("Erro ao iniciar:",error);
+
+    /*
+      Mesmo que a parte 3D falhe, a experiência não fica
+      presa na tela inicial.
+    */
+    showError(
+      "A experiência abriu, mas a parte 3D encontrou um problema. " +
+      "Atualize a página e tente novamente."
+    );
+
+    started = false;
+    startButton.disabled = false;
+    startButton.textContent = "TENTAR NOVAMENTE";
+
+  }
 
 }
-
 
 /* =========================================================
-   ESTRELAS DE FUNDO
+   THREE.JS
 ========================================================= */
 
-function createBackgroundStars() {
+function initThree(){
 
-    const count =
-        CONFIG.backgroundStars;
+  renderer = new THREE.WebGLRenderer({
+    canvas:canvas,
+    antialias:true,
+    alpha:false,
+    powerPreference:"high-performance"
+  });
 
-    const positions =
-        new Float32Array(
-            count * 3
-        );
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio || 1,1.6)
+  );
 
-    const colors =
-        new Float32Array(
-            count * 3
-        );
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight,
+    false
+  );
 
-    const color =
-        new THREE.Color();
+  renderer.setClearColor(0x020108,1);
 
+  scene = new THREE.Scene();
 
-    for (
-        let i = 0;
-        i < count;
-        i++
-    ) {
+  scene.fog = new THREE.FogExp2(
+    0x020108,
+    0.0016
+  );
 
-        const i3 =
-            i * 3;
+  camera = new THREE.PerspectiveCamera(
+    58,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+  );
 
-        const radius =
-            randomRange(
-                55,
-                100
-            );
+  camera.position.set(
+    0,
+    5,
+    38
+  );
 
-        const theta =
-            Math.random() *
-            Math.PI *
-            2;
+  camera.lookAt(0,0,0);
 
-        const phi =
-            Math.acos(
-                randomRange(
-                    -1,
-                    1
-                )
-            );
+  galaxyGroup = new THREE.Group();
+  starsGroup = new THREE.Group();
+  photosGroup = new THREE.Group();
+  heartGroup = new THREE.Group();
 
+  scene.add(galaxyGroup);
+  galaxyGroup.add(starsGroup);
+  galaxyGroup.add(photosGroup);
+  galaxyGroup.add(heartGroup);
 
-        positions[i3] =
-            radius *
-            Math.sin(phi) *
-            Math.cos(theta);
+  raycaster = new THREE.Raycaster();
 
-        positions[i3 + 1] =
-            radius *
-            Math.cos(phi);
-
-        positions[i3 + 2] =
-            radius *
-            Math.sin(phi) *
-            Math.sin(theta);
-
-
-        const temperature =
-            Math.random();
-
-
-        if (
-            temperature < .12
-        ) {
-
-            color.setRGB(
-                1,
-                .72,
-                .62
-            );
-
-        }
-        else if (
-            temperature < .32
-        ) {
-
-            color.setRGB(
-                .75,
-                .84,
-                1
-            );
-
-        }
-        else {
-
-            color.setRGB(
-                1,
-                .92,
-                .98
-            );
-
-        }
-
-
-        colors[i3] =
-            color.r;
-
-        colors[i3 + 1] =
-            color.g;
-
-        colors[i3 + 2] =
-            color.b;
-
-    }
-
-
-    const geometry =
-        new THREE.BufferGeometry();
-
-
-    geometry.setAttribute(
-        "position",
-        new THREE.BufferAttribute(
-            positions,
-            3
-        )
-    );
-
-
-    geometry.setAttribute(
-        "color",
-        new THREE.BufferAttribute(
-            colors,
-            3
-        )
-    );
-
-
-    const material =
-        new THREE.PointsMaterial({
-
-            size:
-                .34,
-
-            sizeAttenuation:
-                true,
-
-            vertexColors:
-                true,
-
-            transparent:
-                true,
-
-            opacity:
-                .72,
-
-            depthWrite:
-                false
-
-        });
-
-
-    backgroundGroup.add(
-        new THREE.Points(
-            geometry,
-            material
-        )
-    );
+  window.addEventListener(
+    "resize",
+    onResize,
+    {passive:true}
+  );
 
 }
-
 
 /* =========================================================
-   ESTRELAS DA GALÁXIA
+   TEXTURA DE BRILHO
 ========================================================= */
 
-function createGalaxyStars() {
+function createGlowTexture(){
 
-    const count =
-        CONFIG.stars;
+  const size = 128;
 
-    const positions =
-        new Float32Array(
-            count * 3
-        );
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
 
-    const colors =
-        new Float32Array(
-            count * 3
-        );
+  const ctx = c.getContext("2d");
 
-    const color =
-        new THREE.Color();
+  const gradient = ctx.createRadialGradient(
+    size/2,
+    size/2,
+    0,
+    size/2,
+    size/2,
+    size/2
+  );
 
+  gradient.addColorStop(0,"rgba(255,255,255,1)");
+  gradient.addColorStop(.08,"rgba(255,255,255,.95)");
+  gradient.addColorStop(.25,"rgba(255,220,240,.55)");
+  gradient.addColorStop(.55,"rgba(255,120,190,.15)");
+  gradient.addColorStop(1,"rgba(255,80,160,0)");
 
-    for (
-        let i = 0;
-        i < count;
-        i++
-    ) {
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,size,size);
 
-        const i3 =
-            i * 3;
-
-        const radius =
-            Math.pow(
-                Math.random(),
-                .62
-            ) *
-            CONFIG.galaxyRadius;
-
-
-        const arm =
-            i %
-            CONFIG.arms;
-
-
-        const armAngle =
-            arm *
-            (
-                Math.PI * 2 /
-                CONFIG.arms
-            );
-
-
-        const angle =
-            armAngle +
-            radius * .40 +
-            randomNormal() *
-            (
-                .10 +
-                radius * .010
-            );
-
-
-        positions[i3] =
-            Math.cos(angle) *
-            radius;
-
-
-        positions[i3 + 1] =
-            randomNormal() *
-            (
-                .13 +
-                (
-                    radius /
-                    CONFIG.galaxyRadius
-                ) *
-                .9
-            );
-
-
-        positions[i3 + 2] =
-            Math.sin(angle) *
-            radius;
-
-
-        const starType =
-            Math.random();
-
-
-        if (
-            starType < .10
-        ) {
-
-            color.setRGB(
-                1,
-                .66,
-                .48
-            );
-
-        }
-        else if (
-            starType < .24
-        ) {
-
-            color.setRGB(
-                1,
-                .84,
-                .68
-            );
-
-        }
-        else if (
-            starType < .42
-        ) {
-
-            color.setRGB(
-                .72,
-                .84,
-                1
-            );
-
-        }
-        else {
-
-            color.setRGB(
-                .92,
-                .94,
-                1
-            );
-
-        }
-
-
-        colors[i3] =
-            color.r;
-
-        colors[i3 + 1] =
-            color.g;
-
-        colors[i3 + 2] =
-            color.b;
-
-    }
-
-
-    const geometry =
-        new THREE.BufferGeometry();
-
-
-    geometry.setAttribute(
-        "position",
-        new THREE.BufferAttribute(
-            positions,
-            3
-        )
-    );
-
-
-    geometry.setAttribute(
-        "color",
-        new THREE.BufferAttribute(
-            colors,
-            3
-        )
-    );
-
-
-    const material =
-        new THREE.PointsMaterial({
-
-            size:
-                .105,
-
-            sizeAttenuation:
-                true,
-
-            vertexColors:
-                true,
-
-            transparent:
-                true,
-
-            opacity:
-                .88,
-
-            depthWrite:
-                false
-
-        });
-
-
-    starsGroup.add(
-        new THREE.Points(
-            geometry,
-            material
-        )
-    );
-
-
-    createBrightStars();
-
+  return new THREE.CanvasTexture(c);
 }
-
 
 /* =========================================================
-   ESTRELAS BRILHANTES
+   GALÁXIA
 ========================================================= */
 
-function createBrightStars() {
+function createGalaxy(){
 
-    const count = 900;
+  const glowTexture = createGlowTexture();
 
-    const positions =
-        new Float32Array(
-            count * 3
-        );
+  /*
+    Camadas:
+    - estrelas principais
+    - estrelas quentes do núcleo
+    - poeira
+    - estrelas pequenas
+  */
 
-    const colors =
-        new Float32Array(
-            count * 3
-        );
+  createMainStars(glowTexture);
+  createCoreStars(glowTexture);
+  createDust(glowTexture);
 
-    const color =
-        new THREE.Color();
+  /*
+    Núcleo luminoso.
+  */
 
+  const coreGeometry =
+    new THREE.SphereGeometry(2.8,32,32);
 
-    for (
-        let i = 0;
-        i < count;
-        i++
-    ) {
+  const coreMaterial =
+    new THREE.MeshBasicMaterial({
+      color:0xffd9b0,
+      transparent:true,
+      opacity:.18
+    });
 
-        const i3 =
-            i * 3;
+  const core = new THREE.Mesh(
+    coreGeometry,
+    coreMaterial
+  );
 
-        const radius =
-            Math.pow(
-                Math.random(),
-                .55
-            ) *
-            24;
+  galaxyGroup.add(core);
 
+  /*
+    Halo do núcleo.
+  */
 
-        const arm =
-            Math.floor(
-                Math.random() *
-                CONFIG.arms
-            );
+  const haloMaterial =
+    new THREE.SpriteMaterial({
+      map:glowTexture,
+      color:0xffd7aa,
+      transparent:true,
+      opacity:.8,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending
+    });
 
+  const halo =
+    new THREE.Sprite(haloMaterial);
 
-        const angle =
-            arm *
-            (
-                Math.PI * 2 /
-                CONFIG.arms
-            ) +
-            radius * .42 +
-            randomNormal() * .15;
+  halo.scale.set(13,13,1);
 
-
-        positions[i3] =
-            Math.cos(angle) *
-            radius;
-
-        positions[i3 + 1] =
-            randomNormal() *
-            .65;
-
-        positions[i3 + 2] =
-            Math.sin(angle) *
-            radius;
-
-
-        const choice =
-            Math.random();
-
-
-        if (
-            choice < .25
-        ) {
-
-            color.setRGB(
-                1,
-                .72,
-                .55
-            );
-
-        }
-        else if (
-            choice < .50
-        ) {
-
-            color.setRGB(
-                .68,
-                .82,
-                1
-            );
-
-        }
-        else {
-
-            color.setRGB(
-                1,
-                .93,
-                1
-            );
-
-        }
-
-
-        colors[i3] =
-            color.r;
-
-        colors[i3 + 1] =
-            color.g;
-
-        colors[i3 + 2] =
-            color.b;
-
-    }
-
-
-    const geometry =
-        new THREE.BufferGeometry();
-
-
-    geometry.setAttribute(
-        "position",
-        new THREE.BufferAttribute(
-            positions,
-            3
-        )
-    );
-
-
-    geometry.setAttribute(
-        "color",
-        new THREE.BufferAttribute(
-            colors,
-            3
-        )
-    );
-
-
-    const material =
-        new THREE.PointsMaterial({
-
-            size:
-                .22,
-
-            sizeAttenuation:
-                true,
-
-            vertexColors:
-                true,
-
-            transparent:
-                true,
-
-            opacity:
-                .9,
-
-            depthWrite:
-                false
-
-        });
-
-
-    starsGroup.add(
-        new THREE.Points(
-            geometry,
-            material
-        )
-    );
-
+  galaxyGroup.add(halo);
 }
-
 
 /* =========================================================
-   POEIRA
+   ESTRELAS PRINCIPAIS
 ========================================================= */
 
-function createDust() {
+function createMainStars(glowTexture){
 
-    const count =
-        CONFIG.dust;
+  const count = 19000;
 
-    const positions =
-        new Float32Array(
-            count * 3
-        );
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
 
-    const colors =
-        new Float32Array(
-            count * 3
-        );
+  const color = new THREE.Color();
 
-    const color =
-        new THREE.Color();
+  const armCount = 4;
 
+  for(let i=0;i<count;i++){
 
-    for (
-        let i = 0;
-        i < count;
-        i++
-    ) {
+    const arm =
+      i % armCount;
 
-        const i3 =
-            i * 3;
+    const radius =
+      Math.pow(Math.random(),.62) * 23 + 1;
 
+    const armAngle =
+      (arm / armCount) * Math.PI * 2;
 
-        const radius =
-            Math.pow(
-                Math.random(),
-                .52
-            ) *
-            CONFIG.galaxyRadius;
+    /*
+      Espiral logarítmica suave.
+    */
+    const spiral =
+      radius * .27;
 
+    const angle =
+      armAngle +
+      spiral +
+      gaussian() * .16;
 
-        const arm =
-            Math.floor(
-                Math.random() *
-                CONFIG.arms
-            );
+    const thickness =
+      gaussian() *
+      (0.35 + radius * .025);
 
+    const x =
+      Math.cos(angle) * radius +
+      Math.cos(angle + Math.PI/2) * thickness;
 
-        const angle =
-            arm *
-            (
-                Math.PI * 2 /
-                CONFIG.arms
-            ) +
-            radius * .40 +
-            randomNormal() *
-            (
-                .14 +
-                radius * .006
-            );
+    const z =
+      Math.sin(angle) * radius +
+      Math.sin(angle + Math.PI/2) * thickness;
 
+    const y =
+      gaussian() *
+      (0.18 + radius * .018);
 
-        positions[i3] =
-            Math.cos(angle) *
-            radius;
+    const idx = i * 3;
 
-        positions[i3 + 1] =
-            randomNormal() *
-            (
-                .15 +
-                radius * .04
-            );
+    positions[idx] = x;
+    positions[idx+1] = y;
+    positions[idx+2] = z;
 
-        positions[i3 + 2] =
-            Math.sin(angle) *
-            radius;
+    const r = Math.random();
 
-
-        const choice =
-            Math.random();
-
-
-        if (
-            choice < .5
-        ) {
-
-            color.setRGB(
-                .75,
-                .58,
-                .72
-            );
-
-        }
-        else if (
-            choice < .8
-        ) {
-
-            color.setRGB(
-                .58,
-                .65,
-                .78
-            );
-
-        }
-        else {
-
-            color.setRGB(
-                .95,
-                .72,
-                .76
-            );
-
-        }
-
-
-        colors[i3] =
-            color.r;
-
-        colors[i3 + 1] =
-            color.g;
-
-        colors[i3 + 2] =
-            color.b;
-
+    if(r < .07){
+      color.setRGB(1.0,.78,.62);
+    }else if(r < .22){
+      color.setRGB(1.0,.91,.78);
+    }else if(r < .42){
+      color.setRGB(.82,.88,1.0);
+    }else{
+      color.setRGB(.98,.98,1.0);
     }
 
+    colors[idx] = color.r;
+    colors[idx+1] = color.g;
+    colors[idx+2] = color.b;
 
-    const geometry =
-        new THREE.BufferGeometry();
+    sizes[i] =
+      randomRange(.45,1.45) *
+      (1.15 - radius/40);
+  }
 
+  const geometry =
+    new THREE.BufferGeometry();
 
-    geometry.setAttribute(
-        "position",
-        new THREE.BufferAttribute(
-            positions,
-            3
-        )
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(positions,3)
+  );
+
+  geometry.setAttribute(
+    "color",
+    new THREE.BufferAttribute(colors,3)
+  );
+
+  geometry.setAttribute(
+    "size",
+    new THREE.BufferAttribute(sizes,1)
+  );
+
+  /*
+    PointsMaterial não suporta size por vértice
+    em todas as versões de forma simples.
+    Usamos uma escala geral muito leve.
+  */
+
+  const material =
+    new THREE.PointsMaterial({
+      size:.82,
+      map:glowTexture,
+      transparent:true,
+      opacity:.82,
+      vertexColors:true,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending,
+      sizeAttenuation:true
+    });
+
+  const points =
+    new THREE.Points(
+      geometry,
+      material
     );
 
-
-    geometry.setAttribute(
-        "color",
-        new THREE.BufferAttribute(
-            colors,
-            3
-        )
-    );
-
-
-    const material =
-        new THREE.PointsMaterial({
-
-            size:
-                .15,
-
-            sizeAttenuation:
-                true,
-
-            vertexColors:
-                true,
-
-            transparent:
-                true,
-
-            opacity:
-                .18,
-
-            depthWrite:
-                false
-
-        });
-
-
-    dustGroup.add(
-        new THREE.Points(
-            geometry,
-            material
-        )
-    );
-
+  starsGroup.add(points);
 }
 
+/* =========================================================
+   ESTRELAS DO NÚCLEO
+========================================================= */
+
+function createCoreStars(glowTexture){
+
+  const count = 4500;
+
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+
+  const color = new THREE.Color();
+
+  for(let i=0;i<count;i++){
+
+    const radius =
+      Math.pow(Math.random(),2.2) * 7;
+
+    const angle =
+      Math.random() * Math.PI * 2;
+
+    const x =
+      Math.cos(angle) * radius;
+
+    const z =
+      Math.sin(angle) * radius;
+
+    const y =
+      gaussian() * (.08 + radius * .035);
+
+    const idx = i*3;
+
+    positions[idx] = x;
+    positions[idx+1] = y;
+    positions[idx+2] = z;
+
+    const warm =
+      Math.random() < .7;
+
+    if(warm){
+      color.setRGB(1,.78,.56);
+    }else{
+      color.setRGB(1,.94,.82);
+    }
+
+    colors[idx] = color.r;
+    colors[idx+1] = color.g;
+    colors[idx+2] = color.b;
+  }
+
+  const geometry =
+    new THREE.BufferGeometry();
+
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(positions,3)
+  );
+
+  geometry.setAttribute(
+    "color",
+    new THREE.BufferAttribute(colors,3)
+  );
+
+  const material =
+    new THREE.PointsMaterial({
+      size:1.05,
+      map:glowTexture,
+      transparent:true,
+      opacity:.78,
+      vertexColors:true,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending
+    });
+
+  starsGroup.add(
+    new THREE.Points(
+      geometry,
+      material
+    )
+  );
+}
+
+/* =========================================================
+   POEIRA GALÁCTICA
+========================================================= */
+
+function createDust(glowTexture){
+
+  const count = 7000;
+
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+
+  const color = new THREE.Color();
+
+  for(let i=0;i<count;i++){
+
+    const radius =
+      3 + Math.random() * 23;
+
+    const arm =
+      Math.floor(Math.random()*4);
+
+    const baseAngle =
+      arm * Math.PI/2;
+
+    const angle =
+      baseAngle +
+      radius*.27 +
+      gaussian()*.11;
+
+    const lane =
+      gaussian() * (.3 + radius*.025);
+
+    const x =
+      Math.cos(angle)*radius +
+      Math.cos(angle+Math.PI/2)*lane;
+
+    const z =
+      Math.sin(angle)*radius +
+      Math.sin(angle+Math.PI/2)*lane;
+
+    const y =
+      gaussian()*.12;
+
+    const idx=i*3;
+
+    positions[idx]=x;
+    positions[idx+1]=y;
+    positions[idx+2]=z;
+
+    const warm=Math.random()<.55;
+
+    if(warm){
+      color.setRGB(1,.26,.48);
+    }else{
+      color.setRGB(.55,.22,.72);
+    }
+
+    colors[idx]=color.r;
+    colors[idx+1]=color.g;
+    colors[idx+2]=color.b;
+  }
+
+  const geometry =
+    new THREE.BufferGeometry();
+
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(positions,3)
+  );
+
+  geometry.setAttribute(
+    "color",
+    new THREE.BufferAttribute(colors,3)
+  );
+
+  const material =
+    new THREE.PointsMaterial({
+      size:1.15,
+      map:glowTexture,
+      transparent:true,
+      opacity:.075,
+      vertexColors:true,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending
+    });
+
+  starsGroup.add(
+    new THREE.Points(
+      geometry,
+      material
+    )
+  );
+}
 
 /* =========================================================
    NEBULOSAS
 ========================================================= */
 
-function createNebulae() {
+function createNebula(){
 
-    const textures = [
+  const texture = createGlowTexture();
 
-        createNebulaTexture(
-            "rgba(255,100,180,.22)",
-            "rgba(170,60,150,.08)"
-        ),
+  const nebulaColors = [
+    0xff2e79,
+    0x9a4dff,
+    0x563dff,
+    0xff6aa8
+  ];
 
-        createNebulaTexture(
-            "rgba(100,150,255,.15)",
-            "rgba(60,80,180,.06)"
-        ),
-
-        createNebulaTexture(
-            "rgba(255,180,100,.18)",
-            "rgba(180,90,50,.06)"
-        )
-
-    ];
-
-
-    const positions = [
-
-        [-12, .2, 4],
-
-        [10, -.3, -5],
-
-        [4, .4, 11],
-
-        [-8, -.2, -10],
-
-        [15, .1, 4],
-
-        [-16, .3, -2]
-
-    ];
-
-
-    positions.forEach(
-        function (
-            position,
-            index
-        ) {
-
-            const material =
-                new THREE.SpriteMaterial({
-
-                    map:
-                        textures[
-                            index %
-                            textures.length
-                        ],
-
-                    transparent:
-                        true,
-
-                    opacity:
-                        randomRange(
-                            .10,
-                            .19
-                        ),
-
-                    depthWrite:
-                        false,
-
-                    blending:
-                        THREE.AdditiveBlending
-
-                });
-
-
-            const sprite =
-                new THREE.Sprite(
-                    material
-                );
-
-
-            sprite.position.set(
-                position[0],
-                position[1],
-                position[2]
-            );
-
-
-            const size =
-                randomRange(
-                    7,
-                    12
-                );
-
-
-            sprite.scale.set(
-                size,
-                size * .62,
-                1
-            );
-
-
-            nebulaGroup.add(
-                sprite
-            );
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   NÚCLEO
-========================================================= */
-
-function createCore() {
-
-    const glow =
-        createGlowTexture();
-
-
-    const outerMaterial =
-        new THREE.SpriteMaterial({
-
-            map:
-                glow,
-
-            transparent:
-                true,
-
-            opacity:
-                .42,
-
-            depthWrite:
-                false,
-
-            blending:
-                THREE.AdditiveBlending
-
-        });
-
-
-    const outer =
-        new THREE.Sprite(
-            outerMaterial
-        );
-
-
-    outer.scale.set(
-        12,
-        12,
-        1
-    );
-
-
-    nebulaGroup.add(
-        outer
-    );
-
-
-    const innerMaterial =
-        new THREE.SpriteMaterial({
-
-            map:
-                glow,
-
-            transparent:
-                true,
-
-            opacity:
-                .68,
-
-            depthWrite:
-                false,
-
-            blending:
-                THREE.AdditiveBlending
-
-        });
-
-
-    const inner =
-        new THREE.Sprite(
-            innerMaterial
-        );
-
-
-    inner.scale.set(
-        5.3,
-        5.3,
-        1
-    );
-
-
-    nebulaGroup.add(
-        inner
-    );
-
-
-    const count = 2500;
-
-
-    const positions =
-        new Float32Array(
-            count * 3
-        );
-
-
-    const colors =
-        new Float32Array(
-            count * 3
-        );
-
-
-    const color =
-        new THREE.Color(
-            0xffd9a8
-        );
-
-
-    for (
-        let i = 0;
-        i < count;
-        i++
-    ) {
-
-        const i3 =
-            i * 3;
-
-
-        const radius =
-            Math.pow(
-                Math.random(),
-                2
-            ) *
-            5;
-
-
-        const angle =
-            Math.random() *
-            Math.PI *
-            2;
-
-
-        positions[i3] =
-            Math.cos(angle) *
-            radius;
-
-
-        positions[i3 + 1] =
-            randomNormal() *
-            .55;
-
-
-        positions[i3 + 2] =
-            Math.sin(angle) *
-            radius;
-
-
-        colors[i3] =
-            color.r;
-
-        colors[i3 + 1] =
-            color.g;
-
-        colors[i3 + 2] =
-            color.b;
-
-    }
-
-
-    const geometry =
-        new THREE.BufferGeometry();
-
-
-    geometry.setAttribute(
-        "position",
-        new THREE.BufferAttribute(
-            positions,
-            3
-        )
-    );
-
-
-    geometry.setAttribute(
-        "color",
-        new THREE.BufferAttribute(
-            colors,
-            3
-        )
-    );
-
+  for(let i=0;i<8;i++){
 
     const material =
-        new THREE.PointsMaterial({
+      new THREE.SpriteMaterial({
+        map:texture,
+        color:nebulaColors[i % nebulaColors.length],
+        transparent:true,
+        opacity:.035 + Math.random()*.035,
+        depthWrite:false,
+        blending:THREE.AdditiveBlending
+      });
 
-            size:
-                .16,
+    const sprite =
+      new THREE.Sprite(material);
 
-            sizeAttenuation:
-                true,
+    const angle =
+      Math.random()*Math.PI*2;
 
-            vertexColors:
-                true,
+    const radius =
+      randomRange(6,19);
 
-            transparent:
-                true,
-
-            opacity:
-                .62,
-
-            depthWrite:
-                false,
-
-            blending:
-                THREE.AdditiveBlending
-
-        });
-
-
-    galaxyGroup.add(
-        new THREE.Points(
-            geometry,
-            material
-        )
+    sprite.position.set(
+      Math.cos(angle)*radius,
+      randomRange(-.5,.5),
+      Math.sin(angle)*radius
     );
 
-}
+    const scale =
+      randomRange(7,13);
 
+    sprite.scale.set(
+      scale,
+      scale*.55,
+      1
+    );
+
+    galaxyGroup.add(sprite);
+  }
+}
 
 /* =========================================================
-   CORAÇÃO
+   ESTRELAS DE FUNDO
 ========================================================= */
 
-function heartPoint(
-    t
-) {
+function createBackgroundStars(){
 
-    return {
+  const count = 1700;
 
-        x:
-            16 *
-            Math.pow(
-                Math.sin(t),
-                3
-            ),
+  const positions = new Float32Array(count*3);
 
-        y:
-            13 *
-            Math.cos(t)
-            -
-            5 *
-            Math.cos(2 * t)
-            -
-            2 *
-            Math.cos(3 * t)
-            -
-            Math.cos(4 * t)
+  for(let i=0;i<count;i++){
 
-    };
+    const radius =
+      randomRange(70,150);
 
+    const theta =
+      Math.random()*Math.PI*2;
+
+    const phi =
+      Math.acos(
+        randomRange(-1,1)
+      );
+
+    positions[i*3] =
+      radius*Math.sin(phi)*Math.cos(theta);
+
+    positions[i*3+1] =
+      radius*Math.cos(phi);
+
+    positions[i*3+2] =
+      radius*Math.sin(phi)*Math.sin(theta);
+  }
+
+  const geometry =
+    new THREE.BufferGeometry();
+
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(positions,3)
+  );
+
+  const material =
+    new THREE.PointsMaterial({
+      color:0xffffff,
+      size:.45,
+      transparent:true,
+      opacity:.38,
+      depthWrite:false
+    });
+
+  const background =
+    new THREE.Points(
+      geometry,
+      material
+    );
+
+  scene.add(background);
 }
-
-
-function createHeart() {
-
-    const count = 1500;
-
-
-    const positions =
-        new Float32Array(
-            count * 3
-        );
-
-
-    const colors =
-        new Float32Array(
-            count * 3
-        );
-
-
-    const color =
-        new THREE.Color();
-
-
-    for (
-        let i = 0;
-        i < count;
-        i++
-    ) {
-
-        const i3 =
-            i * 3;
-
-
-        const t =
-            Math.random() *
-            Math.PI *
-            2;
-
-
-        const point =
-            heartPoint(
-                t
-            );
-
-
-        const fill =
-            Math.sqrt(
-                Math.random()
-            );
-
-
-        positions[i3] =
-            point.x *
-            fill *
-            .075;
-
-
-        positions[i3 + 1] =
-            point.y *
-            fill *
-            .075;
-
-
-        positions[i3 + 2] =
-            randomNormal() *
-            .11;
-
-
-        const shade =
-            Math.random();
-
-
-        if (
-            shade < .3
-        ) {
-
-            color.setRGB(
-                1,
-                .48,
-                .68
-            );
-
-        }
-        else if (
-            shade < .7
-        ) {
-
-            color.setRGB(
-                1,
-                .70,
-                .82
-            );
-
-        }
-        else {
-
-            color.setRGB(
-                1,
-                .88,
-                .93
-            );
-
-        }
-
-
-        colors[i3] =
-            color.r;
-
-        colors[i3 + 1] =
-            color.g;
-
-        colors[i3 + 2] =
-            color.b;
-
-    }
-
-
-    const geometry =
-        new THREE.BufferGeometry();
-
-
-    geometry.setAttribute(
-        "position",
-        new THREE.BufferAttribute(
-            positions,
-            3
-        )
-    );
-
-
-    geometry.setAttribute(
-        "color",
-        new THREE.BufferAttribute(
-            colors,
-            3
-        )
-    );
-
-
-    const material =
-        new THREE.PointsMaterial({
-
-            size:
-                .12,
-
-            sizeAttenuation:
-                true,
-
-            vertexColors:
-                true,
-
-            transparent:
-                true,
-
-            opacity:
-                .88,
-
-            depthWrite:
-                false,
-
-            blending:
-                THREE.AdditiveBlending
-
-        });
-
-
-    const heart =
-        new THREE.Points(
-            geometry,
-            material
-        );
-
-
-    heart.position.y =
-        .35;
-
-
-    heartGroup.add(
-        heart
-    );
-
-
-    const glow =
-        createGlowTexture();
-
-
-    const glowMaterial =
-        new THREE.SpriteMaterial({
-
-            map:
-                glow,
-
-            color:
-                new THREE.Color(
-                    0xff4f9d
-                ),
-
-            transparent:
-                true,
-
-            opacity:
-                .18,
-
-            depthWrite:
-                false,
-
-            blending:
-                THREE.AdditiveBlending
-
-        });
-
-
-    const heartGlow =
-        new THREE.Sprite(
-            glowMaterial
-        );
-
-
-    heartGlow.position.y =
-        .35;
-
-
-    heartGlow.scale.set(
-        5,
-        5,
-        1
-    );
-
-
-    heartGroup.add(
-        heartGlow
-    );
-
-}
-
 
 /* =========================================================
-   FOTOS
+   CORAÇÃO CENTRAL
 ========================================================= */
 
-function createFallbackTexture(
-    index
-) {
+function createHeart(){
 
-    const c =
-        document.createElement(
-            "canvas"
-        );
+  const group = new THREE.Group();
 
-    c.width = 256;
-    c.height = 256;
+  const count = 2400;
 
+  const positions = new Float32Array(count*3);
 
-    const ctx =
-        c.getContext(
-            "2d"
-        );
+  const heartColor =
+    new THREE.Color(0xff5c91);
 
+  const innerColor =
+    new THREE.Color(0xffb0c9);
 
-    const gradient =
-        ctx.createLinearGradient(
-            0,
-            0,
-            256,
-            256
-        );
+  const colors = new Float32Array(count*3);
 
+  const glowTexture =
+    createGlowTexture();
 
-    gradient.addColorStop(
-        0,
-        "#160817"
-    );
-
-
-    gradient.addColorStop(
-        1,
-        "#07030d"
-    );
-
-
-    ctx.fillStyle =
-        gradient;
-
-
-    ctx.fillRect(
-        0,
-        0,
-        256,
-        256
-    );
-
-
-    ctx.textAlign =
-        "center";
-
-
-    ctx.textBaseline =
-        "middle";
-
-
-    ctx.font =
-        "82px sans-serif";
-
-
-    ctx.fillStyle =
-        "rgba(255,180,220,.9)";
-
-
-    const emojis = [
-        "🐱",
-        "🕷️",
-        "🐱‍👤",
-        "🕸️",
-        "🎀"
-    ];
-
-
-    ctx.fillText(
-        emojis[
-            index %
-            emojis.length
-        ],
-        128,
-        115
-    );
-
-
-    ctx.font =
-        "16px sans-serif";
-
-
-    ctx.fillStyle =
-        "rgba(255,255,255,.55)";
-
-
-    ctx.fillText(
-        "nosso momento",
-        128,
-        205
-    );
-
-
-    return new THREE.CanvasTexture(
-        c
-    );
-
-}
-
-
-/* =========================================================
-   FOTOS
-========================================================= */
-
-function createPhotos() {
-
-    const loader =
-        new THREE.TextureLoader();
-
-
-    for (
-        let i = 0;
-        i < photoFiles.length;
-        i++
-    ) {
-
-        const geometry =
-            new THREE.PlaneGeometry(
-                2.05,
-                2.05
-            );
-
-
-        const fallback =
-            createFallbackTexture(
-                i
-            );
-
-
-        const material =
-            new THREE.MeshBasicMaterial({
-
-                map:
-                    fallback,
-
-                transparent:
-                    true,
-
-                opacity:
-                    .96,
-
-                side:
-                    THREE.DoubleSide
-
-            });
-
-
-        const photo =
-            new THREE.Mesh(
-                geometry,
-                material
-            );
-
-
-        const angle =
-            (
-                i /
-                photoFiles.length
-            ) *
-            Math.PI *
-            2;
-
-
-        const radius =
-            9 +
-            Math.sin(
-                i * 1.7
-            ) *
-            2.5;
-
-
-        const height =
-            Math.sin(
-                i * 2.1
-            ) *
-            1.1;
-
-
-        photo.position.set(
-            Math.cos(angle) *
-            radius,
-
-            height,
-
-            Math.sin(angle) *
-            radius
-        );
-
-
-        photo.userData.photoIndex =
-            i;
-
-
-        photo.userData.phrase =
-            romanticPhrases[i];
-
-
-        photo.userData.baseAngle =
-            angle;
-
-
-        photo.userData.radius =
-            radius;
-
-
-        photo.userData.baseY =
-            height;
-
-
-        photo.userData.isPhoto =
-            true;
-
-
-        photo.scale.set(
-            .88,
-            .88,
-            .88
-        );
-
-
-        photoGroup.add(
-            photo
-        );
-
-
-        /*
-         * AQUI está um ponto importante:
-         *
-         * O fallback já existe antes de tentar
-         * carregar a imagem.
-         *
-         * Se a foto não carregar,
-         * a galáxia continua funcionando.
-         */
-
-        loader.load(
-
-            photoFiles[i],
-
-            function (
-                texture
-            ) {
-
-                texture.encoding =
-                    THREE.sRGBEncoding;
-
-                material.map =
-                    texture;
-
-                material.needsUpdate =
-                    true;
-
-            },
-
-            undefined,
-
-            function () {
-
-                console.warn(
-                    "Não foi possível carregar:",
-                    photoFiles[i]
-                );
-
-            }
-
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   EVENTOS
-========================================================= */
-
-function setupEvents() {
-
-    window.addEventListener(
-        "resize",
-        onResize,
-        {
-            passive: true
-        }
-    );
-
-
-    canvas.addEventListener(
-        "pointerdown",
-        onPointerDown,
-        {
-            passive: false
-        }
-    );
-
-
-    canvas.addEventListener(
-        "pointermove",
-        onPointerMove,
-        {
-            passive: false
-        }
-    );
-
-
-    canvas.addEventListener(
-        "pointerup",
-        onPointerUp,
-        {
-            passive: false
-        }
-    );
-
-
-    canvas.addEventListener(
-        "pointercancel",
-        onPointerUp,
-        {
-            passive: false
-        }
-    );
-
-
-    canvas.addEventListener(
-        "wheel",
-        onWheel,
-        {
-            passive: false
-        }
-    );
-
-
-    letterButton.addEventListener(
-        "click",
-        openLetter
-    );
-
-
-    closeLetter.addEventListener(
-        "click",
-        closeLetterModal
-    );
-
-
-    letterModal.addEventListener(
-        "click",
-        function (
-            event
-        ) {
-
-            if (
-                event.target ===
-                letterModal
-            ) {
-
-                closeLetterModal();
-
-            }
-
-        }
-    );
-
-
-    musicButton.addEventListener(
-        "click",
-        toggleMusic
-    );
-
-
-    document.addEventListener(
-        "keydown",
-        function (
-            event
-        ) {
-
-            if (
-                event.key ===
-                "Escape"
-            ) {
-
-                closeLetterModal();
-
-            }
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   INICIAR
-========================================================= */
-
-function startExperience() {
-
-    if (
-        experienceStarted
-    ) {
-
-        return;
-
-    }
-
+  for(let i=0;i<count;i++){
 
     /*
-     * Se o Three.js ainda estiver carregando,
-     * não deixa o botão morrer.
-     */
+      Equação paramétrica de coração.
+    */
+    const t =
+      Math.random()*Math.PI*2;
 
-    if (
-        !window.THREE
-    ) {
+    const scale =
+      .22 + Math.random()*.055;
 
-        startButton.textContent =
-            "CARREGANDO...";
+    let x =
+      16*Math.pow(Math.sin(t),3);
 
-        startButton.disabled =
-            true;
+    let y =
+      13*Math.cos(t)
+      -5*Math.cos(2*t)
+      -2*Math.cos(3*t)
+      -Math.cos(4*t);
 
-        const waitForThree =
-            setInterval(
-                function () {
+    /*
+      Espalha o preenchimento internamente.
+    */
+    const fill =
+      Math.sqrt(Math.random());
 
-                    if (
-                        window.THREE
-                    ) {
+    x *= fill*scale;
+    y *= fill*scale;
 
-                        clearInterval(
-                            waitForThree
-                        );
+    const z =
+      gaussian()*.10;
 
-                        startButton.disabled =
-                            false;
+    const idx=i*3;
 
-                        startButton.textContent =
-                            "TOQUE PARA COMEÇAR";
+    positions[idx]=x;
+    positions[idx+1]=y;
+    positions[idx+2]=z;
 
-                        startExperience();
+    const c =
+      Math.random()<.22
+        ? innerColor
+        : heartColor;
 
-                    }
+    colors[idx]=c.r;
+    colors[idx+1]=c.g;
+    colors[idx+2]=c.b;
+  }
 
-                },
-                100
-            );
+  const geometry =
+    new THREE.BufferGeometry();
 
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(positions,3)
+  );
 
-        setTimeout(
-            function () {
+  geometry.setAttribute(
+    "color",
+    new THREE.BufferAttribute(colors,3)
+  );
 
-                clearInterval(
-                    waitForThree
-                );
+  const material =
+    new THREE.PointsMaterial({
+      size:.13,
+      map:glowTexture,
+      transparent:true,
+      opacity:.86,
+      vertexColors:true,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending
+    });
 
-
-                if (
-                    !window.THREE
-                ) {
-
-                    startButton.disabled =
-                        false;
-
-                    startButton.textContent =
-                        "TENTAR NOVAMENTE";
-
-                    showFatalError(
-                        "O navegador não conseguiu carregar o motor 3D. Verifique a internet e tente novamente."
-                    );
-
-                }
-
-            },
-            10000
-        );
-
-
-        return;
-
-    }
-
-
-    const success =
-        init();
-
-
-    if (
-        !success
-    ) {
-
-        return;
-
-    }
-
-
-    experienceStarted =
-        true;
-
-
-    openingScreen.classList.add(
-        "hidden"
+  const heart =
+    new THREE.Points(
+      geometry,
+      material
     );
 
+  group.add(heart);
 
-    ui.classList.add(
-        "visible"
-    );
+  /*
+    Halo atrás do coração.
+  */
+  const haloMaterial =
+    new THREE.SpriteMaterial({
+      map:glowTexture,
+      color:0xff3d79,
+      transparent:true,
+      opacity:.20,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending
+    });
 
+  const halo =
+    new THREE.Sprite(haloMaterial);
 
-    setTimeout(
-        function () {
+  halo.scale.set(5.5,5.5,1);
 
-            gestureHint.classList.add(
-                "hide"
-            );
+  group.add(halo);
 
-        },
-        6500
-    );
+  group.position.set(0,0,0);
 
-
-    startMusic();
-
+  heartGroup.add(group);
 }
-
 
 /* =========================================================
-   BOTÃO INICIAL
+   FOTOS
 ========================================================= */
 
-startButton.addEventListener(
-    "click",
-    function (
-        event
-    ) {
+function createPhotos(){
 
-        event.preventDefault();
+  const textureLoader =
+    new THREE.TextureLoader();
 
-        event.stopPropagation();
+  /*
+    As 20 imagens continuam exatamente com os nomes:
+    foto1.jpg até foto20.jpg
+  */
 
-        startExperience();
+  for(let i=0;i<photoFiles.length;i++){
 
-    }
-);
+    const angle =
+      (i/photoFiles.length)*Math.PI*2;
 
+    const radius =
+      12.5 + (i%4)*1.7;
 
-/*
- * Permite tocar na tela de abertura também,
- * mas NÃO captura o clique do botão duas vezes.
- */
+    const y =
+      Math.sin(i*1.7)*1.7;
 
-openingScreen.addEventListener(
-    "pointerup",
-    function (
-        event
-    ) {
+    const geometry =
+      new THREE.PlaneGeometry(
+        2.35,
+        2.35
+      );
 
-        if (
-            event.target ===
-            startButton
-        ) {
+    const material =
+      new THREE.MeshBasicMaterial({
+        color:0xffffff,
+        transparent:true,
+        opacity:.96,
+        side:THREE.DoubleSide
+      });
 
-            return;
+    const mesh =
+      new THREE.Mesh(
+        geometry,
+        material
+      );
 
-        }
-
-
-        startExperience();
-
-    }
-);
-
-
-/* =========================================================
-   POINTER DOWN
-========================================================= */
-
-function onPointerDown(
-    event
-) {
-
-    event.preventDefault();
-
-
-    pointerMap.set(
-        event.pointerId,
-        {
-            x:
-                event.clientX,
-
-            y:
-                event.clientY
-        }
+    mesh.position.set(
+      Math.cos(angle)*radius,
+      y,
+      Math.sin(angle)*radius
     );
 
+    mesh.userData.photoIndex=i;
+    mesh.userData.phrase=
+      romanticPhrases[i % romanticPhrases.length];
 
-    try {
+    mesh.userData.file=
+      photoFiles[i];
 
-        canvas.setPointerCapture(
-            event.pointerId
-        );
+    photosGroup.add(mesh);
 
-    }
-    catch (
-        error
-    ) {
-        // Sem problema.
-    }
+    textureLoader.load(
+      photoFiles[i],
 
+      function(texture){
 
-    if (
-        pointerMap.size === 2
-    ) {
+        /*
+          Compatível com Three.js r128.
+        */
+        texture.encoding =
+          THREE.sRGBEncoding;
 
-        const points =
-            Array.from(
-                pointerMap.values()
-            );
+        material.map=texture;
+        material.needsUpdate=true;
 
+      },
 
-        pinchState.active =
-            true;
+      undefined,
 
+      function(){
 
-        pinchState.startDistance =
-            distanceBetween(
-                points[0],
-                points[1]
-            );
+        /*
+          Se a foto não existir, colocamos uma cor
+          suave e o emoji aparece no tooltip.
+        */
 
+        mesh.userData.missing=true;
 
-        pinchState.startCameraDistance =
-            cameraDistance;
+      }
+    );
 
-
-        dragState.active =
-            false;
-
-
-        return;
-
-    }
-
-
-    if (
-        pointerMap.size === 1
-    ) {
-
-        dragState.active =
-            true;
-
-        dragState.pointerId =
-            event.pointerId;
-
-        dragState.startX =
-            event.clientX;
-
-        dragState.startY =
-            event.clientY;
-
-        dragState.lastX =
-            event.clientX;
-
-        dragState.lastY =
-            event.clientY;
-
-        dragState.moved =
-            false;
-
-        dragState.startedAt =
-            performance.now();
-
-    }
-
+  }
 }
-
-
-/* =========================================================
-   POINTER MOVE
-========================================================= */
-
-function onPointerMove(
-    event
-) {
-
-    event.preventDefault();
-
-
-    if (
-        !pointerMap.has(
-            event.pointerId
-        )
-    ) {
-
-        return;
-
-    }
-
-
-    pointerMap.set(
-        event.pointerId,
-        {
-            x:
-                event.clientX,
-
-            y:
-                event.clientY
-        }
-    );
-
-
-    if (
-        pointerMap.size >= 2
-        &&
-        pinchState.active
-    ) {
-
-        const points =
-            Array.from(
-                pointerMap.values()
-            );
-
-
-        const currentDistance =
-            distanceBetween(
-                points[0],
-                points[1]
-            );
-
-
-        if (
-            pinchState.startDistance > 0
-        ) {
-
-            const ratio =
-                pinchState.startDistance /
-                currentDistance;
-
-
-            cameraDistance =
-                clamp(
-                    pinchState.startCameraDistance *
-                    ratio,
-
-                    CONFIG.minCameraDistance,
-
-                    CONFIG.maxCameraDistance
-                );
-
-        }
-
-
-        return;
-
-    }
-
-
-    if (
-        dragState.active
-        &&
-        pointerMap.size === 1
-        &&
-        event.pointerId ===
-            dragState.pointerId
-    ) {
-
-        const dx =
-            event.clientX -
-            dragState.lastX;
-
-
-        const dy =
-            event.clientY -
-            dragState.lastY;
-
-
-        const totalDx =
-            event.clientX -
-            dragState.startX;
-
-
-        const totalDy =
-            event.clientY -
-            dragState.startY;
-
-
-        const movement =
-            Math.sqrt(
-                totalDx *
-                totalDx +
-                totalDy *
-                totalDy
-            );
-
-
-        if (
-            movement > 7
-        ) {
-
-            dragState.moved =
-                true;
-
-        }
-
-
-        rotationTargetY +=
-            dx * .0042;
-
-
-        rotationTargetX +=
-            dy * .0028;
-
-
-        rotationTargetX =
-            clamp(
-                rotationTargetX,
-                -.85,
-                .85
-            );
-
-
-        dragState.lastX =
-            event.clientX;
-
-
-        dragState.lastY =
-            event.clientY;
-
-
-        lastInteractionTime =
-            performance.now();
-
-    }
-
-}
-
-
-/* =========================================================
-   POINTER UP
-========================================================= */
-
-function onPointerUp(
-    event
-) {
-
-    const wasTap =
-        dragState.active &&
-        !dragState.moved &&
-        pointerMap.size === 1 &&
-        (
-            performance.now() -
-            dragState.startedAt
-        ) < 550;
-
-
-    pointerMap.delete(
-        event.pointerId
-    );
-
-
-    if (
-        wasTap
-    ) {
-
-        checkPhotoTap(
-            event.clientX,
-            event.clientY
-        );
-
-    }
-
-
-    if (
-        pointerMap.size === 1
-    ) {
-
-        pinchState.active =
-            false;
-
-
-        const remaining =
-            Array.from(
-                pointerMap.entries()
-            )[0];
-
-
-        dragState.active =
-            true;
-
-
-        dragState.pointerId =
-            remaining[0];
-
-
-        dragState.lastX =
-            remaining[1].x;
-
-
-        dragState.lastY =
-            remaining[1].y;
-
-
-        dragState.startX =
-            remaining[1].x;
-
-
-        dragState.startY =
-            remaining[1].y;
-
-
-        dragState.moved =
-            false;
-
-
-        dragState.startedAt =
-            performance.now();
-
-
-        return;
-
-    }
-
-
-    dragState.active =
-        false;
-
-
-    dragState.pointerId =
-        null;
-
-
-    pinchState.active =
-        false;
-
-}
-
-
-/* =========================================================
-   DISTÂNCIA
-========================================================= */
-
-function distanceBetween(
-    a,
-    b
-) {
-
-    const dx =
-        a.x -
-        b.x;
-
-
-    const dy =
-        a.y -
-        b.y;
-
-
-    return Math.sqrt(
-        dx * dx +
-        dy * dy
-    );
-
-}
-
-
-/* =========================================================
-   ZOOM
-========================================================= */
-
-function onWheel(
-    event
-) {
-
-    event.preventDefault();
-
-
-    cameraDistance +=
-        event.deltaY *
-        .025;
-
-
-    cameraDistance =
-        clamp(
-            cameraDistance,
-            CONFIG.minCameraDistance,
-            CONFIG.maxCameraDistance
-        );
-
-}
-
-
-/* =========================================================
-   TOQUE EM FOTO
-========================================================= */
-
-function checkPhotoTap(
-    x,
-    y
-) {
-
-    if (
-        !raycaster ||
-        !camera
-    ) {
-
-        return;
-
-    }
-
-
-    const rect =
-        canvas.getBoundingClientRect();
-
-
-    pointer.x =
-        (
-            (
-                x -
-                rect.left
-            ) /
-            rect.width
-        ) *
-        2 -
-        1;
-
-
-    pointer.y =
-        -(
-            (
-                (
-                    y -
-                    rect.top
-                ) /
-                rect.height
-            ) *
-            2 -
-            1
-        );
-
-
-    raycaster.setFromCamera(
-        pointer,
-        camera
-    );
-
-
-    const photos =
-        photoGroup.children.filter(
-            function (
-                object
-            ) {
-
-                return (
-                    object.userData &&
-                    object.userData.isPhoto
-                );
-
-            }
-        );
-
-
-    const hits =
-        raycaster.intersectObjects(
-            photos,
-            false
-        );
-
-
-    if (
-        hits.length
-    ) {
-
-        const photo =
-            hits[0].object;
-
-
-        photoTooltip.textContent =
-            photo.userData.phrase;
-
-
-        photoTooltip.classList.add(
-            "show"
-        );
-
-
-        if (
-            tooltipTimeout
-        ) {
-
-            clearTimeout(
-                tooltipTimeout
-            );
-
-        }
-
-
-        tooltipTimeout =
-            setTimeout(
-                function () {
-
-                    photoTooltip.classList.remove(
-                        "show"
-                    );
-
-                },
-                3500
-            );
-
-
-        pulsePhoto(
-            photo
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   PULSO DA FOTO
-========================================================= */
-
-function pulsePhoto(
-    photo
-) {
-
-    const original =
-        photo.scale.x;
-
-
-    const start =
-        performance.now();
-
-
-    const duration =
-        450;
-
-
-    function animatePulse(
-        now
-    ) {
-
-        const progress =
-            clamp(
-                (
-                    now -
-                    start
-                ) /
-                duration,
-                0,
-                1
-            );
-
-
-        const wave =
-            Math.sin(
-                progress *
-                Math.PI
-            );
-
-
-        const scale =
-            original +
-            wave *
-            .16;
-
-
-        photo.scale.set(
-            scale,
-            scale,
-            scale
-        );
-
-
-        if (
-            progress < 1
-        ) {
-
-            requestAnimationFrame(
-                animatePulse
-            );
-
-        }
-        else {
-
-            photo.scale.set(
-                original,
-                original,
-                original
-            );
-
-        }
-
-    }
-
-
-    requestAnimationFrame(
-        animatePulse
-    );
-
-}
-
-
-/* =========================================================
-   CARTA
-========================================================= */
-
-function openLetter() {
-
-    letterModal.classList.add(
-        "open"
-    );
-
-
-    letterModal.setAttribute(
-        "aria-hidden",
-        "false"
-    );
-
-}
-
-
-function closeLetterModal() {
-
-    letterModal.classList.remove(
-        "open"
-    );
-
-
-    letterModal.setAttribute(
-        "aria-hidden",
-        "true"
-    );
-
-}
-
-
-/* =========================================================
-   ÁUDIO
-========================================================= */
-
-function createAudioContext() {
-
-    if (
-        audioContext
-    ) {
-
-        return;
-
-    }
-
-
-    const AudioContextClass =
-        window.AudioContext ||
-        window.webkitAudioContext;
-
-
-    if (
-        !AudioContextClass
-    ) {
-
-        return;
-
-    }
-
-
-    audioContext =
-        new AudioContextClass();
-
-
-    masterGain =
-        audioContext.createGain();
-
-
-    masterGain.gain.value =
-        0;
-
-
-    masterGain.connect(
-        audioContext.destination
-    );
-
-}
-
-
-/* =========================================================
-   MÚSICA
-========================================================= */
-
-function startMusic() {
-
-    if (
-        musicRunning
-    ) {
-
-        return;
-
-    }
-
-
-    createAudioContext();
-
-
-    if (
-        !audioContext ||
-        !masterGain
-    ) {
-
-        return;
-
-    }
-
-
-    try {
-
-        if (
-            audioContext.state ===
-            "suspended"
-        ) {
-
-            audioContext.resume();
-
-        }
-
-    }
-    catch (
-        error
-    ) {
-        // O navegador pode bloquear áudio.
-    }
-
-
-    musicRunning =
-        true;
-
-
-    musicButton.textContent =
-        "🔊";
-
-
-    const now =
-        audioContext.currentTime;
-
-
-    masterGain.gain.cancelScheduledValues(
-        now
-    );
-
-
-    masterGain.gain.setValueAtTime(
-        0,
-        now
-    );
-
-
-    masterGain.gain.linearRampToValueAtTime(
-        .055,
-        now + 2
-    );
-
-
-    playAmbientChord();
-
-}
-
-
-/* =========================================================
-   ACORDE
-========================================================= */
-
-function playAmbientChord() {
-
-    if (
-        !musicRunning ||
-        !audioContext
-    ) {
-
-        return;
-
-    }
-
-
-    const now =
-        audioContext.currentTime;
-
-
-    const chords = [
-
-        [
-            261.63,
-            329.63,
-            392.00
-        ],
-
-        [
-            220.00,
-            261.63,
-            329.63
-        ],
-
-        [
-            174.61,
-            220.00,
-            261.63
-        ],
-
-        [
-            196.00,
-            246.94,
-            293.66
-        ]
-
-    ];
-
-
-    const chord =
-        chords[
-            Math.floor(
-                Math.random() *
-                chords.length
-            )
-        ];
-
-
-    chord.forEach(
-        function (
-            frequency,
-            index
-        ) {
-
-            const oscillator =
-                audioContext.createOscillator();
-
-
-            const gain =
-                audioContext.createGain();
-
-
-            oscillator.type =
-                index === 0
-                    ? "sine"
-                    : "triangle";
-
-
-            oscillator.frequency.setValueAtTime(
-                frequency,
-                now
-            );
-
-
-            oscillator.detune.setValueAtTime(
-                index === 1
-                    ? -4
-                    : index === 2
-                        ? 5
-                        : 0,
-                now
-            );
-
-
-            gain.gain.setValueAtTime(
-                0,
-                now
-            );
-
-
-            gain.gain.linearRampToValueAtTime(
-                .11 /
-                chord.length,
-                now + .8
-            );
-
-
-            gain.gain.linearRampToValueAtTime(
-                0,
-                now + 5.5
-            );
-
-
-            oscillator.connect(
-                gain
-            );
-
-
-            gain.connect(
-                masterGain
-            );
-
-
-            oscillator.start(
-                now
-            );
-
-
-            oscillator.stop(
-                now + 5.8
-            );
-
-
-            musicNodes.push(
-                oscillator
-            );
-
-        }
-    );
-
-
-    musicTimer =
-        setTimeout(
-            function () {
-
-                playAmbientChord();
-
-            },
-            5200
-        );
-
-}
-
-
-/* =========================================================
-   PARAR MÚSICA
-========================================================= */
-
-function stopMusic() {
-
-    if (
-        !musicRunning
-    ) {
-
-        return;
-
-    }
-
-
-    musicRunning =
-        false;
-
-
-    musicButton.textContent =
-        "🔇";
-
-
-    if (
-        musicTimer
-    ) {
-
-        clearTimeout(
-            musicTimer
-        );
-
-        musicTimer =
-            null;
-
-    }
-
-
-    if (
-        audioContext &&
-        masterGain
-    ) {
-
-        const now =
-            audioContext.currentTime;
-
-
-        masterGain.gain.cancelScheduledValues(
-            now
-        );
-
-
-        masterGain.gain.linearRampToValueAtTime(
-            0,
-            now + .7
-        );
-
-    }
-
-
-    setTimeout(
-        function () {
-
-            musicNodes.forEach(
-                function (
-                    node
-                ) {
-
-                    try {
-
-                        node.stop();
-
-                    }
-                    catch (
-                        error
-                    ) {}
-
-                }
-            );
-
-
-            musicNodes = [];
-
-        },
-        800
-    );
-
-}
-
-
-/* =========================================================
-   TOGGLE MÚSICA
-========================================================= */
-
-function toggleMusic() {
-
-    if (
-        musicRunning
-    ) {
-
-        stopMusic();
-
-    }
-    else {
-
-        startMusic();
-
-    }
-
-}
-
-
-/* =========================================================
-   CÂMERA
-========================================================= */
-
-function updateCamera(
-    elapsed
-) {
-
-    const idle =
-        Math.min(
-            (
-                performance.now() -
-                lastInteractionTime
-            ) /
-            1000,
-            10
-        );
-
-
-    const idleFactor =
-        idle > 2
-            ? .12
-            : 0;
-
-
-    const targetX =
-        rotationTargetX +
-        Math.sin(
-            elapsed *
-            .18
-        ) *
-        idleFactor;
-
-
-    const targetY =
-        rotationTargetY +
-        Math.cos(
-            elapsed *
-            .13
-        ) *
-        idleFactor;
-
-
-    rotationX =
-        lerp(
-            rotationX,
-            targetX,
-            .045
-        );
-
-
-    rotationY =
-        lerp(
-            rotationY,
-            targetY,
-            .045
-        );
-
-
-    galaxyGroup.rotation.y +=
-        CONFIG.autoRotationSpeed;
-
-
-    galaxyGroup.rotation.x =
-        rotationX;
-
-
-    galaxyGroup.rotation.z =
-        rotationY *
-        .18;
-
-
-    camera.position.x =
-        Math.sin(
-            rotationY
-        ) *
-        cameraDistance *
-        .13;
-
-
-    camera.position.y =
-        2.5 +
-        rotationX * 8;
-
-
-    camera.position.z =
-        cameraDistance;
-
-
-    camera.lookAt(
-        0,
-        0,
-        0
-    );
-
-}
-
-
-/* =========================================================
-   FOTOS EM ÓRBITA
-========================================================= */
-
-function updatePhotos(
-    elapsed
-) {
-
-    if (
-        !photoGroup
-    ) {
-
-        return;
-
-    }
-
-
-    photoGroup.children.forEach(
-        function (
-            photo
-        ) {
-
-            if (
-                !photo.userData ||
-                !photo.userData.isPhoto
-            ) {
-
-                return;
-
-            }
-
-
-            const index =
-                photo.userData.photoIndex;
-
-
-            const angle =
-                photo.userData.baseAngle;
-
-
-            const radius =
-                photo.userData.radius;
-
-
-            const orbitalAngle =
-                angle +
-                elapsed *
-                (
-                    .035 +
-                    index *
-                    .0007
-                );
-
-
-            photo.position.x =
-                Math.cos(
-                    orbitalAngle
-                ) *
-                radius;
-
-
-            photo.position.z =
-                Math.sin(
-                    orbitalAngle
-                ) *
-                radius;
-
-
-            photo.position.y =
-                photo.userData.baseY +
-                Math.sin(
-                    elapsed *
-                    .45 +
-                    index
-                ) *
-                .12;
-
-
-            photo.lookAt(
-                camera.position
-            );
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   CORAÇÃO
-========================================================= */
-
-function updateHeart(
-    elapsed
-) {
-
-    if (
-        !heartGroup
-    ) {
-
-        return;
-
-    }
-
-
-    heartGroup.rotation.y =
-        Math.sin(
-            elapsed *
-            .22
-        ) *
-        .08;
-
-
-    heartGroup.position.y =
-        Math.sin(
-            elapsed *
-            .65
-        ) *
-        .08;
-
-
-    const pulse =
-        1 +
-        Math.sin(
-            elapsed *
-            1.8
-        ) *
-        .035;
-
-
-    heartGroup.scale.set(
-        pulse,
-        pulse,
-        pulse
-    );
-
-}
-
 
 /* =========================================================
    ANIMAÇÃO
 ========================================================= */
 
-function animate() {
+let lastTime = performance.now();
 
-    requestAnimationFrame(
-        animate
-    );
+function startAnimation(){
 
+  if(animationFrame){
+    cancelAnimationFrame(animationFrame);
+  }
 
-    if (
-        !renderer ||
-        !scene ||
-        !camera
-    ) {
+  lastTime = performance.now();
 
-        return;
-
-    }
-
-
-    const elapsed =
-        clock.getElapsedTime();
-
-
-    updateCamera(
-        elapsed
-    );
-
-
-    updatePhotos(
-        elapsed
-    );
-
-
-    updateHeart(
-        elapsed
-    );
-
-
-    backgroundGroup.rotation.y =
-        elapsed *
-        .002;
-
-
-    dustGroup.rotation.y =
-        elapsed *
-        .003;
-
-
-    renderer.render(
-        scene,
-        camera
-    );
-
+  animate();
 }
 
+function animate(){
+
+  animationFrame =
+    requestAnimationFrame(animate);
+
+  if(!renderer || !scene || !camera){
+    return;
+  }
+
+  const now =
+    performance.now();
+
+  const delta =
+    Math.min(
+      (now-lastTime)/1000,
+      .05
+    );
+
+  lastTime=now;
+
+  /*
+    Movimento lento e elegante.
+  */
+
+  galaxyGroup.rotation.y +=
+    delta*.018;
+
+  galaxyGroup.rotation.x =
+    Math.sin(now*.00012)*.055;
+
+  /*
+    Coração pulsa discretamente.
+  */
+
+  if(heartGroup){
+
+    const pulse =
+      1 +
+      Math.sin(now*.0022)*.045;
+
+    heartGroup.scale.set(
+      pulse,
+      pulse,
+      pulse
+    );
+  }
+
+  /*
+    Fotos sempre olham para a câmera.
+  */
+
+  if(photosGroup){
+
+    photosGroup.children.forEach(
+      photo => {
+        photo.lookAt(camera.position);
+      }
+    );
+  }
+
+  /*
+    Movimento sutil da câmera.
+  */
+
+  if(!dragging && !pinching){
+
+    const targetX =
+      Math.sin(now*.00018)*.8;
+
+    const targetY =
+      5 +
+      Math.sin(now*.00014)*.35;
+
+    camera.position.x +=
+      (targetX-camera.position.x)*.002;
+
+    camera.position.y +=
+      (targetY-camera.position.y)*.002;
+  }
+
+  camera.lookAt(0,0,0);
+
+  renderer.render(
+    scene,
+    camera
+  );
+}
 
 /* =========================================================
    RESIZE
 ========================================================= */
 
-function onResize() {
+function onResize(){
 
-    if (
-        !camera ||
-        !renderer
-    ) {
+  if(!renderer || !camera){
+    return;
+  }
 
-        return;
+  const width =
+    window.innerWidth;
 
-    }
+  const height =
+    window.innerHeight;
 
+  camera.aspect =
+    width/height;
 
-    camera.aspect =
-        window.innerWidth /
-        window.innerHeight;
+  camera.updateProjectionMatrix();
 
+  renderer.setSize(
+    width,
+    height,
+    false
+  );
 
-    camera.updateProjectionMatrix();
-
-
-    renderer.setSize(
-        window.innerWidth,
-        window.innerHeight,
-        false
-    );
-
-
-    renderer.setPixelRatio(
-        Math.min(
-            window.devicePixelRatio ||
-            1,
-            1.7
-        )
-    );
-
+  renderer.setPixelRatio(
+    Math.min(
+      window.devicePixelRatio || 1,
+      1.6
+    )
+  );
 }
 
-
 /* =========================================================
-   INICIALIZAÇÃO AUTOMÁTICA
+   INTERAÇÃO
 ========================================================= */
 
-window.addEventListener(
-    "three-ready",
-    function () {
+const activePointers = new Map();
 
-        /*
-         * O Three.js já está carregado.
-         * Agora o botão pode funcionar normalmente.
-         */
+let dragging = false;
+let pinching = false;
 
-        startButton.disabled =
-            false;
+let dragStartX = 0;
+let dragStartY = 0;
 
+let previousX = 0;
+let previousY = 0;
+
+let cameraDistance = 38;
+
+let pinchStartDistance = 0;
+let pinchStartCamera = 38;
+
+let tapCandidate = false;
+let tapStartTime = 0;
+
+function pointerDistance(){
+
+  const values =
+    Array.from(activePointers.values());
+
+  if(values.length < 2){
+    return 0;
+  }
+
+  const a=values[0];
+  const b=values[1];
+
+  return Math.hypot(
+    a.x-b.x,
+    a.y-b.y
+  );
+}
+
+canvas.addEventListener(
+  "pointerdown",
+  function(event){
+
+    activePointers.set(
+      event.pointerId,
+      {
+        x:event.clientX,
+        y:event.clientY
+      }
+    );
+
+    try{
+      canvas.setPointerCapture(
+        event.pointerId
+      );
+    }catch(e){}
+
+    if(activePointers.size===1){
+
+      dragging=true;
+      pinching=false;
+
+      dragStartX=event.clientX;
+      dragStartY=event.clientY;
+
+      previousX=event.clientX;
+      previousY=event.clientY;
+
+      tapCandidate=true;
+      tapStartTime=performance.now();
+
+    }else if(activePointers.size===2){
+
+      pinching=true;
+      dragging=false;
+      tapCandidate=false;
+
+      pinchStartDistance=
+        pointerDistance();
+
+      pinchStartCamera=
+        cameraDistance;
     }
+
+  },
+  {passive:true}
 );
 
+canvas.addEventListener(
+  "pointermove",
+  function(event){
+
+    if(!activePointers.has(event.pointerId)){
+      return;
+    }
+
+    activePointers.set(
+      event.pointerId,
+      {
+        x:event.clientX,
+        y:event.clientY
+      }
+    );
+
+    if(activePointers.size===2){
+
+      pinching=true;
+      dragging=false;
+
+      const distance=
+        pointerDistance();
+
+      if(
+        pinchStartDistance>0 &&
+        distance>0
+      ){
+
+        const factor=
+          pinchStartDistance/distance;
+
+        cameraDistance=
+          clamp(
+            pinchStartCamera*factor,
+            19,
+            65
+          );
+
+        if(camera){
+          camera.position.z=
+            cameraDistance;
+        }
+      }
+
+      return;
+    }
+
+    if(activePointers.size===1 && dragging){
+
+      const dx =
+        event.clientX-previousX;
+
+      const dy =
+        event.clientY-previousY;
+
+      previousX=event.clientX;
+      previousY=event.clientY;
+
+      if(
+        Math.hypot(
+          event.clientX-dragStartX,
+          event.clientY-dragStartY
+        )>10
+      ){
+        tapCandidate=false;
+      }
+
+      if(galaxyGroup){
+
+        galaxyGroup.rotation.y +=
+          dx*.004;
+
+        galaxyGroup.rotation.x +=
+          dy*.0025;
+
+        galaxyGroup.rotation.x=
+          clamp(
+            galaxyGroup.rotation.x,
+            -.65,
+            .65
+          );
+      }
+    }
+
+  },
+  {passive:true}
+);
+
+function finishPointer(event){
+
+  const wasTap =
+    tapCandidate &&
+    activePointers.size===1 &&
+    performance.now()-tapStartTime<550;
+
+  activePointers.delete(
+    event.pointerId
+  );
+
+  if(activePointers.size===0){
+
+    dragging=false;
+    pinching=false;
+
+    if(wasTap){
+
+      handlePhotoTap(
+        event.clientX,
+        event.clientY
+      );
+    }
+
+  }else if(activePointers.size===1){
+
+    pinching=false;
+    dragging=true;
+
+    const remaining=
+      Array.from(
+        activePointers.values()
+      )[0];
+
+    previousX=remaining.x;
+    previousY=remaining.y;
+
+    tapCandidate=false;
+  }
+}
+
+canvas.addEventListener(
+  "pointerup",
+  finishPointer,
+  {passive:true}
+);
+
+canvas.addEventListener(
+  "pointercancel",
+  finishPointer,
+  {passive:true}
+);
+
+canvas.addEventListener(
+  "pointerleave",
+  function(){
+    /*
+      Não cancelamos aqui porque no celular
+      o dedo pode sair momentaneamente da área.
+    */
+  },
+  {passive:true}
+);
+
+canvas.addEventListener(
+  "wheel",
+  function(event){
+
+    event.preventDefault();
+
+    cameraDistance +=
+      event.deltaY*.025;
+
+    cameraDistance=
+      clamp(
+        cameraDistance,
+        19,
+        65
+      );
+
+    camera.position.z=
+      cameraDistance;
+
+  },
+  {passive:false}
+);
+
+/* =========================================================
+   TOQUE NAS FOTOS
+========================================================= */
+
+function handlePhotoTap(clientX,clientY){
+
+  if(!galaxyReady || !raycaster){
+    return;
+  }
+
+  const rect =
+    canvas.getBoundingClientRect();
+
+  pointer.x =
+    ((clientX-rect.left)/rect.width)*2-1;
+
+  pointer.y =
+    -((clientY-rect.top)/rect.height)*2+1;
+
+  raycaster.setFromCamera(
+    pointer,
+    camera
+  );
+
+  const intersects =
+    raycaster.intersectObjects(
+      photosGroup.children,
+      false
+    );
+
+  if(intersects.length===0){
+    return;
+  }
+
+  const photo =
+    intersects[0].object;
+
+  const index =
+    photo.userData.photoIndex;
+
+  const phrase =
+    photo.userData.phrase;
+
+  showPhotoTooltip(
+    phrase,
+    photo.userData.missing
+      ? fallbackEmojis[index % fallbackEmojis.length]
+      : ""
+  );
+}
+
+function showPhotoTooltip(
+  phrase,
+  emoji
+){
+
+  let text =
+    phrase;
+
+  if(emoji){
+    text =
+      emoji + "  " + phrase;
+  }
+
+  photoTooltip.textContent=text;
+
+  photoTooltip.classList.add("show");
+
+  lastPhotoTooltip=
+    performance.now();
+
+  setTimeout(
+    function(){
+
+      if(
+        performance.now()-
+        lastPhotoTooltip>=2300
+      ){
+        photoTooltip.classList.remove("show");
+      }
+
+    },
+    2400
+  );
+}
+
+/* =========================================================
+   CARTA
+========================================================= */
+
+function openLetter(){
+
+  letterModal.classList.add("open");
+  letterModal.setAttribute(
+    "aria-hidden",
+    "false"
+  );
+}
+
+function closeLetter(){
+
+  letterModal.classList.remove("open");
+  letterModal.setAttribute(
+    "aria-hidden",
+    "true"
+  );
+}
+
+letterButton.addEventListener(
+  "click",
+  openLetter
+);
+
+letterClose.addEventListener(
+  "click",
+  closeLetter
+);
+
+letterModal.addEventListener(
+  "click",
+  function(event){
+
+    if(event.target===letterModal){
+      closeLetter();
+    }
+
+  }
+);
+
+document.addEventListener(
+  "keydown",
+  function(event){
+
+    if(event.key==="Escape"){
+      closeLetter();
+    }
+
+  }
+);
+
+/* =========================================================
+   MÚSICA
+========================================================= */
+
+function startMusic(){
+
+  if(musicStarted){
+    return;
+  }
+
+  const AudioCtx =
+    window.AudioContext ||
+    window.webkitAudioContext;
+
+  if(!AudioCtx){
+    return;
+  }
+
+  audioContext =
+    new AudioCtx();
+
+  if(audioContext.state==="suspended"){
+    audioContext.resume();
+  }
+
+  masterGain =
+    audioContext.createGain();
+
+  masterGain.gain.setValueAtTime(
+    0.0001,
+    audioContext.currentTime
+  );
+
+  masterGain.gain.exponentialRampToValueAtTime(
+    .045,
+    audioContext.currentTime+2
+  );
+
+  masterGain.connect(
+    audioContext.destination
+  );
+
+  /*
+    Acordes suaves.
+  */
+  const notes=[
+    261.63,
+    329.63,
+    392.00,
+    523.25
+  ];
+
+  notes.forEach(
+    function(freq,index){
+
+      const oscillator =
+        audioContext.createOscillator();
+
+      const gain =
+        audioContext.createGain();
+
+      oscillator.type="sine";
+      oscillator.frequency.value=freq;
+
+      gain.gain.value=
+        .0065/(index+1);
+
+      oscillator.connect(gain);
+      gain.connect(masterGain);
+
+      oscillator.start();
+
+      musicNodes.push({
+        oscillator,
+        gain
+      });
+    }
+  );
+
+  musicStarted=true;
+
+  musicButton.textContent="🔊";
+  musicButton.setAttribute(
+    "aria-label",
+    "Desligar música"
+  );
+}
+
+function stopMusic(){
+
+  if(!musicStarted || !audioContext){
+    return;
+  }
+
+  const now=
+    audioContext.currentTime;
+
+  masterGain.gain.cancelScheduledValues(now);
+
+  masterGain.gain.setValueAtTime(
+    Math.max(
+      masterGain.gain.value,
+      .0001
+    ),
+    now
+  );
+
+  masterGain.gain.exponentialRampToValueAtTime(
+    .0001,
+    now+.5
+  );
+
+  setTimeout(
+    function(){
+
+      musicNodes.forEach(
+        function(node){
+          try{
+            node.oscillator.stop();
+          }catch(e){}
+        }
+      );
+
+      musicNodes=[];
+
+      try{
+        audioContext.close();
+      }catch(e){}
+
+      audioContext=null;
+      masterGain=null;
+      musicStarted=false;
+
+      musicButton.textContent="🔇";
+
+    },
+    600
+  );
+}
+
+musicButton.addEventListener(
+  "click",
+  function(){
+
+    if(musicStarted){
+      stopMusic();
+    }else{
+      startMusic();
+    }
+
+  }
+);
+
+/* =========================================================
+   BOTÃO PRINCIPAL
+========================================================= */
+
+/*
+  Este listener é registrado imediatamente.
+  Ele não depende do Three.js para existir.
+*/
+startButton.addEventListener(
+  "click",
+  function(event){
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    startExperience();
+
+  },
+  {passive:false}
+);
+
+/*
+  Compatibilidade extra para alguns navegadores
+  móveis que lidam melhor com touchend.
+*/
+startButton.addEventListener(
+  "touchend",
+  function(event){
+
+    event.preventDefault();
+
+    if(!started){
+      startExperience();
+    }
+
+  },
+  {passive:false}
+);
 
 /* =========================================================
    PREVENÇÕES
 ========================================================= */
 
 document.addEventListener(
-    "contextmenu",
-    function (
-        event
-    ) {
-
-        event.preventDefault();
-
-    }
+  "gesturestart",
+  function(event){
+    event.preventDefault();
+  },
+  {passive:false}
 );
-
 
 document.addEventListener(
-    "gesturestart",
-    function (
-        event
-    ) {
-
-        event.preventDefault();
-
-    },
-    {
-        passive: false
-    }
+  "dblclick",
+  function(event){
+    event.preventDefault();
+  },
+  {passive:false}
 );
 
+/* =========================================================
+   INÍCIO
+========================================================= */
 
-document.addEventListener(
-    "gesturechange",
-    function (
-        event
-    ) {
-
-        event.preventDefault();
-
-    },
-    {
-        passive: false
-    }
-);
+hideError();
 
 </script>
 
