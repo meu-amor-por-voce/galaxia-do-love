@@ -104,12 +104,11 @@ function addSprite(parent,x,y,z,sx,sy,color,opacity=1,texture=glow){
  m.position.set(x,y,z);m.scale.set(sx,sy,1);parent.add(m);return m;
 }
 function colorForArm(t,roll){
- const palette=[
-  [1.85,.52,.24],[1.75,.22,.82],[.34,.72,2.05],[.18,1.35,2.0],[1.12,.28,1.85],[2.0,1.05,.24]
- ];
- let index=t<.13?0:t<.30?1:t<.49?2:t<.68?3:t<.86?4:5;
- const base=palette[index],v=random(.72,1.58)*roll;
- return base.map(x=>x*v);
+ // Espectro contínuo: cada braço revela várias cores ao longo de sua extensão.
+ const hue=(.995-t*.995+.075*(roll-1)+1)%1;
+ const c=new THREE.Color();c.setHSL(hue,.96,.59);
+ const v=random(.82,1.22)*Math.min(1.18,roll);
+ return [c.r*v,c.g*v,c.b*v];
 }
 function createStarSphere(parent,count,rMin,rMax,size,opacity){
  const p=new Float32Array(count*3),c=new Float32Array(count*3);
@@ -220,14 +219,14 @@ function createGalaxy(){
  }
  addPoints(galaxyGroup,kp,kc,.52,glow,1);
  // Núcleo luminoso em volumes concêntricos.
- addSprite(galaxyGroup,0,0,0,21,21,0xff36b8,.28);
- addSprite(galaxyGroup,0,0,.06,17,17,0x6b55ff,.30);
- addSprite(galaxyGroup,0,0,.12,12,12,0xff9c42,.42);
- addSprite(galaxyGroup,0,0,.2,8,8,0xffd17a,.52);
- addSprite(galaxyGroup,0,0,.3,4.8,4.8,0xffffff,.7);
+ addSprite(galaxyGroup,0,0,0,21,21,0xff36b8,.075);
+ addSprite(galaxyGroup,0,0,.06,17,17,0x6b55ff,.095);
+ addSprite(galaxyGroup,0,0,.12,12,12,0xff9c42,.13);
+ addSprite(galaxyGroup,0,0,.2,8,8,0xffd17a,.16);
+ addSprite(galaxyGroup,0,0,.3,4.8,4.8,0xffe7c2,.19);
  // Nuvens de gás coloridas e luminosas espalhadas pelos braços espirais.
- const gasColors=[0xff28a8,0x27cfff,0x8a45ff,0xff7838,0x45ffe0,0xffd23f,0xb94dff,0x3185ff];
- for(let i=0;i<32;i++){
+ const gasColors=[0xff28a8,0x27cfff,0x8a45ff,0xff7838,0x45ffe0,0xffd23f,0xb94dff,0x3185ff,0xff315c,0x7dff35,0xff8ad8,0x31ffe2,0xffb52e,0x694dff];
+ for(let i=0;i<44;i++){
   const arm=i%4,r=random(6,24),a=r*.385+arm*TAU/4+random(-.32,.32);
   const x=Math.cos(a)*r,y=Math.sin(a)*r,z=random(-2.8,2.8),col=gasColors[i%gasColors.length],sz=random(3.2,7.5);
   addSprite(galaxyGroup,x,y,z,sz*1.55,sz,col,random(.12,.24),cloudTex);
@@ -299,7 +298,7 @@ function createHeart(){
  for(let i=0;i<8200;i++){
   let x,y,tries=0;do{x=random(-1.38,1.38);y=random(-1.28,1.28);tries++}while(!heartInside(x,y)&&tries<100);
   if(tries>=100)continue;const edge=Math.random()<.34,b=edge?random(1.08,1.2):random(.82,1.04);
-  pts.push(x*2.02*b,y*1.92*b,randn()*.12);const k=random(.55,1.5);cols.push(2.35*k,1.62*k,.48*k);
+  pts.push(x*2.02*b,y*1.92*b,randn()*.12);const k=random(.72,1.22);cols.push(1.72*k,1.12*k,.32*k);
  }
  addPoints(heartGroup,new Float32Array(pts),new Float32Array(cols),.095,starTex,1);
  const twinkles=new THREE.Group();
@@ -309,7 +308,7 @@ function createHeart(){
   m.position.set(x*2.02,y*1.92,random(.12,.32));const s=random(.12,.34);m.scale.set(s,s,1);m.userData={phase:random(0,TAU),base:s};twinkles.add(m);
  }
  heartGroup.add(twinkles);heartGroup.userData.twinkles=twinkles;
- addSprite(heartGroup,0,0,-.42,10.5,10.5,0xff9f16,.34);addSprite(heartGroup,0,0,-.36,8.4,8.4,0xffc247,.66);addSprite(heartGroup,0,0,-.30,5.8,5.8,0xffe6a0,.48);heartGroup.position.set(0,0,1.35);scene.add(heartGroup);
+ addSprite(heartGroup,0,0,-.42,10.5,10.5,0xff9f16,.11);addSprite(heartGroup,0,0,-.36,8.4,8.4,0xffc247,.20);addSprite(heartGroup,0,0,-.30,5.8,5.8,0xffe6a0,.25);heartGroup.position.set(0,0,1.35);scene.add(heartGroup);
 }
 function createPhotos(){
  const loader=new THREE.TextureLoader(),fallback=['🐱','🕷️','🐱‍👤','🕸️','🎀'];
@@ -362,7 +361,7 @@ function animate(now=0){
  });
  const beat=1+Math.pow(Math.max(0,Math.sin(t*2.4)),8)*.045;heartGroup.scale.setScalar(beat);heartGroup.quaternion.copy(camera.quaternion);
  heartGroup.userData.twinkles.children.forEach(s=>{const v=.5+.5*Math.sin(t*1.7+s.userData.phase);s.material.opacity=.34+v*.58;const k=s.userData.base*(.8+v*.55);s.scale.set(k,k,1)});
- const heartGlow=heartGroup.children[heartGroup.children.length-1];if(heartGlow&&heartGlow.material)heartGlow.material.opacity=.46+Math.sin(t*1.65)*.07;
+ const heartGlow=heartGroup.children[heartGroup.children.length-1];if(heartGlow&&heartGlow.material)heartGlow.material.opacity=.22+Math.sin(t*1.65)*.035;
  photoMeshes.forEach(m=>{
   const p=m.userData,a=p.a+Math.sin(t*p.floatSpeed+p.phase)*.13+t*p.orbitSpeed,r=p.r+Math.sin(t*.5+p.phase)*p.radialAmplitude,side=Math.cos(t*.4+p.phase)*.2;
   m.position.set(Math.cos(a)*r+Math.cos(a+Math.PI/2)*side,Math.sin(a)*r+Math.sin(a+Math.PI/2)*side,p.z+Math.sin(t*p.floatSpeed*1.2+p.phase)*p.floatAmplitude);
