@@ -114,6 +114,7 @@
         let touchStartX = 0;
         let touchStartY = 0;
 
+        // Textura para as estrelas brilhantes da galáxia e do coração
         function createStarTexture() {
           const canvas = document.createElement('canvas');
           canvas.width = 128;
@@ -142,6 +143,26 @@
           return new THREE.CanvasTexture(canvas);
         }
         const starTexture = createStarTexture();
+
+        // NOVA TEXTURA: Poeira Estelar (ponto realista, sem a cruz gigante)
+        function createDustTexture() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 64;
+          canvas.height = 64;
+          const ctx = canvas.getContext('2d');
+          
+          const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+          gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+          gradient.addColorStop(0.2, 'rgba(255, 255, 255, 0.8)');
+          gradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.2)');
+          gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, 0, 64, 64);
+          
+          return new THREE.CanvasTexture(canvas);
+        }
+        const dustTexture = createDustTexture();
 
         function createPlanetTexture(baseColor, type) {
           const canvas = document.createElement('canvas');
@@ -213,7 +234,6 @@
           const ambientLight = new THREE.AmbientLight(0xffffff, 1.5); 
           scene.add(ambientLight);
           
-          // Luz forte no centro, mas sem a bola amarela visível
           const heartLight = new THREE.PointLight(0xffaa00, 20, 100); 
           heartLight.position.set(0, 0, 0);
           scene.add(heartLight);
@@ -367,7 +387,8 @@
           const baseColors = ['#d4a373', '#4b9cd3', '#6a0dad', '#ff4500'];
           
           for (let i = 0; i < 6; i++) {
-            const radius = 2 + Math.random() * 3;
+            // Planetas menores
+            const radius = 1.5 + Math.random() * 2; 
             const pGeo = new THREE.SphereGeometry(radius, 32, 32);
             
             const type = planetTypes[i % planetTypes.length];
@@ -382,10 +403,11 @@
             
             const planet = new THREE.Mesh(pGeo, pMat);
             
+            // PLANETAS MUITO MAIS DISTANTES (Z de -80 a -150)
             planet.position.set(
-              (Math.random() - 0.5) * 80, 
-              (Math.random() - 0.5) * 80, 
-              -40 - Math.random() * 40
+              (Math.random() - 0.5) * 120, 
+              (Math.random() - 0.5) * 120, 
+              -80 - Math.random() * 70 
             );
             
             planet.rotation.z = Math.random() * Math.PI;
@@ -430,13 +452,10 @@
             pos[i*3+1] = (y + 0.2) * scale + (Math.random()-0.5)*0.2;
             pos[i*3+2] = (Math.random()-0.5)*1.0;
             
-            // CORAÇÃO SEM BOLA AMARELA (Tudo poeira rosa e branca)
             const dist = Math.sqrt(x*x + y*y);
             if (dist < 0.4) { 
-              // Centro: Poeira branca/rosa clara brilhante
               col[i*3] = 1.0; col[i*3+1] = 0.8; col[i*3+2] = 0.9; 
             } else { 
-              // Bordas: Rosa elétrico
               col[i*3] = 1.0; col[i*3+1] = 0.0; col[i*3+2] = 0.8; 
             }
           }
@@ -469,7 +488,6 @@
             const arm = i % arms;
             const offset = (arm * Math.PI * 2) / arms;
             
-            // Raio começa em 3.5 (bem perto do coração)
             const radius = Math.pow(Math.random(), 2.0) * 17 + 3.5;
             const angle = radius * 0.6 + offset + (Math.random()-0.5)*1.0;
             const x = Math.cos(angle) * radius;
@@ -483,7 +501,6 @@
             const mix = radius / 20;
             let r = 0, g = 0, b = 0;
             
-            // MISTURA DE CORES (Rosa, Amarelo, Roxo, Azul)
             if (mix < 0.3) {
               r = 1.0; g = 0.0; b = 0.8; 
             } else if (mix < 0.5) {
@@ -538,8 +555,8 @@
           const col = new Float32Array(count * 3);
 
           for (let i = 0; i < count; i++) {
-            // Poeira branca orbitando no espaço vago ao redor do coração
-            const radius = 2.5 + Math.random() * 4; 
+            // Mantendo a distribuição original (raio de 2.5 a 14.5)
+            const radius = 2.5 + Math.random() * 12; 
             const angle = Math.random() * Math.PI * 2;
             pos[i*3] = Math.cos(angle) * radius;
             pos[i*3+1] = Math.sin(angle) * radius;
@@ -550,12 +567,14 @@
 
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
           geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+          
+          // USANDO A TEXTURA DE POEIRA REALISTA AQUI
           const mat = new THREE.PointsMaterial({ 
-            size: 0.2, 
-            map: starTexture,
+            size: 0.15, // Tamanho original que você gostou
+            map: dustTexture, 
             vertexColors: true, 
             transparent: true, 
-            opacity: 1.0, 
+            opacity: 0.8, 
             blending: THREE.AdditiveBlending,
             depthWrite: false
           });
@@ -640,24 +659,19 @@
               posArr[i*3+1] = baseY;
               posArr[i*3+2] = p.z;
               
-              // --- MISTURA DE CORES PERTO DO NÚCLEO ---
-              // Se a estrela estiver perto do centro (raio < 7), ela começa a misturar cores aleatórias
               if (p.r < 7) {
-                const mixFactor = 1 - (p.r / 7); // Mais forte perto do centro
-                
-                // Cores aleatórias da galáxia (rosa, amarelo, azul)
+                const mixFactor = 1 - (p.r / 7); 
                 const randomColor = Math.floor(Math.random() * 3);
                 let targetR = 0, targetG = 0, targetB = 0;
                 
-                if (randomColor === 0) { targetR = 1; targetG = 0; targetB = 0.8; } // Rosa
-                else if (randomColor === 1) { targetR = 1; targetG = 1; targetB = 0; } // Amarelo
-                else { targetR = 0; targetG = 0.5; targetB = 1; } // Azul
+                if (randomColor === 0) { targetR = 1; targetG = 0; targetB = 0.8; } 
+                else if (randomColor === 1) { targetR = 1; targetG = 1; targetB = 0; } 
+                else { targetR = 0; targetG = 0.5; targetB = 1; } 
                 
                 colArr[i*3] = origCol[i*3] * (1 - mixFactor) + targetR * mixFactor;
                 colArr[i*3+1] = origCol[i*3+1] * (1 - mixFactor) + targetG * mixFactor;
                 colArr[i*3+2] = origCol[i*3+2] * (1 - mixFactor) + targetB * mixFactor;
               } else {
-                // Estrelas longe do centro mantêm a cor ou reagem ao toque
                 if (isTouching) {
                   const dx = mouse3DLocal.x - baseX;
                   const dy = mouse3DLocal.y - baseY;
@@ -690,10 +704,9 @@
             const posArr = infallGroup.userData.geo.attributes.position.array;
             for (let i = 0; i < infallData.length; i++) {
               const p = infallData[i];
-              // A poeira agora orbita e é sugada para dentro do coração
               p.radius -= p.speed * 0.02;
-              if (p.radius < 1.5) p.radius = 6.5; // Renasce na borda do coração
-              p.angle += 0.01;
+              if (p.radius < 1.5) p.radius = 12; 
+              p.angle += 0.005;
               posArr[i*3] = Math.cos(p.angle) * p.radius;
               posArr[i*3+1] = Math.sin(p.angle) * p.radius;
             }
