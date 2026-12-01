@@ -228,7 +228,7 @@ function init(){
 
 function createBackground(){
  bgStars=new THREE.Group();scene.add(bgStars);
- addStars(bgStars,2100,75,155,1.55,()=>{const v=.65+Math.random()*.35;return[v*.85,v*.9,v]},starTexture);
+ addStars(bgStars,2100,75,155,1.25,()=>{const v=.65+Math.random()*.35;return[v*.85,v*.9,v]});
  planets=new THREE.Group();scene.add(planets);
  const defs=[['#bd9270','gas'],['#244f79','terra'],['#657eae','ice'],['#9a624e','gas']];
  defs.forEach((d,i)=>{
@@ -291,7 +291,7 @@ function createGalaxy(){
  galaxyGeometry=new THREE.BufferGeometry();
  galaxyGeometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
  galaxyGeometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
- const stars=new THREE.Points(galaxyGeometry,new THREE.PointsMaterial({size:.52,map:starTexture,vertexColors:true,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));
+ const stars=new THREE.Points(galaxyGeometry,new THREE.PointsMaterial({size:.34,map:glow,vertexColors:true,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));
  galaxyGroup.add(stars);
 
  const core=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:0xffb52e,transparent:true,opacity:.82,blending:THREE.AdditiveBlending,depthWrite:false}));
