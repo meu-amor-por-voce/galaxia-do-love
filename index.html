@@ -90,6 +90,7 @@ const phrases=['Você é meu lugar favorito 🏡','Meu coração te pertence ❤
 let scene,camera,renderer,galaxyGroup,heartGroup,deepField,nebulaGroup,distantGroup,twinkleField,photoMeshes=[];
 let farGalaxies=[],nebulaSprites=[],twinkleStars=[],pulseStreams=[];
 let spiralArmField=null;
+let spiralWaveData=null;
 let cameraYaw=0,cameraPitch=.12,targetCameraYaw=0,targetCameraPitch=.12,cameraDistance=43,targetCameraDistance=43;
 const clock=new THREE.Clock(),pointers=new Map(),raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
 let lastPinchDistance=0,dragDistance=0,tapCandidate=false,started=false;
@@ -189,7 +190,37 @@ function createGalaxy(){
 
  // Campo principal de estrelas dos braços, preparado para a ondulação
  spiralArmField=addPoints(galaxyGroup,ap,ac,.35,starTex,1);
- spiralArmField.userData.basePositions=ap.slice();
+
+ // OTIMIZAÇÃO: dados fixos da ondulação calculados apenas uma vez
+ const base=ap.slice();
+ const count=armN;
+ const radiusData=new Float32Array(count);
+ const sinData=new Float32Array(count);
+ const cosData=new Float32Array(count);
+ const phaseData=new Float32Array(count);
+
+ for(let i=0;i<count;i++){
+  const k=i*3;
+  const x=base[k];
+  const y=base[k+1];
+  const radius=Math.sqrt(x*x+y*y);
+  const angle=Math.atan2(y,x);
+
+  radiusData[i]=radius;
+  sinData[i]=Math.sin(angle);
+  cosData[i]=Math.cos(angle);
+  phaseData[i]=-radius*.19+angle*1.7;
+ }
+
+ spiralArmField.userData.basePositions=base;
+
+ spiralWaveData={
+  radius:radiusData,
+  sin:sinData,
+  cos:cosData,
+  phase:phaseData,
+  base
+ };
 
  // Halo
  const haloN=18000,hp=new Float32Array(haloN*3),hc=new Float32Array(haloN*3);
@@ -350,16 +381,10 @@ function createPhotos(){
    mat
   );
 
-  // Cinco fotografias em cada braço
   const arm=Math.floor(i/5);
   const slot=i%5;
-
-  // Distribuição do interior para as regiões externas
   const r=12.5+slot*2.8;
-
-  // A mesma curva espiral usada nos braços da galáxia
   const angle=arm*TAU/4+r*.385;
-
   const size=random(.85,1.08);
 
   mesh.position.set(
@@ -370,7 +395,6 @@ function createPhotos(){
 
   mesh.scale.setScalar(size);
 
-  // Posição permanente em relação à estrutura da galáxia
   mesh.userData={
    r,
    a:angle,
@@ -401,37 +425,35 @@ function init(){
  setTimeout(()=>loading.style.opacity='0',2200);
 }
 let lastFrameTime=0;
+let frameCount=0;
 const isMobileRenderer=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 const frameInterval=isMobileRenderer?1000/30:1000/60;
 function animate(now=0){
  requestAnimationFrame(animate);if(now-lastFrameTime<frameInterval)return;lastFrameTime=now;
  const delta=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ frameCount++;
 
  // ROTAÇÃO DA GALÁXIA: SENTIDO INVERTIDO
  galaxyGroup.rotation.z=-t*.055;
 
- // ONDULAÇÃO DAS ESTRELAS NOS BRAÇOS ESPIRAIS
- // Cada estrela oscila suavemente, criando uma onda que percorre os braços.
- if(spiralArmField){
+ // ONDULAÇÃO OTIMIZADA DAS ESTRELAS
+ // Os dados fixos já foram calculados durante a criação da galáxia.
+ // A posição das estrelas é atualizada em quadros alternados.
+ if(spiralArmField && spiralWaveData && (frameCount%2===0)){
   const positions=spiralArmField.geometry.attributes.position;
-  const base=spiralArmField.userData.basePositions;
+  const data=spiralWaveData;
+  const count=data.radius.length;
+  const waveTime=t*1.15;
 
-  for(let i=0;i<base.length;i+=3){
-   const x=base[i];
-   const y=base[i+1];
-   const radius=Math.sqrt(x*x+y*y);
-   const angle=Math.atan2(y,x);
+  for(let i=0;i<count;i++){
+   const r=data.radius[i];
+   const wave=Math.sin(waveTime+data.phase[i]);
+   const sideWave=wave*(.035+r*.002);
+   const k=i*3;
 
-   // Onda viajante ao longo da estrutura espiral
-   const phase=t*1.15-radius*.19+angle*1.7;
-   const wave=Math.sin(phase);
-
-   // Deslocamento lateral e profundidade muito suaves
-   const sideWave=wave*(.035+radius*.002);
-
-   positions.array[i]=x-Math.sin(angle)*sideWave;
-   positions.array[i+1]=y+Math.cos(angle)*sideWave;
-   positions.array[i+2]=base[i+2]+wave*(.025+radius*.0012);
+   positions.array[k]=data.base[k]-data.sin[i]*sideWave;
+   positions.array[k+1]=data.base[k+1]+data.cos[i]*sideWave;
+   positions.array[k+2]=data.base[k+2]+wave*(.025+r*.0012);
   }
 
   positions.needsUpdate=true;
@@ -465,17 +487,9 @@ function animate(now=0){
  // FOTOS: PRESERVAM A POSIÇÃO E ACOMPANHAM A ROTAÇÃO DA GALÁXIA
  photoMeshes.forEach(m=>{
   const p=m.userData;
-
-  // Pequena ondulação, sem órbita independente
   m.position.z=p.z+Math.sin(t*p.floatSpeed+p.phase)*p.floatAmplitude;
-
-  // A foto acompanha a orientação da câmera
   m.lookAt(camera.position);
-
-  // Inclinação muito discreta
   m.rotateZ(Math.sin(t*.4+p.phase)*p.tilt);
-
-  // Escala estável
   m.scale.setScalar(p.baseScale);
  });
 
