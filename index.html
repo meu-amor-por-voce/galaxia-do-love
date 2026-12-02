@@ -70,6 +70,10 @@ body{font-family:Georgia,serif;touch-action:none}
   <div class="envelope-btn" id="envelope-btn" aria-label="Abrir carta">💌</div>
   <div id="photo-tooltip" class="photo-tooltip"></div>
  </div>
+
+ <!-- MÚSICA: coloque musica.mp3 na mesma pasta deste HTML -->
+ <audio id="background-music" src="musica.mp3" preload="auto" loop></audio>
+
  <div class="letter-modal" id="letter-modal"><div class="letter-card"><h2>Meu amor,</h2>
   <p>Você é uma das coisas mais lindas que aconteceram na minha vida. Quero ser motivo dos seus sorrisos, cuidar de você e te lembrar todos os dias do quanto é especial pra mim. Que a gente nunca perca esse carinho e que ainda possamos viver muitos momentos lindos juntos. Eu gosto muito de você! ❤️</p>
   <button class="close-letter" id="close-letter">Fechar com carinho</button></div></div>
@@ -80,6 +84,7 @@ window.addEventListener('load',()=>{
 'use strict';
 const $=id=>document.getElementById(id);
 const canvas=$('webgl-canvas'),opening=$('opening-screen'),main=$('main-experience'),tooltip=$('photo-tooltip'),loading=$('loading');
+const music=$('background-music');
 const photoFiles=Array.from({length:20},(_,i)=>`foto${i+1}.jpg`);
 const phrases=['Você é meu lugar favorito 🏡','Meu coração te pertence ❤️','Amor sem limites ♾️','Conexão de alma 🔗','Minha felicidade tem teu nome 💗','Meu presente e meu futuro ⏳','Você é tudo 💘','Meu refúgio perfeito 🕊️','Brilha mais que qualquer estrela ⭐','Para toda a eternidade 🌙','Contigo tudo é melhor ✨','Minha razão de ser 💖','Meu sonho se tornou realidade 🌙','Magia em cada instante ✨','Você e eu contra o mundo 🌎','Um universo juntos 🌌','Você é meu sol ☀️','Meu porto seguro ⚓','Te amo infinito 🚀','Meu doce lar 🍬'];
 let scene,camera,renderer,galaxyGroup,heartGroup,deepField,nebulaGroup,distantGroup,twinkleField,photoMeshes=[];
@@ -87,7 +92,7 @@ let farGalaxies=[],nebulaSprites=[],twinkleStars=[],pulseStreams=[];
 let spiralArmField=null;
 let cameraYaw=0,cameraPitch=.12,targetCameraYaw=0,targetCameraPitch=.12,cameraDistance=43,targetCameraDistance=43;
 const clock=new THREE.Clock(),pointers=new Map(),raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
-let lastPinchDistance=0,dragDistance=0,tapCandidate=false,audioCtx=null,oscillators=[],playing=false,started=false;
+let lastPinchDistance=0,dragDistance=0,tapCandidate=false,started=false;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),random=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2;
 const randn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};
 function canvasTexture(draw,size=256){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;return t}
@@ -509,14 +514,28 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();targetCameraDistance=clam
 $('envelope-btn').addEventListener('click',()=>$('letter-modal').classList.add('open'));
 $('close-letter').addEventListener('click',()=>$('letter-modal').classList.remove('open'));
 $('letter-modal').addEventListener('click',e=>{if(e.target===$('letter-modal'))$('letter-modal').classList.remove('open')});
+
+// CONTROLE DA MÚSICA MP3
 $('music-toggle').addEventListener('click',async function(){
  try{
-  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();
-  if(playing){oscillators.forEach(o=>{try{o.stop()}catch(_){}});oscillators=[];playing=false;this.textContent='🔇';return}
-  [261.63,329.63,392,523.25].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,audioCtx.currentTime);g.gain.linearRampToValueAtTime(.016/(i+1),audioCtx.currentTime+2);o.connect(g);g.connect(audioCtx.destination);o.start();oscillators.push(o)});
-  playing=true;this.textContent='🔊';
- }catch(err){this.textContent='⚠️';console.warn('Áudio indisponível:',err)}
+  if(music.paused){
+   await music.play();
+   this.textContent='🔊';
+  }else{
+   music.pause();
+   this.textContent='🔇';
+  }
+ }catch(err){
+  this.textContent='⚠️';
+  console.warn('Não foi possível reproduzir a música:',err);
+ }
 });
+
+music.addEventListener('ended',()=>{
+ music.currentTime=0;
+ music.play().catch(()=>{});
+});
+
 function startExperience(){
  if(started)return;started=true;opening.classList.add('hidden');main.classList.add('active');
  setTimeout(()=>{try{init()}catch(err){loading.textContent='NÃO FOI POSSÍVEL CARREGAR: '+(err.message||err);loading.style.opacity='1';console.error(err)}},180);
