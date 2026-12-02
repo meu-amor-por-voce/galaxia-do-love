@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -159,10 +158,12 @@ const glow=makeTexture([
 [1,'rgba(0,0,0,0)']
 ]);
 
+/* TEXTURA DAS NEBULOSAS MAIS VIVA E LUMINOSA */
 const cloudTex=makeTexture([
-[0,'rgba(255,255,255,.42)'],
-[.3,'rgba(190,155,255,.25)'],
-[.65,'rgba(100,90,255,.08)'],
+[0,'rgba(255,255,255,.85)'],
+[.18,'rgba(220,190,255,.65)'],
+[.38,'rgba(170,115,255,.42)'],
+[.65,'rgba(100,90,255,.19)'],
 [1,'rgba(0,0,0,0)']
 ]);
 
@@ -191,12 +192,12 @@ function addSprite(parent,x,y,z,sx,sy,color,opacity=1,texture=glow){
  return obj;
 }
 
-/* PALETA COLORIDA ORIGINAL DOS BRAÇOS */
+/* PALETA COLORIDA E MAIS VIBRANTE */
 function colorForArm(t,roll){
  const hue=(.995-t*.995+.075*(roll-1)+1)%1;
  const color=new THREE.Color();
  color.setHSL(hue,1,.5);
- const brightness=random(1,1.5)*Math.min(1.3,roll);
+ const brightness=random(1.15,1.7)*Math.min(1.4,roll);
  return [
   color.r*brightness,
   color.g*brightness,
@@ -268,7 +269,7 @@ function createBackground(){
  }
 }
 
-/* NEBULOSAS VOLUMOSAS, COM AS CORES DO VISUAL ANTIGO */
+/* NEBULOSAS VOLUMOSAS E MAIS LUMINOSAS */
 function createNebulae(){
 
  const palettes=[
@@ -284,7 +285,6 @@ function createNebulae(){
   {color:0x43ff82,x:-19,y:15,z:-3,scale:10}
  ];
 
- // Nebulosas com partículas coloridas e volume
  palettes.forEach(spec=>{
   const group=new THREE.Group();
   group.position.set(spec.x,spec.y,spec.z);
@@ -305,11 +305,11 @@ function createNebulae(){
     randn()*spec.scale*.28
    ],i*3);
 
-   const col=base.clone().multiplyScalar(random(.35,1.2));
+   const col=base.clone().multiplyScalar(random(.5,1.45));
    c.set([col.r,col.g,col.b],i*3);
   }
 
-  addPoints(group,p,c,1.15,cloudTex,.27);
+  addPoints(group,p,c,1.4,cloudTex,.48);
 
   // Camadas de gás difuso
   for(let j=0;j<7;j++){
@@ -321,15 +321,15 @@ function createNebulae(){
     randn()*spec.scale*.28,
     randn()*spec.scale*.2,
     randn()*spec.scale*.18,
-    sx,sy,spec.color,random(.07,.15),cloudTex
+    sx,sy,spec.color,random(.13,.23),cloudTex
    );
   }
 
   // Centro luminoso da nebulosa
   addSprite(
    group,0,0,0,
-   spec.scale*.9,spec.scale*.65,
-   spec.color,.12,glow
+   spec.scale*1.15,spec.scale*.8,
+   spec.color,.22,glow
   );
 
   group.rotation.set(random(-.7,.7),random(-.7,.7),random(0,TAU));
@@ -355,13 +355,13 @@ function createNebulae(){
   addSprite(
    galaxyGroup,x,y,z,
    size*1.55,size,
-   color,random(.16,.28),cloudTex
+   color,random(.25,.40),cloudTex
   );
 
   addSprite(
    galaxyGroup,x,y,z+.08,
    size*.72,size*.72,
-   color,random(.18,.32),glow
+   color,random(.32,.48),glow
   );
  }
 }
@@ -370,7 +370,7 @@ function createGalaxy(){
  galaxyGroup=new THREE.Group();
  scene.add(galaxyGroup);
 
- // NÚCLEO ESTELAR MAIS DENso
+ // NÚCLEO ESTELAR
  const bulgeN=16000;
  const bp=new Float32Array(bulgeN*3);
  const bc=new Float32Array(bulgeN*3);
@@ -429,7 +429,7 @@ function createGalaxy(){
   const color=colorForArm(t,random(.55,1.35));
   colors.set(color,i*3);
 
-  // Os dados de movimento permanecem iguais ao código atual
+  // Dados das partículas preservados para o movimento atual
   particles.push({
    radius,
    angle,
@@ -441,7 +441,7 @@ function createGalaxy(){
   });
  }
 
- stars=addPoints(galaxyGroup,positions,colors,.35,starTex,1);
+ stars=addPoints(galaxyGroup,positions,colors,.42,starTex,1);
 
  flowField={
   positions,
@@ -452,7 +452,7 @@ function createGalaxy(){
   range
  };
 
- // POEIRA CÓSMICA
+ // POEIRA CÓSMICA MAIS COLORIDA
  const dustN=36000;
  const dp=new Float32Array(dustN*3);
  const dc=new Float32Array(dustN*3);
@@ -472,8 +472,8 @@ function createGalaxy(){
 
   dp.set([x,y,z],i*3);
 
-  const b=random(.12,.4);
-  dc.set([.24*b,.31*b,.52*b],i*3);
+  const b=random(.22,.62);
+  dc.set([.42*b,.48*b,.85*b],i*3);
  }
  addPoints(galaxyGroup,dp,dc,.22,cloudTex,.48);
 
@@ -537,7 +537,7 @@ function createGalaxy(){
   const col=pick<.36?[1.55,.38,.72]:
    pick<.68?[.38,.85,1.5]:[1.5,.78,.36];
 
-  const b=random(.35,1.15);
+  const b=random(.55,1.35);
   kc.set(col.map(v=>v*b),i*3);
  }
  addPoints(galaxyGroup,kp,kc,.52,glow,1);
