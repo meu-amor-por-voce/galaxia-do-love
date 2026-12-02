@@ -13,13 +13,20 @@
 html,body,#app{width:100%;height:100%;overflow:hidden;background:var(--ink)}
 body{font-family:Georgia,serif;touch-action:none}
 #app{position:relative;isolation:isolate}
-#space-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,#171039,#0b0b25 40%,#080817 70%,#010208)}
-#space-bg:before{content:"";position:absolute;inset:-25%;background:
-radial-gradient(ellipse at 18% 28%,rgba(116,35,255,.34),transparent 35%),
-radial-gradient(ellipse at 82% 70%,rgba(0,190,255,.27),transparent 38%),
-radial-gradient(ellipse at 65% 18%,rgba(255,25,150,.25),transparent 30%),
-radial-gradient(ellipse at 28% 78%,rgba(255,120,20,.18),transparent 28%);
-filter:blur(34px);animation:drift 38s ease-in-out infinite alternate}
+#space-bg{
+position:absolute;inset:0;
+background:
+radial-gradient(ellipse at 50% 48%,#35205e 0%,#191039 30%,#0b0b25 58%,#080817 78%,#010208 100%);
+}
+#space-bg:before{
+content:"";position:absolute;inset:-25%;
+background:
+radial-gradient(ellipse at 18% 28%,rgba(140,45,255,.48),transparent 35%),
+radial-gradient(ellipse at 82% 70%,rgba(0,190,255,.38),transparent 38%),
+radial-gradient(ellipse at 65% 18%,rgba(255,25,150,.36),transparent 30%),
+radial-gradient(ellipse at 28% 78%,rgba(255,120,20,.27),transparent 28%);
+filter:blur(34px);animation:drift 38s ease-in-out infinite alternate;
+}
 @keyframes drift{to{transform:translate3d(2%,-1%,0) scale(1.08)}}
 #webgl-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #opening-screen{position:absolute;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#35102e,#100615 55%,#020108);cursor:pointer;transition:opacity 1.5s,visibility 1.5s}
@@ -154,8 +161,9 @@ const glow=makeTexture([
 ]);
 
 const cloudTex=makeTexture([
-[0,'rgba(255,255,255,.28)'],
-[.3,'rgba(180,140,255,.15)'],
+[0,'rgba(255,255,255,.42)'],
+[.3,'rgba(190,155,255,.25)'],
+[.65,'rgba(100,90,255,.08)'],
 [1,'rgba(0,0,0,0)']
 ]);
 
@@ -248,13 +256,59 @@ function createBackground(){
  }
 }
 
+/* NEBULOSAS REFORÇADAS E COLORIDAS */
 function createNebulae(){
- const colors=[0x8955ff,0x08cfff,0xff2b9d,0xff7138,0xa04dff,0x18f0d0,0x397bff];
- for(let i=0;i<34;i++){
-  const x=random(-25,25),y=random(-22,22),z=random(-5,5);
+
+ const colors=[
+  0x8955ff,0x08cfff,0xff2b9d,0xff7138,
+  0xa04dff,0x18f0d0,0x397bff,0xff54c8,
+  0x6d39ff,0xffa52e
+ ];
+
+ // Nuvens difusas espalhadas pela galáxia
+ for(let i=0;i<48;i++){
+  const x=random(-25,25);
+  const y=random(-22,22);
+  const z=random(-4,4);
   const color=colors[i%colors.length];
-  const size=random(5,13);
-  addSprite(galaxyGroup,x,y,z,size*2,size,color,random(.045,.13),cloudTex);
+  const size=random(6,13);
+
+  addSprite(
+   galaxyGroup,x,y,z,
+   size*2.4,size*1.45,
+   color,random(.10,.20),cloudTex
+  );
+ }
+
+ // Nuvens de gás acompanhando os quatro braços
+ for(let arm=0;arm<4;arm++){
+
+  for(let j=0;j<13;j++){
+
+   const r=random(5.5,24);
+   const a=r*.385+arm*TAU/4+randn()*.16;
+   const side=randn()*(.5+r*.045);
+
+   const x=Math.cos(a)*r-Math.sin(a)*side;
+   const y=Math.sin(a)*r+Math.cos(a)*side;
+   const z=random(-1.7,1.7);
+
+   const color=colors[(arm*2+j)%colors.length];
+   const size=random(4,9);
+
+   addSprite(
+    galaxyGroup,x,y,z,
+    size*2.1,size*1.35,
+    color,random(.16,.29),cloudTex
+   );
+
+   // Brilho interno colorido
+   addSprite(
+    galaxyGroup,x,y,z+.12,
+    size*.95,size*.7,
+    color,random(.12,.22),glow
+   );
+  }
  }
 }
 
@@ -379,11 +433,11 @@ function createGalaxy(){
  addPoints(galaxyGroup,kp,kc,.48,glow,1);
 
  // Núcleo luminoso
- addSprite(galaxyGroup,0,0,0,21,21,0xff36b8,.075);
- addSprite(galaxyGroup,0,0,.06,17,17,0x6b55ff,.095);
- addSprite(galaxyGroup,0,0,.12,12,12,0xff9c42,.13);
- addSprite(galaxyGroup,0,0,.2,8,8,0xffd17a,.16);
- addSprite(galaxyGroup,0,0,.3,4.8,4.8,0xffe7c2,.19);
+ addSprite(galaxyGroup,0,0,0,21,21,0xff36b8,.12);
+ addSprite(galaxyGroup,0,0,.06,17,17,0x6b55ff,.14);
+ addSprite(galaxyGroup,0,0,.12,12,12,0xff9c42,.18);
+ addSprite(galaxyGroup,0,0,.2,8,8,0xffd17a,.22);
+ addSprite(galaxyGroup,0,0,.3,4.8,4.8,0xffe7c2,.25);
 
  // Correntes luminosas
  const palette=[0xffc247,0xff168f,0x9a38ff,0x168cff];
