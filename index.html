@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -161,7 +162,7 @@ function createGalaxy(){
  const bulgeN=16000,bp=new Float32Array(bulgeN*3),bc=new Float32Array(bulgeN*3);
  for(let i=0;i<bulgeN;i++){
   const a=random(0,TAU),u=random(-1,1),q=Math.sqrt(1-u*u),r=Math.pow(Math.random(),1.65)*7.2;
-  bp.set([Math.cos(a)*q*r,Math.sin(a)*q*r, u*r*.58+randn()*.18],i*3);
+  bp.set([Math.cos(a)*q*r,Math.sin(a)*q*r,u*r*.58+randn()*.18],i*3);
   const b=random(.45,1.25);bc.set([1.45*b,1.12*b,.76*b],i*3);
  }
  addPoints(galaxyGroup,bp,bc,.29,starTex,1);
@@ -228,7 +229,7 @@ function createGalaxy(){
   addSprite(galaxyGroup,x,y,z,sz*1.55,sz,col,random(.12,.24),cloudTex);
   addSprite(galaxyGroup,x,y,z+.08,sz*.72,sz*.72,col,random(.16,.3),glow);
  }
- // Correntes de energia (mais lentas e brilhantes)
+ // Correntes de energia
  const streamPalette=[0xffc247,0xff168f,0x9a38ff,0x168cff];
  for(let arm=0;arm<4;arm++){
   const count=650,pos=new Float32Array(count*3),cols=new Float32Array(count*3),radii=new Float32Array(count),base=new Float32Array(count*3);
@@ -243,7 +244,7 @@ function createGalaxy(){
    cols.set([base[i*3]*.08,base[i*3+1]*.08,base[i*3+2]*.08],i*3);
   }
   const stream=addPoints(galaxyGroup,pos,cols,.72,glow,.98);
-  stream.material.size= .78;
+  stream.material.size=.78;
   pulseStreams.push({stream,radii,base,count,arm});
   for(let j=0;j<7;j++){
    const r=5+j*3.1,a=r*.385+arm*TAU/4;
@@ -304,18 +305,76 @@ function createHeart(){
  heartGroup.add(twinkles);heartGroup.userData.twinkles=twinkles;
  addSprite(heartGroup,0,0,-.42,10.5,10.5,0xff9f16,.11);addSprite(heartGroup,0,0,-.36,8.4,8.4,0xffc247,.20);addSprite(heartGroup,0,0,-.30,5.8,5.8,0xffe6a0,.25);heartGroup.position.set(0,0,1.35);scene.add(heartGroup);
 }
+
+// FOTOGRAFIAS: distribuição fixa e espalhada pelos quatro braços
 function createPhotos(){
- const loader=new THREE.TextureLoader(),fallback=['🐱','🕷️','🐱‍👤','🕸️','🎀'];
+ const loader=new THREE.TextureLoader();
+ const fallback=['🐱','🕷️','🐱‍👤','🕸️','🎀'];
+
  photoFiles.forEach((file,i)=>{
-  const mat=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,transparent:true});
-  loader.load(file,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),4);mat.map=t;mat.needsUpdate=true},undefined,()=>{
-   mat.map=canvasTexture(x=>{x.fillStyle='#351027';x.fillRect(0,0,256,256);x.font='120px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(fallback[i%fallback.length],128,128)});mat.needsUpdate=true;
+  const mat=new THREE.MeshBasicMaterial({
+   color:0xffffff,
+   side:THREE.DoubleSide,
+   transparent:true
   });
-  // FOTOS CENTRALIZADAS: raio menor (5 a 12) e movimento orbital suave
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),mat),arm=i%4,r=5+Math.random()*7,angle=arm*TAU/4+r*.385+random(-.6,.6),size=random(.82,1.12);
-  mesh.position.set(Math.cos(angle)*r,Math.sin(angle)*r,random(-1.2,1.2));mesh.scale.setScalar(size);
-  mesh.userData={r,a:angle,z:mesh.position.z,phase:random(0,TAU),orbitSpeed:random(-.025,.025),floatSpeed:random(.32,.72),floatAmplitude:random(.2,.5),radialAmplitude:random(.15,.4),tilt:random(-.2,.2),baseScale:size,phrase:phrases[i]};
-  galaxyGroup.add(mesh);photoMeshes.push(mesh);
+
+  loader.load(file,t=>{
+   t.encoding=THREE.sRGBEncoding;
+   t.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),4);
+   mat.map=t;
+   mat.needsUpdate=true;
+  },undefined,()=>{
+   mat.map=canvasTexture(x=>{
+    x.fillStyle='#351027';
+    x.fillRect(0,0,256,256);
+    x.font='120px Arial';
+    x.textAlign='center';
+    x.textBaseline='middle';
+    x.fillText(fallback[i%fallback.length],128,128);
+   });
+   mat.needsUpdate=true;
+  });
+
+  const mesh=new THREE.Mesh(
+   new THREE.PlaneGeometry(1.5,1.5),
+   mat
+  );
+
+  // Cinco fotografias em cada braço
+  const arm=Math.floor(i/5);
+  const slot=i%5;
+
+  // Distribuição do interior para as regiões externas
+  const r=12.5+slot*2.8;
+
+  // A mesma curva espiral usada nos braços da galáxia
+  const angle=arm*TAU/4+r*.385;
+
+  const size=random(.85,1.08);
+
+  mesh.position.set(
+   Math.cos(angle)*r,
+   Math.sin(angle)*r,
+   random(-1.1,1.1)
+  );
+
+  mesh.scale.setScalar(size);
+
+  // Posição permanente em relação à estrutura da galáxia
+  mesh.userData={
+   r,
+   a:angle,
+   z:mesh.position.z,
+   phase:random(0,TAU),
+   floatSpeed:random(.25,.4),
+   floatAmplitude:.12,
+   tilt:random(-.025,.025),
+   baseScale:size,
+   phrase:phrases[i]
+  };
+
+  galaxyGroup.add(mesh);
+  photoMeshes.push(mesh);
  });
 }
 function init(){
@@ -337,32 +396,49 @@ const frameInterval=isMobileRenderer?1000/30:1000/60;
 function animate(now=0){
  requestAnimationFrame(animate);if(now-lastFrameTime<frameInterval)return;lastFrameTime=now;
  const delta=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
- // ROTAÇÃO AUTOMÁTICA DA GALÁXIA (suave, não muito rápida)
- galaxyGroup.rotation.y = t * 0.05; 
+
+ // ROTAÇÃO ESPIRAL DA GALÁXIA NO PRÓPRIO PLANO
+ galaxyGroup.rotation.z=t*.055;
+
  nebulaSprites.forEach(g=>{g.rotation.z=g.userData.baseRotation||g.rotation.z});
  twinkleStars.forEach(s=>{const v=.5+.5*Math.sin(t*s.userData.speed+s.userData.phase),k=s.userData.size*(.78+v*.42);s.material.opacity=s.userData.base*(.22+v*.95);s.scale.set(k,k,1)});
  farGalaxies.forEach(g=>{const pulse=.91+.09*(.5+.5*Math.sin(t*g.userData.speed+g.userData.phase));g.scale.setScalar(g.userData.baseScale*pulse)});
+
  // PULSAÇÃO LENTA E BRILHANTE
- const wave=(t*4.0)%26.2; // Velocidade reduzida (era 9.4)
+ const wave=(t*4.0)%26.2;
  pulseStreams.forEach((entry)=>{
   const attr=entry.stream.geometry.attributes.color;
   for(let i=0;i<entry.count;i++){
    const r=entry.radii[i],front=Math.exp(-Math.pow((r-wave)/.88,2));
    const tail=.6*Math.exp(-Math.pow((r-(wave-1.45))/2.15,2));
-   const glowLevel=.1+front*2.5+tail; // Brilho aumentado
+   const glowLevel=.1+front*2.5+tail;
    const k=i*3;attr.array[k]=entry.base[k]*glowLevel;attr.array[k+1]=entry.base[k+1]*glowLevel;attr.array[k+2]=entry.base[k+2]*glowLevel;
   }
   attr.needsUpdate=true;
   entry.stream.material.opacity=.85+.15*(.5+.5*Math.sin(t*2.4));
  });
+
  const beat=1+Math.pow(Math.max(0,Math.sin(t*2.4)),8)*.045;heartGroup.scale.setScalar(beat);heartGroup.quaternion.copy(camera.quaternion);
  heartGroup.userData.twinkles.children.forEach(s=>{const v=.5+.5*Math.sin(t*1.7+s.userData.phase);s.material.opacity=.34+v*.58;const k=s.userData.base*(.8+v*.55);s.scale.set(k,k,1)});
  const heartGlow=heartGroup.children[heartGroup.children.length-1];if(heartGlow&&heartGlow.material)heartGlow.material.opacity=.22+Math.sin(t*1.65)*.035;
+
+ // FOTOS: PRESERVAM A POSIÇÃO E ACOMPANHAM A ROTAÇÃO DA GALÁXIA
  photoMeshes.forEach(m=>{
-  const p=m.userData,a=p.a+Math.sin(t*p.floatSpeed+p.phase)*.13+t*p.orbitSpeed,r=p.r+Math.sin(t*.5+p.phase)*p.radialAmplitude,side=Math.cos(t*.4+p.phase)*.2;
-  m.position.set(Math.cos(a)*r+Math.cos(a+Math.PI/2)*side,Math.sin(a)*r+Math.sin(a+Math.PI/2)*side,p.z+Math.sin(t*p.floatSpeed*1.2+p.phase)*p.floatAmplitude);
-  m.lookAt(camera.position);m.rotateZ(Math.sin(t*.52+p.phase)*p.tilt);m.scale.setScalar(p.baseScale*(1+Math.sin(t*.75+p.phase)*.018));
+  const p=m.userData;
+
+  // Pequena ondulação, sem órbita independente
+  m.position.z=p.z+Math.sin(t*p.floatSpeed+p.phase)*p.floatAmplitude;
+
+  // A foto acompanha a orientação da câmera
+  m.lookAt(camera.position);
+
+  // Inclinação muito discreta
+  m.rotateZ(Math.sin(t*.4+p.phase)*p.tilt);
+
+  // Escala estável
+  m.scale.setScalar(p.baseScale);
  });
+
  cameraYaw+=(targetCameraYaw-cameraYaw)*Math.min(delta*5,1);cameraPitch+=(targetCameraPitch-cameraPitch)*Math.min(delta*5,1);cameraDistance+=(targetCameraDistance-cameraDistance)*Math.min(delta*5,1);
  const cp=Math.cos(cameraPitch);camera.position.set(Math.sin(cameraYaw)*cp*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*cp*cameraDistance);camera.lookAt(0,0,0);
  renderer.render(scene,camera);
