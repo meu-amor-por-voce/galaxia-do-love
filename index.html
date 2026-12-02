@@ -104,10 +104,10 @@ function addSprite(parent,x,y,z,sx,sy,color,opacity=1,texture=glow){
  m.position.set(x,y,z);m.scale.set(sx,sy,1);parent.add(m);return m;
 }
 function colorForArm(t,roll){
- // Espectro contínuo com cores saturadas para cada braço
+ // Cores MUITO mais fortes e vibrantes
  const hue=(.995-t*.995+.075*(roll-1)+1)%1;
- const c=new THREE.Color();c.setHSL(hue,1.0,.55); // Saturação no máximo (1.0)
- const v=random(.9,1.3)*Math.min(1.2,roll);
+ const c=new THREE.Color();c.setHSL(hue,1.0,.5); // Saturação 1.0, luminosidade 0.5
+ const v=random(1.0,1.5)*Math.min(1.3,roll); // Brilho aumentado
  return [c.r*v,c.g*v,c.b*v];
 }
 function createStarSphere(parent,count,rMin,rMax,size,opacity){
@@ -167,23 +167,25 @@ function createGalaxy(){
   const b=random(.45,1.25);bc.set([1.45*b,1.12*b,.76*b],i*3);
  }
  addPoints(galaxyGroup,bp,bc,.29,starTex,1);
- // Quatro braços espirais com espessura real e deformação vertical
- const armN=72000,ap=new Float32Array(armN*3),ac=new Float32Array(armN*3);
+ // Quatro braços espirais mais grossos e com muitas estrelas
+ const armN=90000,ap=new Float32Array(armN*3),ac=new Float32Array(armN*3);
  for(let i=0;i<armN;i++){
   const arm=i%4,t=Math.pow(Math.random(),.78),r=2.6+t*23.5;
   const base=r*.385+arm*TAU/4;
-  const angularWidth=.035+r*.009+(Math.random()<.12?.11:0);
+  // Braços mais grossos (angularWidth maior)
+  const angularWidth=.08+r*.015+(Math.random()<.15?.15:0);
   const a=base+randn()*angularWidth;
-  const radial=randn()*(.22+r*.055);
+  const radial=randn()*(.35+r*.08);
   const x=Math.cos(a)*r+Math.cos(a+Math.PI/2)*radial;
   const y=Math.sin(a)*r+Math.sin(a+Math.PI/2)*radial;
-  const thickness=(.26+r*.075)*(1.0+Math.sin(a*2.3+r*.17)*.16);
-  const z=randn()*thickness+Math.sin(a*1.8+r*.28)*(.18+r*.025);
+  // Espessura vertical maior
+  const thickness=(.45+r*.12)*(1.0+Math.sin(a*2.3+r*.17)*.2);
+  const z=randn()*thickness+Math.sin(a*1.8+r*.28)*(.22+r*.03);
   ap.set([x,y,z],i*3);ac.set(colorForArm(t,random(.55,1.35)),i*3);
  }
- addPoints(galaxyGroup,ap,ac,.29,starTex,1);
- // Halo amplo e tridimensional
- const haloN=25000,hp=new Float32Array(haloN*3),hc=new Float32Array(haloN*3);
+ addPoints(galaxyGroup,ap,ac,.35,starTex,1);
+ // Halo amplo e tridimensional (reduzido para performance)
+ const haloN=18000,hp=new Float32Array(haloN*3),hc=new Float32Array(haloN*3);
  for(let i=0;i<haloN;i++){
   const u=random(-1,1),a=random(0,TAU),q=Math.sqrt(1-u*u),r=5+Math.pow(Math.random(),.72)*29;
   hp.set([Math.cos(a)*q*r,Math.sin(a)*q*r,u*r*.34],i*3);
@@ -334,7 +336,7 @@ function init(){
 }
 let lastFrameTime=0;
 const isMobileRenderer=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
-const frameInterval=isMobileRenderer?1000/40:1000/60;
+const frameInterval=isMobileRenderer?1000/30:1000/60; // 30 FPS no mobile para performance
 function animate(now=0){
  requestAnimationFrame(animate);if(now-lastFrameTime<frameInterval)return;lastFrameTime=now;
  const delta=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
@@ -383,7 +385,12 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('pointermove',e=>{
  if(!pointers.has(e.pointerId))return;const p=pointers.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
- if(pointers.size===1){dragDistance+=Math.abs(dx)+Math.abs(dy);if(dragDistance>9)tapCandidate=false;targetCameraYaw-=dx*.006;targetCameraPitch+=dy*.006;targetCameraPitch=clamp(targetCameraPitch,-1.52,1.52)}
+ if(pointers.size===1){dragDistance+=Math.abs(dx)+Math.abs(dy);if(dragDistance>9)tapCandidate=false;
+  // CONTROLE 360° TOTAL: rotação sem limites no eixo X e Y
+  targetCameraYaw-=dx*.006;
+  targetCameraPitch+=dy*.006;
+  // Sem limites no pitch! Permite girar 360 graus
+ }
  else if(pointers.size>=2){const d=gesture();if(!d)return;
   targetCameraDistance=clamp(targetCameraDistance-(d.distance-lastPinchDistance)*.045,18,145);
   lastPinchDistance=d.distance;
