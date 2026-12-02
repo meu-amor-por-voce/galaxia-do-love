@@ -84,6 +84,7 @@ const photoFiles=Array.from({length:20},(_,i)=>`foto${i+1}.jpg`);
 const phrases=['Você é meu lugar favorito 🏡','Meu coração te pertence ❤️','Amor sem limites ♾️','Conexão de alma 🔗','Minha felicidade tem teu nome 💗','Meu presente e meu futuro ⏳','Você é tudo 💘','Meu refúgio perfeito 🕊️','Brilha mais que qualquer estrela ⭐','Para toda a eternidade 🌙','Contigo tudo é melhor ✨','Minha razão de ser 💖','Meu sonho se tornou realidade 🌙','Magia em cada instante ✨','Você e eu contra o mundo 🌎','Um universo juntos 🌌','Você é meu sol ☀️','Meu porto seguro ⚓','Te amo infinito 🚀','Meu doce lar 🍬'];
 let scene,camera,renderer,galaxyGroup,heartGroup,deepField,nebulaGroup,distantGroup,twinkleField,photoMeshes=[];
 let farGalaxies=[],nebulaSprites=[],twinkleStars=[],pulseStreams=[];
+let spiralArmField=null;
 let cameraYaw=0,cameraPitch=.12,targetCameraYaw=0,targetCameraPitch=.12,cameraDistance=43,targetCameraDistance=43;
 const clock=new THREE.Clock(),pointers=new Map(),raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
 let lastPinchDistance=0,dragDistance=0,tapCandidate=false,audioCtx=null,oscillators=[],playing=false,started=false;
@@ -180,7 +181,11 @@ function createGalaxy(){
   const z=randn()*thickness+Math.sin(a*1.8+r*.28)*(.22+r*.03);
   ap.set([x,y,z],i*3);ac.set(colorForArm(t,random(.55,1.35)),i*3);
  }
- addPoints(galaxyGroup,ap,ac,.35,starTex,1);
+
+ // Campo principal de estrelas dos braços, preparado para a ondulação
+ spiralArmField=addPoints(galaxyGroup,ap,ac,.35,starTex,1);
+ spiralArmField.userData.basePositions=ap.slice();
+
  // Halo
  const haloN=18000,hp=new Float32Array(haloN*3),hc=new Float32Array(haloN*3);
  for(let i=0;i<haloN;i++){
@@ -397,8 +402,38 @@ function animate(now=0){
  requestAnimationFrame(animate);if(now-lastFrameTime<frameInterval)return;lastFrameTime=now;
  const delta=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
 
- // ROTAÇÃO ESPIRAL DA GALÁXIA NO PRÓPRIO PLANO
- galaxyGroup.rotation.z=t*.055;
+ // ROTAÇÃO DA GALÁXIA: SENTIDO INVERTIDO
+ galaxyGroup.rotation.z=-t*.055;
+
+ // ONDULAÇÃO DAS ESTRELAS NOS BRAÇOS ESPIRAIS
+ // Cada estrela oscila suavemente, criando uma onda que percorre os braços.
+ if(spiralArmField){
+  const positions=spiralArmField.geometry.attributes.position;
+  const base=spiralArmField.userData.basePositions;
+
+  for(let i=0;i<base.length;i+=3){
+   const x=base[i];
+   const y=base[i+1];
+   const radius=Math.sqrt(x*x+y*y);
+   const angle=Math.atan2(y,x);
+
+   // Onda viajante ao longo da estrutura espiral
+   const phase=t*1.15-radius*.19+angle*1.7;
+   const wave=Math.sin(phase);
+
+   // Deslocamento lateral e profundidade muito suaves
+   const sideWave=wave*(.035+radius*.002);
+
+   positions.array[i]=x-Math.sin(angle)*sideWave;
+   positions.array[i+1]=y+Math.cos(angle)*sideWave;
+   positions.array[i+2]=base[i+2]+wave*(.025+radius*.0012);
+  }
+
+  positions.needsUpdate=true;
+ }
+
+ // Estrelas distantes também acompanham discretamente o movimento geral
+ twinkleField.rotation.z=galaxyGroup.rotation.z*.3;
 
  nebulaSprites.forEach(g=>{g.rotation.z=g.userData.baseRotation||g.rotation.z});
  twinkleStars.forEach(s=>{const v=.5+.5*Math.sin(t*s.userData.speed+s.userData.phase),k=s.userData.size*(.78+v*.42);s.material.opacity=s.userData.base*(.22+v*.95);s.scale.set(k,k,1)});
