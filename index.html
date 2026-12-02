@@ -167,7 +167,7 @@ function createGalaxy(){
   const b=random(.45,1.25);bc.set([1.45*b,1.12*b,.76*b],i*3);
  }
  addPoints(galaxyGroup,bp,bc,.29,starTex,1);
- // Quatro braços espirais com espessura real, deformação vertical e ONDULAÇÃO.
+ // Quatro braços espirais com espessura real e deformação vertical
  const armN=72000,ap=new Float32Array(armN*3),ac=new Float32Array(armN*3);
  for(let i=0;i<armN;i++){
   const arm=i%4,t=Math.pow(Math.random(),.78),r=2.6+t*23.5;
@@ -177,10 +177,8 @@ function createGalaxy(){
   const radial=randn()*(.22+r*.055);
   const x=Math.cos(a)*r+Math.cos(a+Math.PI/2)*radial;
   const y=Math.sin(a)*r+Math.sin(a+Math.PI/2)*radial;
-  // ONDULAÇÃO: z varia com uma onda senoidal ao longo do braço
   const thickness=(.26+r*.075)*(1.0+Math.sin(a*2.3+r*.17)*.16);
-  const wave = Math.sin(t * 8.0 + arm * Math.PI/2 + time * 2.0) * (0.5 + r*.03); 
-  const z=randn()*thickness + Math.sin(a*1.8+r*.28)*(.18+r*.025) + wave;
+  const z=randn()*thickness+Math.sin(a*1.8+r*.28)*(.18+r*.025);
   ap.set([x,y,z],i*3);ac.set(colorForArm(t,random(.55,1.35)),i*3);
  }
  addPoints(galaxyGroup,ap,ac,.29,starTex,1);
