@@ -158,7 +158,6 @@ const glow=makeTexture([
 [1,'rgba(0,0,0,0)']
 ]);
 
-/* TEXTURA DAS NEBULOSAS MAIS VIVA E LUMINOSA */
 const cloudTex=makeTexture([
 [0,'rgba(255,255,255,.85)'],
 [.18,'rgba(220,190,255,.65)'],
@@ -192,7 +191,6 @@ function addSprite(parent,x,y,z,sx,sy,color,opacity=1,texture=glow){
  return obj;
 }
 
-/* PALETA COLORIDA E MAIS VIBRANTE */
 function colorForArm(t,roll){
  const hue=(.995-t*.995+.075*(roll-1)+1)%1;
  const color=new THREE.Color();
@@ -269,9 +267,7 @@ function createBackground(){
  }
 }
 
-/* NEBULOSAS VOLUMOSAS E MAIS LUMINOSAS */
 function createNebulae(){
-
  const palettes=[
   {color:0x8955ff,x:-13,y:8,z:2,scale:12},
   {color:0x08cfff,x:9,y:13,z:-2,scale:14},
@@ -311,7 +307,6 @@ function createNebulae(){
 
   addPoints(group,p,c,1.4,cloudTex,.48);
 
-  // Camadas de gás difuso
   for(let j=0;j<7;j++){
    const sx=spec.scale*random(1.2,2.3);
    const sy=spec.scale*random(.58,1.25);
@@ -325,7 +320,6 @@ function createNebulae(){
    );
   }
 
-  // Centro luminoso da nebulosa
   addSprite(
    group,0,0,0,
    spec.scale*1.15,spec.scale*.8,
@@ -335,7 +329,6 @@ function createNebulae(){
   group.rotation.set(random(-.7,.7),random(-.7,.7),random(0,TAU));
  });
 
- // Nuvens extras espalhadas pela galáxia
  const colors=[
   0x8955ff,0x08cfff,0xff2b9d,0xff7138,
   0xa04dff,0x18f0d0,0x397bff,0xff54c8,
@@ -352,17 +345,8 @@ function createNebulae(){
   const color=colors[i%colors.length];
   const size=random(3.2,7.5);
 
-  addSprite(
-   galaxyGroup,x,y,z,
-   size*1.55,size,
-   color,random(.25,.40),cloudTex
-  );
-
-  addSprite(
-   galaxyGroup,x,y,z+.08,
-   size*.72,size*.72,
-   color,random(.32,.48),glow
-  );
+  addSprite(galaxyGroup,x,y,z,size*1.55,size,color,random(.25,.40),cloudTex);
+  addSprite(galaxyGroup,x,y,z+.08,size*.72,size*.72,color,random(.32,.48),glow);
  }
 }
 
@@ -391,7 +375,7 @@ function createGalaxy(){
  }
  addPoints(galaxyGroup,bp,bc,.29,starTex,1);
 
- // BRAÇOS ESPIRAIS MULTICOLORIDOS
+ // BRAÇOS ESPIRAIS
  const count=90000;
  const positions=new Float32Array(count*3);
  const colors=new Float32Array(count*3);
@@ -406,33 +390,22 @@ function createGalaxy(){
   const radius=inner+t*23.5;
   const baseAngle=radius*.385+arm*TAU/4;
 
-  const angularWidth=.08+radius*.015+
-   (Math.random()<.15?.15:0);
-
+  const angularWidth=.08+radius*.015+(Math.random()<.15?.15:0);
   const angle=baseAngle+randn()*angularWidth;
   const radial=randn()*(.35+radius*.08);
 
-  const x=Math.cos(angle)*radius+
-   Math.cos(angle+Math.PI/2)*radial;
-
-  const y=Math.sin(angle)*radius+
-   Math.sin(angle+Math.PI/2)*radial;
-
-  const thickness=(.45+radius*.12)*
-   (1+Math.sin(angle*2.3+radius*.17)*.2);
-
-  const z=randn()*thickness+
-   Math.sin(angle*1.8+radius*.28)*(.22+radius*.03);
+  const x=Math.cos(angle)*radius+Math.cos(angle+Math.PI/2)*radial;
+  const y=Math.sin(angle)*radius+Math.sin(angle+Math.PI/2)*radial;
+  const thickness=(.45+radius*.12)*(1+Math.sin(angle*2.3+radius*.17)*.2);
+  const z=randn()*thickness+Math.sin(angle*1.8+radius*.28)*(.22+radius*.03);
 
   positions.set([x,y,z],i*3);
-
   const color=colorForArm(t,random(.55,1.35));
   colors.set(color,i*3);
 
-  // Dados das partículas preservados para o movimento atual
   particles.push({
    radius,
-   angle,
+   angle: baseAngle, // Guardamos o ângulo base para girar certo
    arm,
    z,
    speed:random(.65,1.25),
@@ -443,16 +416,9 @@ function createGalaxy(){
 
  stars=addPoints(galaxyGroup,positions,colors,.42,starTex,1);
 
- flowField={
-  positions,
-  particles,
-  count,
-  inner,
-  outer,
-  range
- };
+ flowField={ positions, particles, count, inner, outer, range };
 
- // POEIRA CÓSMICA MAIS COLORIDA
+ // POEIRA
  const dustN=36000;
  const dp=new Float32Array(dustN*3);
  const dc=new Float32Array(dustN*3);
@@ -461,23 +427,18 @@ function createGalaxy(){
   const arm=i%4;
   const r=random(4.5,24);
   const a=r*.385+arm*TAU/4+randn()*(.065+r*.006);
-
-  const lane=(Math.random()<.72?
-   random(-.48,.48):random(-1.8,1.8))*(.45+r*.045);
-
+  const lane=(Math.random()<.72?random(-.48,.48):random(-1.8,1.8))*(.45+r*.045);
   const x=Math.cos(a)*r+Math.cos(a+Math.PI/2)*lane;
   const y=Math.sin(a)*r+Math.sin(a+Math.PI/2)*lane;
-  const z=randn()*(.35+r*.075)+
-   Math.sin(a*1.8+r*.28)*(.18+r*.025);
+  const z=randn()*(.35+r*.075)+Math.sin(a*1.8+r*.28)*(.18+r*.025);
 
   dp.set([x,y,z],i*3);
-
   const b=random(.22,.62);
   dc.set([.42*b,.48*b,.85*b],i*3);
  }
  addPoints(galaxyGroup,dp,dc,.22,cloudTex,.48);
 
- // HALO AZUL E VIOLETA
+ // HALO
  const haloN=18000;
  const hp=new Float32Array(haloN*3);
  const hc=new Float32Array(haloN*3);
@@ -488,18 +449,13 @@ function createGalaxy(){
   const q=Math.sqrt(1-u*u);
   const r=5+Math.pow(Math.random(),.72)*29;
 
-  hp.set([
-   Math.cos(a)*q*r,
-   Math.sin(a)*q*r,
-   u*r*.34
-  ],i*3);
-
+  hp.set([Math.cos(a)*q*r,Math.sin(a)*q*r,u*r*.34],i*3);
   const b=random(.08,.35)*(1-r/42);
   hc.set([.48*b,.61*b,.98*b],i*3);
  }
  addPoints(galaxyGroup,hp,hc,.22,glow,.68);
 
- // COROA ESTELAR
+ // COROA
  const crownN=8500;
  const cp=new Float32Array(crownN*3);
  const cc=new Float32Array(crownN*3);
@@ -508,15 +464,13 @@ function createGalaxy(){
   const a=random(0,TAU);
   const r=random(8,27);
   const z=randn()*(1.5+r*.12);
-
   cp.set([Math.cos(a)*r,Math.sin(a)*r,z],i*3);
-
   const b=random(.18,.58);
   cc.set([.48*b,.62*b,1.12*b],i*3);
  }
  addPoints(galaxyGroup,cp,cc,.18,starTex,.75);
 
- // REGIÕES HII: NÓS DE GÁS ROSA, AZUL E DOURADO
+ // REGIÕES HII
  const knotN=3200;
  const kp=new Float32Array(knotN*3);
  const kc=new Float32Array(knotN*3);
@@ -534,24 +488,21 @@ function createGalaxy(){
   ],i*3);
 
   const pick=Math.random();
-  const col=pick<.36?[1.55,.38,.72]:
-   pick<.68?[.38,.85,1.5]:[1.5,.78,.36];
-
+  const col=pick<.36?[1.55,.38,.72]:pick<.68?[.38,.85,1.5]:[1.5,.78,.36];
   const b=random(.55,1.35);
   kc.set(col.map(v=>v*b),i*3);
  }
  addPoints(galaxyGroup,kp,kc,.52,glow,1);
 
- // NÚCLEO CENTRAL COM CAMADAS DE LUZ
+ // NÚCLEO
  addSprite(galaxyGroup,0,0,0,21,21,0xff36b8,.12);
  addSprite(galaxyGroup,0,0,.06,17,17,0x6b55ff,.14);
  addSprite(galaxyGroup,0,0,.12,12,12,0xff9c42,.18);
  addSprite(galaxyGroup,0,0,.2,8,8,0xffd17a,.22);
  addSprite(galaxyGroup,0,0,.3,4.8,4.8,0xffe7c2,.25);
 
- // CORRENTES DE ENERGIA
+ // CORRENTES
  const palette=[0xffc247,0xff168f,0x9a38ff,0x168cff];
-
  for(let arm=0;arm<4;arm++){
   const n=600;
   const p=new Float32Array(n*3);
@@ -563,7 +514,6 @@ function createGalaxy(){
    const r=random(2,26);
    const a=r*.385+arm*TAU/4+randn()*.07;
    const side=randn()*(.2+r*.025);
-
    const x=Math.cos(a)*r+Math.cos(a+Math.PI/2)*side;
    const y=Math.sin(a)*r+Math.sin(a+Math.PI/2)*side;
    const z=randn()*(.2+r*.03);
@@ -571,18 +521,13 @@ function createGalaxy(){
    p.set([x,y,z],i*3);
    c.set([color.r*.4,color.g*.4,color.b*.4],i*3);
 
-   data.push({
-    r,a,z,
-    speed:random(.55,.95),
-    phase:random(0,TAU)
-   });
+   data.push({ r,a,z, speed:random(.55,.95), phase:random(0,TAU) });
   }
 
   const stream=addPoints(galaxyGroup,p,c,.7,glow,.95);
   pulseStreams.push({stream,data,color,n,arm});
  }
 
- // NUVENS DE GÁS E NEBULOSAS COLORIDAS
  createNebulae();
 }
 
@@ -738,9 +683,6 @@ function animate(now=0){
  // Rotação suave da galáxia
  galaxyGroup.rotation.z=-t*.055;
 
- // FLUXO DAS ESTRELAS DE FORA PARA DENTRO
- // A posição é atualizada sem criar novas partículas.
-
  if(frame%2===0){
   const p=flowField.positions;
   const data=flowField.particles;
@@ -748,13 +690,14 @@ function animate(now=0){
   for(let i=0;i<flowField.count;i++){
    const d=data[i];
 
-   // Raio diminui continuamente até alcançar o núcleo
-   let r=flowField.outer-
-    (((flowField.outer-d.radius+d.speed*t)%flowField.range+
-    flowField.range)%flowField.range);
+   // CORREÇÃO MATEMÁTICA: Cálculo do fluxo para dentro (espiral)
+   // A estrela sai da borda (d.radius) e vai até o centro (inner)
+   // O uso do módulo garante que ela renasce na borda
+   const flowT = (t * d.speed * 0.15 + d.phase) % 1; 
+   let r = d.radius - (d.radius - flowField.inner) * flowT;
 
-   // Curvatura dos braços espirais
-   const a=d.angle+(r-d.radius)*.385;
+   // Curvatura dos braços espirais enquanto a estrela se move para dentro
+   const a = d.angle + (r - d.radius) * .385;
 
    // Pequena ondulação natural
    const wave=Math.sin(t*1.15+d.phase);
@@ -762,15 +705,15 @@ function animate(now=0){
 
    const k=i*3;
 
-   p[k]=Math.cos(a)*r-Math.sin(a)*side;
-   p[k+1]=Math.sin(a)*r+Math.cos(a)*side;
-   p[k+2]=d.z+wave*(.025+r*.0012);
+   p[k]=Math.cos(a)*r - Math.sin(a)*side;
+   p[k+1]=Math.sin(a)*r + Math.cos(a)*side;
+   p[k+2]=d.z + wave*(.025+r*.0012);
   }
 
   stars.geometry.attributes.position.needsUpdate=true;
  }
 
- // CORRENTES DE ENERGIA FLUINDO PARA O CENTRO
+ // CORRENTES
  pulseStreams.forEach(entry=>{
   const p=entry.stream.geometry.attributes.position.array;
   const c=entry.stream.geometry.attributes.color.array;
@@ -778,9 +721,10 @@ function animate(now=0){
   for(let i=0;i<entry.n;i++){
    const d=entry.data[i];
 
-   let r=26-(((26-d.r+d.speed*t)%24+24)%24)+2;
-   const a=d.a+(r-d.r)*.385;
-   const k=i*3;
+   const flowT = (t * d.speed * 0.2 + d.phase) % 1;
+   let r = 26 - (24 * flowT);
+   const a = d.a + (r - d.r) * .385;
+   const k = i*3;
 
    p[k]=Math.cos(a)*r;
    p[k+1]=Math.sin(a)*r;
@@ -808,7 +752,6 @@ function animate(now=0){
   s.scale.set(k,k,1);
  });
 
- // Estrelas piscando
  twinkles.forEach(s=>{
   const v=.5+.5*Math.sin(t*s.userData.speed+s.userData.phase);
   const k=s.userData.size*(.78+v*.42);
@@ -816,7 +759,6 @@ function animate(now=0){
   s.scale.set(k,k,1);
  });
 
- // Fotografias flutuando
  photoMeshes.forEach(m=>{
   const p=m.userData;
   m.position.z=p.z+Math.sin(t*p.speed+p.phase)*.12;
@@ -825,7 +767,6 @@ function animate(now=0){
   m.scale.setScalar(p.size);
  });
 
- // Movimento da câmera
  cameraYaw+=(targetYaw-cameraYaw)*Math.min(delta*5,1);
  cameraPitch+=(targetPitch-cameraPitch)*Math.min(delta*5,1);
  cameraDistance+=(targetDistance-cameraDistance)*Math.min(delta*5,1);
@@ -876,23 +817,14 @@ let tapCandidate=false;
 
 canvas.addEventListener('pointerdown',e=>{
  if(e.button!==undefined&&e.button!==0)return;
-
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  try{canvas.setPointerCapture(e.pointerId)}catch(_){}
-
- if(pointers.size===1){
-  dragDistance=0;
-  tapCandidate=true;
- }
- if(pointers.size>=2){
-  tapCandidate=false;
-  lastPinch=pinchDistance();
- }
+ if(pointers.size===1){ dragDistance=0; tapCandidate=true; }
+ if(pointers.size>=2){ tapCandidate=false; lastPinch=pinchDistance(); }
 });
 
 canvas.addEventListener('pointermove',e=>{
  if(!pointers.has(e.pointerId))return;
-
  const p=pointers.get(e.pointerId);
  const dx=e.clientX-p.x;
  const dy=e.clientY-p.y;
@@ -901,7 +833,6 @@ canvas.addEventListener('pointermove',e=>{
  if(pointers.size===1){
   dragDistance+=Math.abs(dx)+Math.abs(dy);
   if(dragDistance>9)tapCandidate=false;
-
   targetYaw-=dx*.006;
   targetPitch=clamp(targetPitch+dy*.006,-1.2,1.2);
  }
