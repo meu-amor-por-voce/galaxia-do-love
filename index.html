@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -401,15 +400,18 @@ function createGalaxy(){
   const radius=inner+t*23.5;
   const baseAngle=radius*.385+arm*TAU/4;
 
-  const angularWidth=.15+radius*.03+(Math.random()<.15?.25:0);
+  // AUMENTADO PARA DEIXAR OS BRAÇOS MAIS LARGOS
+  const angularWidth=.15+radius*.03+(Math.random()<.15?.25:0); // Antes era .08 + .015
   const angle=baseAngle+randn()*angularWidth;
-
-  const radial=randn()*(.55+radius*.15);
+  
+  // AUMENTADO O ESPALHAMENTO RADIAL
+  const radial=randn()*(.55+radius*.15); // Antes era .35 + .08
 
   const x=Math.cos(angle)*radius+Math.cos(angle+Math.PI/2)*radial;
   const y=Math.sin(angle)*radius+Math.sin(angle+Math.PI/2)*radial;
 
-  const thickness=(.65+radius*.18)*(1+Math.sin(angle*2.3+radius*.17)*.2);
+  // AUMENTADA A ESPESSURA (VOLUME)
+  const thickness=(.65+radius*.18)*(1+Math.sin(angle*2.3+radius*.17)*.2); // Antes era .45 + .12
   const z=randn()*thickness+Math.sin(angle*1.8+radius*.28)*(.25+radius*.04);
 
   positions.set([x,y,z],i*3);
@@ -439,7 +441,7 @@ function createGalaxy(){
   range
  };
 
- // POEIRA CÓSMICA
+ // POEIRA CÓSMICA (TAMBÉM MAIS ESPALHADA)
  const dustN=36000;
  const dp=new Float32Array(dustN*3);
  const dc=new Float32Array(dustN*3);
@@ -447,7 +449,7 @@ function createGalaxy(){
  for(let i=0;i<dustN;i++){
   const arm=i%4;
   const r=random(4.5,24);
-  const a=r*.385+arm*TAU/4+randn()*(.09+r*.01);
+  const a=r*.385+arm*TAU/4+randn()*(.09+r*.01); // Mais espalhada
 
   const lane=(Math.random()<.72?
    random(-.6,.6):random(-2.2,2.2))*(.45+r*.045);
@@ -722,74 +724,46 @@ function animate(now=0){
 
  galaxyGroup.rotation.z=-t*.055;
 
- // SUCÇÃO GRAVITACIONAL DAS ESTRELAS
- // Os braços mantêm a estrutura espiral.
- // As partículas aceleram progressivamente ao se aproximarem do núcleo.
  if(frame%2===0){
   const p=flowField.positions;
   const data=flowField.particles;
-  const inner=flowField.inner;
-  const outer=flowField.outer;
-  const range=flowField.range;
-  const acceleration=.58;
-
-  const ease=progress=>
-   progress+acceleration*(progress*progress-progress);
 
   for(let i=0;i<flowField.count;i++){
    const d=data[i];
 
-   const initial=(outer-d.radius)/range;
-   const elapsed=t*d.speed*1.15/range;
-   const phase=(initial+elapsed)%1;
+   let r=flowField.outer-
+    (((flowField.outer-d.radius+d.speed*t)%flowField.range+
+    flowField.range)%flowField.range);
 
-   let progress=initial+ease(phase)-ease(initial);
-   progress=((progress%1)+1)%1;
-
-   const r=outer-progress*range;
    const a=d.angle+(r-d.radius)*.385;
 
-   const scale=r/d.radius;
    const wave=Math.sin(t*1.15+d.phase);
-   const side=d.side*scale+wave*(.035+r*.002);
+   const side=wave*(.035+r*.002);
 
    const k=i*3;
 
    p[k]=Math.cos(a)*r-Math.sin(a)*side;
    p[k+1]=Math.sin(a)*r+Math.cos(a)*side;
-   p[k+2]=d.z*scale+wave*(.025+r*.0012);
+   p[k+2]=d.z+wave*(.025+r*.0012);
   }
 
   stars.geometry.attributes.position.needsUpdate=true;
  }
 
- // CORRENTES DE ENERGIA TAMBÉM SÃO PUXADAS PARA O NÚCLEO
  pulseStreams.forEach(entry=>{
   const p=entry.stream.geometry.attributes.position.array;
   const c=entry.stream.geometry.attributes.color.array;
-  const acceleration=.58;
-
-  const ease=progress=>
-   progress+acceleration*(progress*progress-progress);
 
   for(let i=0;i<entry.n;i++){
    const d=entry.data[i];
 
-   const initial=(26-d.r)/24;
-   const elapsed=t*d.speed*1.15/24;
-   const phase=(initial+elapsed)%1;
-
-   let progress=initial+ease(phase)-ease(initial);
-   progress=((progress%1)+1)%1;
-
-   const r=26-progress*24;
+   let r=26-(((26-d.r+d.speed*t)%24+24)%24)+2;
    const a=d.a+(r-d.r)*.385;
-   const scale=r/d.r;
    const k=i*3;
 
    p[k]=Math.cos(a)*r;
    p[k+1]=Math.sin(a)*r;
-   p[k+2]=d.z*scale+Math.sin(t*2+d.phase)*.1;
+   p[k+2]=d.z+Math.sin(t*2+d.phase)*.1;
 
    const intensity=.25+.75*(.5+.5*Math.sin(t*2.4+d.phase));
    c[k]=entry.color.r*intensity;
