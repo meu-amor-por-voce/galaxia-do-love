@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#03040b">
 <title>Para Você ❤️</title>
 
-<!-- OTIMIZAÇÃO: Carrega o módulo de performance -->
 <script src="galaxy-performance.js"></script>
 
 <style>
@@ -387,6 +386,7 @@ function createGalaxy(){
  }
  addPoints(galaxyGroup,bp,bc,.29,starTex,1);
 
+ // BRAÇOS ESPIRAIS COM DEFINIÇÃO
  const count=90000;
  const positions=new Float32Array(count*3);
  const colors=new Float32Array(count*3);
@@ -401,14 +401,17 @@ function createGalaxy(){
   const radius=inner+t*23.5;
   const baseAngle=radius*.385+arm*TAU/4;
 
-  const angularWidth=.15+radius*.03+(Math.random()<.15?.25:0);
+  // REDUZIDO: espalhamento angular menor para definição
+  const angularWidth=.09+radius*.018+(Math.random()<.1?.12:0);
   const angle=baseAngle+randn()*angularWidth;
   
-  const radial=randn()*(.55+radius*.15);
+  // REDUZIDO: espalhamento radial menor
+  const radial=randn()*(.35+radius*.08);
 
   const x=Math.cos(angle)*radius+Math.cos(angle+Math.PI/2)*radial;
   const y=Math.sin(angle)*radius+Math.sin(angle+Math.PI/2)*radial;
 
+  // Mantida a espessura (volume)
   const thickness=(.65+radius*.18)*(1+Math.sin(angle*2.3+radius*.17)*.2);
   const z=randn()*thickness+Math.sin(angle*1.8+radius*.28)*(.25+radius*.04);
 
@@ -446,10 +449,10 @@ function createGalaxy(){
  for(let i=0;i<dustN;i++){
   const arm=i%4;
   const r=random(4.5,24);
-  const a=r*.385+arm*TAU/4+randn()*(.09+r*.01);
+  const a=r*.385+arm*TAU/4+randn()*(.08+r*.008); // Menos espalhada
 
   const lane=(Math.random()<.72?
-   random(-.6,.6):random(-2.2,2.2))*(.45+r*.045);
+   random(-.5,.5):random(-1.8,1.8))*(.45+r*.045);
 
   const x=Math.cos(a)*r+Math.cos(a+Math.PI/2)*lane;
   const y=Math.sin(a)*r+Math.sin(a+Math.PI/2)*lane;
@@ -674,7 +677,6 @@ function init(){
  });
 
  renderer.setClearColor(0x03040b,0);
- // OTIMIZAÇÃO: Pixel Ratio reduzido para 1.0
  renderer.setPixelRatio(Math.min(devicePixelRatio||1, 1.0));
  renderer.setSize(innerWidth,innerHeight);
  renderer.outputEncoding=THREE.sRGBEncoding;
@@ -717,7 +719,6 @@ function animate(now=0){
 
  galaxyGroup.rotation.z=-t*.055;
 
- // OTIMIZAÇÃO: Reduz partículas quando a câmera está perto (zoom)
  const nearZoom = cameraDistance < 25;
  const step = nearZoom ? 4 : 2;
  const skip = nearZoom ? 2 : 1;
