@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#03040b">
 <title>Para Você ❤️</title>
 
+<!-- OTIMIZAÇÃO: Carrega o módulo de performance -->
+<script src="galaxy-performance.js"></script>
+
 <style>
 :root{--ink:#03040b}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -140,8 +143,8 @@ function makeTexture(stops){
  stops.forEach(s=>g.addColorStop(s[0],s[1]));
  x.fillStyle=g;x.fillRect(0,0,128,128);
  const t=new THREE.CanvasTexture(c);
- t.generateMipmaps=true;
- t.minFilter=THREE.LinearMipmapLinearFilter;
+ t.generateMipmaps=false;
+ t.minFilter=THREE.LinearFilter;
  return t;
 }
 
@@ -364,7 +367,6 @@ function createGalaxy(){
  galaxyGroup=new THREE.Group();
  scene.add(galaxyGroup);
 
- // NÚCLEO ESTELAR
  const bulgeN=16000;
  const bp=new Float32Array(bulgeN*3);
  const bc=new Float32Array(bulgeN*3);
@@ -385,7 +387,6 @@ function createGalaxy(){
  }
  addPoints(galaxyGroup,bp,bc,.29,starTex,1);
 
- // BRAÇOS ESPIRAIS MAIS LARGOS E GROSSOS
  const count=90000;
  const positions=new Float32Array(count*3);
  const colors=new Float32Array(count*3);
@@ -400,18 +401,15 @@ function createGalaxy(){
   const radius=inner+t*23.5;
   const baseAngle=radius*.385+arm*TAU/4;
 
-  // AUMENTADO PARA DEIXAR OS BRAÇOS MAIS LARGOS
-  const angularWidth=.15+radius*.03+(Math.random()<.15?.25:0); // Antes era .08 + .015
+  const angularWidth=.15+radius*.03+(Math.random()<.15?.25:0);
   const angle=baseAngle+randn()*angularWidth;
   
-  // AUMENTADO O ESPALHAMENTO RADIAL
-  const radial=randn()*(.55+radius*.15); // Antes era .35 + .08
+  const radial=randn()*(.55+radius*.15);
 
   const x=Math.cos(angle)*radius+Math.cos(angle+Math.PI/2)*radial;
   const y=Math.sin(angle)*radius+Math.sin(angle+Math.PI/2)*radial;
 
-  // AUMENTADA A ESPESSURA (VOLUME)
-  const thickness=(.65+radius*.18)*(1+Math.sin(angle*2.3+radius*.17)*.2); // Antes era .45 + .12
+  const thickness=(.65+radius*.18)*(1+Math.sin(angle*2.3+radius*.17)*.2);
   const z=randn()*thickness+Math.sin(angle*1.8+radius*.28)*(.25+radius*.04);
 
   positions.set([x,y,z],i*3);
@@ -441,7 +439,6 @@ function createGalaxy(){
   range
  };
 
- // POEIRA CÓSMICA (TAMBÉM MAIS ESPALHADA)
  const dustN=36000;
  const dp=new Float32Array(dustN*3);
  const dc=new Float32Array(dustN*3);
@@ -449,7 +446,7 @@ function createGalaxy(){
  for(let i=0;i<dustN;i++){
   const arm=i%4;
   const r=random(4.5,24);
-  const a=r*.385+arm*TAU/4+randn()*(.09+r*.01); // Mais espalhada
+  const a=r*.385+arm*TAU/4+randn()*(.09+r*.01);
 
   const lane=(Math.random()<.72?
    random(-.6,.6):random(-2.2,2.2))*(.45+r*.045);
@@ -465,7 +462,6 @@ function createGalaxy(){
  }
  addPoints(galaxyGroup,dp,dc,.22,cloudTex,.48);
 
- // HALO
  const haloN=18000;
  const hp=new Float32Array(haloN*3);
  const hc=new Float32Array(haloN*3);
@@ -487,7 +483,6 @@ function createGalaxy(){
  }
  addPoints(galaxyGroup,hp,hc,.22,glow,.68);
 
- // COROA
  const crownN=8500;
  const cp=new Float32Array(crownN*3);
  const cc=new Float32Array(crownN*3);
@@ -504,7 +499,6 @@ function createGalaxy(){
  }
  addPoints(galaxyGroup,cp,cc,.18,starTex,.75);
 
- // REGIÕES HII
  const knotN=3200;
  const kp=new Float32Array(knotN*3);
  const kc=new Float32Array(knotN*3);
@@ -530,14 +524,12 @@ function createGalaxy(){
  }
  addPoints(galaxyGroup,kp,kc,.52,glow,1);
 
- // NÚCLEO CENTRAL
  addSprite(galaxyGroup,0,0,0,21,21,0xff36b8,.12);
  addSprite(galaxyGroup,0,0,.06,17,17,0x6b55ff,.14);
  addSprite(galaxyGroup,0,0,.12,12,12,0xff9c42,.18);
  addSprite(galaxyGroup,0,0,.2,8,8,0xffd17a,.22);
  addSprite(galaxyGroup,0,0,.3,4.8,4.8,0xffe7c2,.25);
 
- // CORRENTES DE ENERGIA
  const palette=[0xffc247,0xff168f,0x9a38ff,0x168cff];
 
  for(let arm=0;arm<4;arm++){
@@ -682,7 +674,8 @@ function init(){
  });
 
  renderer.setClearColor(0x03040b,0);
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));
+ // OTIMIZAÇÃO: Pixel Ratio reduzido para 1.0
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1, 1.0));
  renderer.setSize(innerWidth,innerHeight);
  renderer.outputEncoding=THREE.sRGBEncoding;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -724,11 +717,16 @@ function animate(now=0){
 
  galaxyGroup.rotation.z=-t*.055;
 
- if(frame%2===0){
+ // OTIMIZAÇÃO: Reduz partículas quando a câmera está perto (zoom)
+ const nearZoom = cameraDistance < 25;
+ const step = nearZoom ? 4 : 2;
+ const skip = nearZoom ? 2 : 1;
+
+ if(frame%step===0){
   const p=flowField.positions;
   const data=flowField.particles;
 
-  for(let i=0;i<flowField.count;i++){
+  for(let i=0;i<flowField.count;i+=skip){
    const d=data[i];
 
    let r=flowField.outer-
@@ -967,7 +965,7 @@ addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.0));
 });
 
 });
