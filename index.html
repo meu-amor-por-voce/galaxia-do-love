@@ -386,7 +386,6 @@ function createGalaxy(){
  }
  addPoints(galaxyGroup,bp,bc,.29,starTex,1);
 
- // BRAÇOS ESPIRAIS COM DEFINIÇÃO
  const count=90000;
  const positions=new Float32Array(count*3);
  const colors=new Float32Array(count*3);
@@ -401,17 +400,14 @@ function createGalaxy(){
   const radius=inner+t*23.5;
   const baseAngle=radius*.385+arm*TAU/4;
 
-  // REDUZIDO: espalhamento angular menor para definição
   const angularWidth=.09+radius*.018+(Math.random()<.1?.12:0);
   const angle=baseAngle+randn()*angularWidth;
   
-  // REDUZIDO: espalhamento radial menor
   const radial=randn()*(.35+radius*.08);
 
   const x=Math.cos(angle)*radius+Math.cos(angle+Math.PI/2)*radial;
   const y=Math.sin(angle)*radius+Math.sin(angle+Math.PI/2)*radial;
 
-  // Mantida a espessura (volume)
   const thickness=(.65+radius*.18)*(1+Math.sin(angle*2.3+radius*.17)*.2);
   const z=randn()*thickness+Math.sin(angle*1.8+radius*.28)*(.25+radius*.04);
 
@@ -449,7 +445,7 @@ function createGalaxy(){
  for(let i=0;i<dustN;i++){
   const arm=i%4;
   const r=random(4.5,24);
-  const a=r*.385+arm*TAU/4+randn()*(.08+r*.008); // Menos espalhada
+  const a=r*.385+arm*TAU/4+randn()*(.08+r*.008);
 
   const lane=(Math.random()<.72?
    random(-.5,.5):random(-1.8,1.8))*(.45+r*.045);
@@ -877,7 +873,8 @@ canvas.addEventListener('pointermove',e=>{
   if(dragDistance>9)tapCandidate=false;
 
   targetYaw-=dx*.006;
-  targetPitch=clamp(targetPitch+dy*.006,-1.2,1.2);
+  // CONTROLE 360° TOTAL: sem limite no eixo vertical
+  targetPitch+=dy*.006;
  }
  else if(pointers.size>=2){
   const d=pinchDistance();
